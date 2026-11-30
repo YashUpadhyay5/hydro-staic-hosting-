@@ -2,6 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from './services/api';
 import { isActiveEmployee } from './utils/helpers';
+import {
+    filterSidebarItemForRole,
+    getInitialViewForPath,
+    getModuleConfig,
+    getModuleScopeForView,
+    getPathForView as buildModuleViewPath,
+    getTitleForView
+} from './moduleScopes';
 
 // Components
 import Login from './components/Login';
@@ -52,71 +60,24 @@ if (typeof window !== 'undefined') {
     else if (curPath.includes('/notifications')) import('./components/views/NotificationCenter/NotificationCenter');
     else if (curPath.includes('/settings')) import('./components/views/SettingsView');
     else if (curPath.includes('/whatsapp')) import('./components/views/WhatsAppNotificationSettingsView');
+    else if (curPath === '/operations') import('./components/views/LiveTrackingView');
+    else if (curPath === '/organization') import('./components/views/MediaView');
 }
 
 import './index.css';
 
-const getInitialView = () => {
-    const path = window.location.pathname;
-    if (path === '/hrms/employees/addemp' || path === '/employees/addemp') return 'add-employee-view';
-    if (path === '/hrms/employees' || path === '/employees') return 'employees-view';
-    if (path === '/hrms/attendance/weekend-shifts' || path === '/attendance/weekend-shifts') return 'weekend-shifts-view';
-    if (path === '/hrms/attendance' || path === '/hrms/attendence' || path === '/attendance' || path === '/attendence') return 'attendance-view';
-    if (path === '/hrms/leaves/balances/detail') return 'leave-balance-detail-view';
-    if (path === '/hrms/leaves/balances') return 'leave-balances-view';
-    if (path === '/hrms/leaves' || path === '/leaves') return 'leaves-view';
-    if (path === '/hrms/expenses' || path === '/expenses') return 'expenses-view';
-    if (path === '/hrms/payroll' || path === '/payroll') return 'payroll-view';
-    if (path === '/hrms/live-tracking' || path === '/live-tracking') return 'live-tracking-view';
-    if (path === '/hrms/route-replay' || path === '/route-replay') return 'route-replay-view';
-    if (path === '/hrms/geofence' || path === '/geofence') return 'geofence-view';
-    if (path === '/hrms/documents' || path === '/documents') return 'documents-view';
-    if (path === '/hrms/media' || path === '/media') return 'media-view';
-    if (path.includes('/attendance/tracking') || path.includes('/employees/tracking') || path === '/hrms/employee-tracking' || path === '/employee-tracking') return 'employee-tracking-view';
-    if (path === '/hrms/notifications' || path === '/notifications') return 'notifications-view';
-    if (path === '/hrms/whatsapp-settings' || path === '/whatsapp-settings') return 'whatsapp-settings-view';
-    if (path === '/hrms/site-info' || path === '/site-info') return 'site-info-view';
-    if (path === '/hrms/settings' || path === '/settings') return 'settings-view';
-    
-    // Fallback to last active view in localStorage if path is /hrms or /
-    const savedView = localStorage.getItem('activeHrmsView');
-    return savedView || 'dashboard-view';
-};
+const getInitialView = () => getInitialViewForPath(window.location.pathname);
 
-const getPathForView = (view, employeeId, employeeName = '', origin = null, date = null) => {
-    if (view === 'add-employee-view') return '/hrms/employees/addemp';
-    if (view === 'employees-view') return '/hrms/employees';
-    if (view === 'weekend-shifts-view') return '/hrms/attendance/weekend-shifts';
-    if (view === 'attendance-view') return '/hrms/attendance';
-    if (view === 'leaves-view') return '/hrms/leaves';
-    if (view === 'leave-balances-view') return '/hrms/leaves/balances';
-    // For the ledger view, `date` carries the selected year.
-    if (view === 'leave-balance-detail-view') {
-        return `/hrms/leaves/balances/detail?id=${encodeURIComponent(employeeId || '')}${date ? `&year=${encodeURIComponent(date)}` : ''}`;
-    }
-    if (view === 'expenses-view') return '/hrms/expenses';
-    if (view === 'payroll-view') return '/hrms/payroll';
-    if (view === 'live-tracking-view') return '/hrms/live-tracking';
-    if (view === 'route-replay-view') return '/hrms/route-replay';
-    if (view === 'geofence-view') return '/hrms/geofence';
-    if (view === 'documents-view') return '/hrms/documents';
-    if (view === 'media-view') return '/hrms/media';
-    if (view === 'employee-tracking-view') {
-        const activeOrigin = origin || sessionStorage.getItem('trackingOrigin') || (window.location.pathname.includes('/attendance') ? 'attendance-view' : 'employees-view');
-        const activeName = employeeName || sessionStorage.getItem('trackingName') || '';
-        const nameQuery = activeName ? `&name=${encodeURIComponent(activeName)}` : '';
-        const originQuery = `&origin=${activeOrigin}`;
-        const activeDate = date || sessionStorage.getItem('trackingDate') || '';
-        const dateQuery = activeDate ? `&date=${encodeURIComponent(activeDate)}` : '';
-        const basePath = activeOrigin === 'attendance-view' ? '/hrms/attendance/tracking' : '/hrms/employees/tracking';
-        return `${basePath}?id=${employeeId || ''}${nameQuery}${originQuery}${dateQuery}`;
-    }
-    if (view === 'notifications-view') return '/hrms/notifications';
-    if (view === 'whatsapp-settings-view') return '/hrms/whatsapp-settings';
-    if (view === 'site-info-view') return '/hrms/site-info';
-    if (view === 'settings-view') return '/hrms/settings';
-    return '/hrms';
-};
+const getPathForView = (view, employeeId, employeeName = '', origin = null, date = null) =>
+    buildModuleViewPath(
+        view,
+        employeeId,
+        employeeName,
+        origin,
+        date,
+        window.location.pathname,
+        sessionStorage.getItem('trackingOrigin') || ''
+    );
 
 function App() {
     const [adminUser, setAdminUser] = useState(() => {
@@ -184,6 +145,13 @@ function App() {
 
     const navigate = useNavigate();
     const location = useLocation();
+
+    useEffect(() => {
+        const nextView = getInitialViewForPath(location.pathname);
+        currentPathRef.current = location.pathname + location.search;
+        setRouteSearch(location.search);
+        setCurrentView(nextView);
+    }, [location.pathname, location.search]);
 
 
 
@@ -368,29 +336,7 @@ function App() {
     }, [selectedEmployeeId, employees, selectedEmployeeName]);
 
     // Format current view title
-    const getViewTitle = () => {
-        if (currentView === 'employee-tracking-view') return 'Employee Tracking Details';
-        const titleMap = {
-            'dashboard-view': 'Overview',
-            'employees-view': 'Employees',
-            'weekend-shifts-view': 'Attendance Logs',
-            'leaves-view': 'Leave Management',
-            'leave-balances-view': 'Leave Management',
-            'leave-balance-detail-view': 'Leave Management',
-            'expenses-view': 'Expenses & Claims',
-            'payroll-view': 'Payroll & Salary Management',
-            'live-tracking-view': 'Live Employee Tracking',
-            'route-replay-view': 'Historical Route Replay',
-            'geofence-view': 'Office Geofence Configuration',
-            'documents-view': 'Document Center',
-            'media-view': 'Photos & Media',
-            'notifications-view': 'Notification Center',
-            'whatsapp-settings-view': 'WhatsApp Attendance Summary Notifications',
-            'site-info-view': 'Site Info & GPS Geofence Analytics',
-            'settings-view': 'System Settings & Legal Audit Log'
-        };
-        return titleMap[currentView] || 'Overview';
-    };
+    const getViewTitle = () => getTitleForView(currentView);
 
     const handleSelectEmployee = (id, name, date = null) => {
         const origin = currentView === 'attendance-view' ? 'attendance-view' : 'employees-view';
@@ -421,12 +367,25 @@ function App() {
 
     const isFullViewportView = currentView === 'live-tracking-view' || currentView === 'route-replay-view';
     const activeEmployees = employees.filter(isActiveEmployee);
+    const activeModuleId = getModuleScopeForView(currentView, window.location.pathname);
+    const activeModule = getModuleConfig(activeModuleId);
+    const effectiveMobileView = currentView === 'employee-tracking-view'
+        ? (trackingOrigin || 'attendance-view')
+        : (currentView === 'leave-balances-view' || currentView === 'leave-balance-detail-view')
+            ? 'leaves-view'
+            : currentView === 'weekend-shifts-view'
+                ? 'attendance-view'
+                : currentView;
+    const mobileNavItems = activeModule.items
+        .filter(item => filterSidebarItemForRole(item, adminUser) && !item.isDesktopOnly)
+        .slice(0, 5);
 
     return (
         <div id="dashboard-screen" className={isSidebarCollapsed ? 'sidebar-collapsed' : ''}>
             <div className={`sidebar-overlay ${isSidebarOpen ? 'active' : ''}`} onClick={() => setIsSidebarOpen(false)}></div>
             <Sidebar 
                 adminUser={adminUser} 
+                moduleId={activeModuleId}
                 currentView={currentView}
                 trackingOrigin={trackingOrigin}
                 badgeCounts={badgeCounts}
@@ -464,13 +423,13 @@ function App() {
                             >
                                 <i className="fa-solid fa-bars"></i>
                             </button>
-                            <div className="mobile-brand-pill" onClick={() => navigateToView('dashboard-view')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <div className="mobile-brand-icon">
-                                    <i className="fa-solid fa-building-user"></i>
+                            <div className="mobile-brand-pill" onClick={() => navigateToView(activeModule.defaultView)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <div className="mobile-brand-icon" style={{ background: activeModule.headerBg }}>
+                                    <i className={`fa-solid ${activeModule.headerIcon}`}></i>
                                 </div>
                                 <div className="mobile-brand-text">
-                                    <span className="mobile-brand-title">HRMS Suite</span>
-                                    <span className="mobile-brand-sub">ENTERPRISE</span>
+                                    <span className="mobile-brand-title">{activeModule.label}</span>
+                                    <span className="mobile-brand-sub">{activeModule.subtitle}</span>
                                 </div>
                             </div>
                         </div>
@@ -507,7 +466,7 @@ function App() {
                         >
                             {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
                         </button>
-                        <div className="admin-profile-compact" onClick={() => navigateToView('dashboard-view')}>
+                        <div className="admin-profile-compact" onClick={() => navigateToView(activeModule.defaultView)}>
                             <div className="avatar" style={{ width: '28px', height: '28px', fontSize: '11px' }}>
                                 <i className="fa-solid fa-user-tie"></i>
                             </div>
@@ -612,52 +571,25 @@ function App() {
                         {currentView === 'settings-view' && <SettingsView />}
                     </React.Suspense>
                 </div>
-                {/* Persistent Mobile Bottom Navigation */}
+                {/* Persistent Mobile Bottom Navigation scoped to the active module */}
                 <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
-                    <button 
-                        type="button"
-                        className={`mobile-nav-btn ${currentView === 'dashboard-view' ? 'active' : ''}`}
-                        onClick={() => navigateToView('dashboard-view')}
-                    >
-                        <span className="mobile-nav-icon"><i className="fa-solid fa-chart-pie"></i></span>
-                        <span>Dashboard</span>
-                    </button>
-                    <button 
-                        type="button"
-                        className={`mobile-nav-btn ${currentView === 'attendance-view' ? 'active' : ''}`}
-                        onClick={() => navigateToView('attendance-view')}
-                    >
-                        <span className="mobile-nav-icon"><i className="fa-solid fa-calendar-check"></i></span>
-                        <span>Attendance</span>
-                    </button>
-                    <button 
-                        type="button"
-                        className={`mobile-nav-btn ${['leaves-view', 'leave-balances-view', 'leave-balance-detail-view'].includes(currentView) ? 'active' : ''}`}
-                        onClick={() => navigateToView('leaves-view')}
-                    >
-                        <span className="mobile-nav-icon"><i className="fa-solid fa-clipboard-user"></i></span>
-                        {Number(badgeCounts['leaves-view'] || 0) > 0 && (
-                            <span className="mobile-nav-badge">{badgeCounts['leaves-view'] > 99 ? '99+' : badgeCounts['leaves-view']}</span>
-                        )}
-                        <span>Leaves</span>
-                    </button>
-                    <button 
-                        type="button"
-                        className={`mobile-nav-btn ${currentView === 'notifications-view' ? 'active' : ''}`}
-                        onClick={() => navigateToView('notifications-view')}
-                    >
-                        <span className="mobile-nav-icon"><i className="fa-solid fa-bell"></i></span>
-                        <span className="mobile-nav-badge">3</span>
-                        <span>Notifications</span>
-                    </button>
-                    <button 
-                        type="button"
-                        className={`mobile-nav-btn ${currentView === 'settings-view' ? 'active' : ''}`}
-                        onClick={() => navigateToView('settings-view')}
-                    >
-                        <span className="mobile-nav-icon"><i className="fa-solid fa-user"></i></span>
-                        <span>Profile</span>
-                    </button>
+                    {mobileNavItems.map(item => {
+                        const badgeCount = Number(badgeCounts[item.id] || 0);
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                className={`mobile-nav-btn ${effectiveMobileView === item.id ? 'active' : ''}`}
+                                onClick={() => navigateToView(item.id)}
+                            >
+                                <span className="mobile-nav-icon"><i className={`fa-solid ${item.icon}`}></i></span>
+                                {badgeCount > 0 && (
+                                    <span className="mobile-nav-badge">{badgeCount > 99 ? '99+' : badgeCount}</span>
+                                )}
+                                <span>{item.label}</span>
+                            </button>
+                        );
+                    })}
                 </nav>
             </main>
         </div>

@@ -203,10 +203,10 @@ exports.getOrCreateDirectChat = async (req, res) => {
 
     await ChatMember.bulkCreate([
       { chatId: newChat.id, employeeId: String(senderId), role: 'MEMBER' },
-      { chatId: newChat.id, employeeId: String(targetEmployeeId), role: 'MEMBER' },
+      { chatId: newChat.id, employeeId: String(targetId), role: 'MEMBER' },
     ]);
 
-    const targetUser = await Employee.findByPk(targetEmployeeId, {
+    const targetUser = await Employee.findByPk(targetId, {
       attributes: ['id', 'name', 'email', 'designation', 'department', 'gender', 'avatar', 'isOnline', 'lastSeen'],
     });
 

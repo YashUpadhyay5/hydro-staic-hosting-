@@ -38,12 +38,13 @@ const keepAliveAgent = new http.Agent({
 const apiProxy = createProxyMiddleware({
     target: TARGET_API,
     changeOrigin: true,
+    ws: true,
     agent: keepAliveAgent,
     timeout: 120000,
     proxyTimeout: 120000,
     onError: (err, req, res) => {
         console.error('[PROD-PROXY ERROR]:', err.message);
-        if (!res.headersSent) {
+        if (res && !res.headersSent && typeof res.status === 'function') {
             res.status(502).json({ error: 'Backend API unavailable', details: err.message });
         }
     }
@@ -52,6 +53,7 @@ const apiProxy = createProxyMiddleware({
 // Route all API requests to the Express backend on port 8000 preserving full URL
 const API_PREFIXES = [
     '/api',
+    '/socket.io',
     '/v1/invoice',
     '/documents',
     '/static',
@@ -175,22 +177,28 @@ app.get('*', (req, res) => {
     return res.sendFile(indexPath);
 });
 
-// 6. Listen on Port 5173 (Production Grade)
+// 6. Listen on Port 5173 (Production Grade; ports 80 & 443 are served by Caddy reverse proxy)
 const PORT_PRIMARY = process.env.PORT || 5173;
-app.listen(PORT_PRIMARY, '0.0.0.0', () => {
+const primaryServer = app.listen(PORT_PRIMARY, '0.0.0.0', () => {
     console.log(`[PROD-SERVER] Ultra-fast production frontend online at http://0.0.0.0:${PORT_PRIMARY}`);
 });
+primaryServer.on('upgrade', (req, socket, head) => {
+    if (req.url && req.url.startsWith('/socket.io')) {
+        apiProxy.upgrade(req, socket, head);
+    }
+});
 
-// 7. Optional Port 80 Listener (standard web port if available)
-try {
-    const serverPort80 = http.createServer(app);
-    serverPort80.listen(80, '0.0.0.0', () => {
-        console.log(`[PROD-SERVER] Also listening on standard HTTP port 80 (http://0.0.0.0:80)`);
-    });
-    serverPort80.on('error', (err) => {
-        // Silently skip if port 80 requires elevated privileges or is already bound
-        console.log(`[PROD-SERVER] Port 80 not bound (${err.code || err.message}). Port ${PORT_PRIMARY} active.`);
-    });
-} catch (e) {
-    // Ignore
+// Optional Port 80 listener only when Caddy is disabled
+if (process.env.ENABLE_PORT_80 === 'true') {
+    try {
+        const serverPort80 = http.createServer(app);
+        serverPort80.listen(80, '0.0.0.0', () => {
+            console.log(`[PROD-SERVER] Also listening on standard HTTP port 80 (http://0.0.0.0:80)`);
+        });
+        serverPort80.on('error', (err) => {
+            console.log(`[PROD-SERVER] Port 80 not bound (${err.code || err.message}). Port ${PORT_PRIMARY} active.`);
+        });
+    } catch (e) {
+        // Ignore
+    }
 }

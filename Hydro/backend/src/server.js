@@ -148,7 +148,7 @@ const startServer = async () => {
         }, 60000);
         
         // Start background daily scheduled notifications and database backup service
-        CronScheduler.start();
+        CronScheduler.start(io);
         NotificationScheduler.start();
         const { initDailyWhatsAppCron } = require('./shared/services/jobs/dailyAttendanceWhatsAppJob');
         initDailyWhatsAppCron();

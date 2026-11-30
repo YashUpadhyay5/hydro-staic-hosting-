@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const Attendance = require('../models/Attendance');
 const Employee = require('../models/Employee');
+const DeviceToken = require('../models/DeviceToken');
 const Footprint = require('../models/Footprint');
 const ShiftEngine = require('./ShiftEngine');
 const HeartbeatMonitorService = require('./HeartbeatMonitorService');
@@ -34,7 +35,10 @@ const getISTTimeParts = (d = new Date()) => {
 };
 
 class CronScheduler {
-  static start() {
+  static _io = null;
+
+  static start(io = null) {
+    if (io) this._io = io;
     console.log('[CronScheduler] Initializing zero-dependency intelligent cron scheduler...');
     
     // Auto-close stale past sessions on boot
@@ -60,8 +64,15 @@ class CronScheduler {
           await this.runTargetedClockInReminder(todayStr);
         }
 
-        // 2. Clock-Out Repeating Loop (Every 5 minutes from 17:30 to 23:00 IST)
-        // Repeatedly alerts employees who ARE clocked in but have NOT clocked out until they punch out!
+        // 2. Office 7:00 PM Auto Clock-Out + Phone Alarm (runs at/after 19:00 IST)
+        // Rings office employees' phones at 7:00 PM if still clocked in and clocks them out.
+        // If they clock in again after 7:00 PM for overtime, they remain clocked in.
+        if (HH >= 19) {
+          await this.runOffice7pmAutoClockOut(todayStr);
+        }
+
+        // 3. Clock-Out Repeating Loop (Every 5 minutes from 17:30 to 23:59 IST)
+        // Skips office employees doing overtime (clocked in at/after 19:00 or re-clocked in after AUTO_OFFICE_7PM).
         const isClockOutWindow = (HH > 17 || (HH === 17 && MM >= 30)) && HH <= 23;
         if (isClockOutWindow && (MM % 5 === 0)) {
           await this.run5MinClockOutReminderLoop(todayStr);
@@ -161,57 +172,235 @@ class CronScheduler {
     }
   }
 
+  static isBlankCheckOut(val) {
+    if (val === null || val === undefined) return true;
+    const s = String(val).trim().toLowerCase();
+    return s === '' || s === 'null' || s === '-' || s === 'undefined';
+  }
+
+  static dateVariants(iso) {
+    if (!iso || !String(iso).includes('-')) return [iso].filter(Boolean);
+    const parts = String(iso).split('-');
+    if (parts.length !== 3) return [iso];
+    return Array.from(new Set([iso, `${parts[2]}-${parts[1]}-${parts[0]}`]));
+  }
+
+  static async buildEmployeeIndex() {
+    const employees = await Employee.findAll({ raw: true });
+    const empMap = new Map();
+    employees.forEach(e => {
+      if (e.id) empMap.set(String(e.id).trim().toLowerCase(), e);
+      if (e.empCode) empMap.set(String(e.empCode).trim().toLowerCase(), e);
+      if (e.emp_code) empMap.set(String(e.emp_code).trim().toLowerCase(), e);
+      if (e.name) empMap.set(String(e.name).trim().toLowerCase(), e);
+    });
+    return empMap;
+  }
+
+  static resolveEmployeeFromIndex(empMap, session) {
+    if (!empMap || !session) return null;
+    const keys = [session.userId, session.empCode, session.userName]
+      .filter(Boolean)
+      .map(v => String(v).trim().toLowerCase());
+    for (const k of keys) {
+      if (empMap.has(k)) return empMap.get(k);
+    }
+    return null;
+  }
+
+  static async ringEmployeePhones(emp, session, title, body, payload) {
+    const lookupIds = Array.from(new Set([
+      emp?.id,
+      emp?.empCode,
+      emp?.emp_code,
+      session?.userId
+    ].filter(Boolean).map(String)));
+
+    const deviceRows = lookupIds.length > 0
+      ? await DeviceToken.findAll({ where: { employeeId: { [Op.in]: lookupIds } }, raw: true }).catch(() => [])
+      : [];
+
+    const tokens = Array.from(new Set([
+      ...deviceRows.map(r => r.token),
+      emp?.fcmToken
+    ].filter(Boolean)));
+
+    let sent = false;
+    for (const token of tokens) {
+      const ok = await HeartbeatMonitorService.sendPushNotification(token, title, body, payload);
+      if (ok) sent = true;
+    }
+    return sent;
+  }
+
+  /**
+   * Office 7:00 PM Auto Clock-Out + Phone Ring:
+   * - Runs at/after 19:00 IST for OFFICE employees who still have an open session started before 19:00.
+   * - Rings their phone (ALARM push) and auto-clocks them out at 07:00:00 PM (clockOutMethod: 'AUTO_OFFICE_7PM').
+   * - If the employee already went through AUTO_OFFICE_7PM today and clocked in again for overtime
+   *   (or clocked in at/after 19:00), they are skipped so they remain clocked in.
+   */
+  static async runOffice7pmAutoClockOut(dateStr, options = {}) {
+    const ringFn = options.ring || ((emp, session, title, body, payload) => this.ringEmployeePhones(emp, session, title, body, payload));
+    const io = options.io !== undefined ? options.io : (this._io || HeartbeatMonitorService._io || null);
+
+    try {
+      const todayDates = this.dateVariants(dateStr);
+      const daySessions = await Attendance.findAll({
+        where: {
+          date: { [Op.in]: todayDates },
+          checkIn: { [Op.ne]: null }
+        },
+        order: [['createdAt', 'ASC']]
+      });
+
+      if (daySessions.length === 0) return { processed: 0, clockedOut: 0, rang: 0 };
+
+      const empMap = await this.buildEmployeeIndex();
+
+      // Track employees who already had an AUTO_OFFICE_7PM clock-out today (they may have re-clocked-in for overtime)
+      const auto7pmDoneKeys = new Set();
+      for (const s of daySessions) {
+        if (String(s.clockOutMethod || '').toUpperCase() === 'AUTO_OFFICE_7PM') {
+          const emp = this.resolveEmployeeFromIndex(empMap, s);
+          const canonicalKey = String(emp?.id || emp?.empCode || s.userId || s.userName || '').trim().toLowerCase();
+          if (canonicalKey) auto7pmDoneKeys.add(canonicalKey);
+        }
+      }
+
+      const openSessions = daySessions.filter(s => !this.isBlankCheckOut(s.checkIn) && this.isBlankCheckOut(s.checkOut));
+      let clockedOut = 0;
+      let rang = 0;
+
+      for (const session of openSessions) {
+        const emp = this.resolveEmployeeFromIndex(empMap, session);
+        const isOfficeEmp = emp
+          ? String(emp.designation || '').trim().toUpperCase() === 'OFFICE'
+          : String(session.workMode || '').trim().toLowerCase() === 'office';
+
+        if (!isOfficeEmp || session.isHomeClockIn) continue;
+
+        const canonicalKey = String(emp?.id || emp?.empCode || session.userId || session.userName || '').trim().toLowerCase();
+        // Skip overtime sessions: re-clocked in after 7 PM auto-clock-out, or checked in at/after 19:00
+        if (canonicalKey && auto7pmDoneKeys.has(canonicalKey)) continue;
+        const inMins = ShiftEngine.parseTimeToMinutes(session.checkIn);
+        if (inMins != null && inMins >= 19 * 60) continue;
+
+        const shift = ShiftEngine.resolveEmployeeShift(emp);
+        session.checkOut = '07:00:00 PM';
+        session.clockOutMethod = 'AUTO_OFFICE_7PM';
+        session.shiftCode = session.shiftCode || shift.code;
+
+        const evalRes = ShiftEngine.evaluateShiftDuration(session.checkIn, session.checkOut, session.overtimeStatus);
+        session.overtimeMinutes = evalRes.overtimeMinutes;
+        session.overtimeHours = evalRes.overtimeHours;
+        session.overtimeStatus = evalRes.overtimeStatus;
+        session.workingHours = evalRes.workingHours || '00:00:00';
+        await session.save();
+        if (canonicalKey) auto7pmDoneKeys.add(canonicalKey);
+        clockedOut++;
+
+        const empName = emp?.name || session.userName || 'Employee';
+        const delivered = await ringFn(
+          emp,
+          session,
+          '🔔 Auto Clocked Out (7:00 PM)',
+          `Hi ${empName}, you were still clocked in at 7:00 PM and have been automatically clocked out. If you are working overtime, please clock in again.`,
+          {
+            type: 'ALARM',
+            sound: 'alarm_loud',
+            action: 'clock_out',
+            autoClockOut: 'true',
+            clockOutMethod: 'AUTO_OFFICE_7PM',
+            attendanceId: session.id,
+            date: session.date
+          }
+        );
+        if (delivered) rang++;
+
+        if (io) {
+          try {
+            io.emit('ATTENDANCE_PUNCH', {
+              action: 'CLOCK_OUT',
+              userId: session.userId,
+              userName: empName,
+              clockOutMethod: 'AUTO_OFFICE_7PM',
+              record: session,
+              timestamp: Date.now()
+            });
+            io.emit('ATTENDANCE_UPDATE', { date: session.date });
+          } catch (sockErr) {}
+        }
+
+        console.log(`[CronScheduler 7PM Office Auto-ClockOut] Auto clocked out ${empName} (${session.userId}) at 07:00:00 PM (Alarm sent: ${delivered}).`);
+      }
+
+      return { processed: openSessions.length, clockedOut, rang };
+    } catch (err) {
+      console.error('[CronScheduler 7PM Office Auto-ClockOut Error]:', err.message);
+      return { processed: 0, clockedOut: 0, rang: 0, error: err.message };
+    }
+  }
+
   /**
    * Clock-Out 5-Minute Repeating Loop:
    * - Queries attendance records where employee IS clocked in (checkIn != null) BUT NOT clocked out (checkOut IS NULL).
    * - Sends high-priority reminder every 5 minutes until they punch out.
-   * - Once they punch out, their session is no longer unclosed and reminders stop automatically.
+   * - Skips office employees doing overtime after 7:00 PM (checked in >= 19:00 or re-clocked in after AUTO_OFFICE_7PM).
    */
-  static async run5MinClockOutReminderLoop(dateStr) {
+  static async run5MinClockOutReminderLoop(dateStr, options = {}) {
+    const ringFn = options.ring || ((emp, session, title, body, payload) => this.ringEmployeePhones(emp, session, title, body, payload));
     try {
-      // Find all active unclosed sessions for today
-      const unclosedSessions = await Attendance.findAll({
+      const todayDates = this.dateVariants(dateStr);
+      const daySessions = await Attendance.findAll({
         where: {
-          date: dateStr,
-          checkIn: { [Op.ne]: null },
-          [Op.or]: [
-            { checkOut: null },
-            { checkOut: '' },
-            { checkOut: 'null' },
-            { checkOut: '-' },
-            { checkOut: 'undefined' }
-          ]
+          date: { [Op.in]: todayDates },
+          checkIn: { [Op.ne]: null }
         }
       });
 
+      const empMap = await this.buildEmployeeIndex();
+      const auto7pmDoneKeys = new Set();
+      for (const s of daySessions) {
+        if (String(s.clockOutMethod || '').toUpperCase() === 'AUTO_OFFICE_7PM') {
+          const emp = this.resolveEmployeeFromIndex(empMap, s);
+          const canonicalKey = String(emp?.id || emp?.empCode || s.userId || s.userName || '').trim().toLowerCase();
+          if (canonicalKey) auto7pmDoneKeys.add(canonicalKey);
+        }
+      }
+
+      const unclosedSessions = daySessions.filter(s => !this.isBlankCheckOut(s.checkIn) && this.isBlankCheckOut(s.checkOut));
       if (unclosedSessions.length === 0) return;
 
       console.log(`[CronScheduler 5-Min Clock-Out Pulse] Found ${unclosedSessions.length} unclosed sessions still clocked in at ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })}.`);
 
       for (const session of unclosedSessions) {
-        const emp = await Employee.findOne({
-          where: {
-            [Op.or]: [
-              { id: session.userId },
-              { empCode: session.userId }
-            ]
-          }
-        });
+        const emp = this.resolveEmployeeFromIndex(empMap, session);
+        const isOfficeEmp = emp
+          ? String(emp.designation || '').trim().toUpperCase() === 'OFFICE'
+          : String(session.workMode || '').trim().toLowerCase() === 'office';
+        const canonicalKey = String(emp?.id || emp?.empCode || session.userId || session.userName || '').trim().toLowerCase();
+        const inMins = ShiftEngine.parseTimeToMinutes(session.checkIn);
 
-        if (emp && emp.fcmToken) {
-          const success = await HeartbeatMonitorService.sendPushNotification(
-            emp.fcmToken,
-            '🔔 Clock-Out Reminder',
-            `Hi ${emp.name}, your working hours are complete. Please clock out now.`,
-            {
-              type: 'ALARM',
-              sound: 'alarm_loud',
-              action: 'clock_out'
-            }
-          );
-          if (success) {
-            console.log(`[5-Min Clock-Out Pulse] Sent reminder to ${emp.name} (${session.userId})`);
+        // Office employees who re-clocked in after 7:00 PM auto-clock-out (or clocked in >= 19:00) are working overtime
+        if (isOfficeEmp && ((canonicalKey && auto7pmDoneKeys.has(canonicalKey)) || (inMins != null && inMins >= 19 * 60))) {
+          continue;
+        }
+
+        const empName = emp?.name || session.userName || session.userId;
+        const success = await ringFn(
+          emp,
+          session,
+          '🔔 Clock-Out Reminder',
+          `Hi ${empName}, your working hours are complete. Please clock out now.`,
+          {
+            type: 'ALARM',
+            sound: 'alarm_loud',
+            action: 'clock_out'
           }
+        );
+        if (success) {
+          console.log(`[5-Min Clock-Out Pulse] Sent reminder to ${empName} (${session.userId})`);
         }
       }
     } catch (err) {
@@ -245,30 +434,58 @@ class CronScheduler {
           if (e.name) empMap.set(String(e.name).toLowerCase(), e);
         });
 
+        const FieldWorkingHoursService = require('./FieldWorkingHoursService');
+        const HomeGeofenceDepartureService = require('./HomeGeofenceDepartureService');
+        const Geofence = require('../models/Geofence');
+        const siteGeofences = await Geofence.findAll({ where: { category: 'SITE' } }).catch(() => []);
+        const sequelize = require('../../config/database');
+
         for (const session of staleSessions) {
           const emp = empMap.get(String(session.userId || '').toLowerCase()) || 
                       empMap.get(String(session.userName || '').toLowerCase());
           const shift = ShiftEngine.resolveEmployeeShift(emp);
           const possibleIds = emp ? [emp.id, emp.empCode, emp.emp_code, session.userId].filter(Boolean) : [session.userId].filter(Boolean);
-          
-          const autoRes = await ShiftEngine.resolveAutoCheckOutTime(possibleIds, session.date, shift, Footprint);
+          const isFieldEmp = ShiftEngine.isFieldCalculationApplicable(session, emp);
+
+          let homeGf = null;
+          if (isFieldEmp) {
+            if (session.homeGeofenceId) {
+              homeGf = await Geofence.findByPk(session.homeGeofenceId).catch(() => null);
+            }
+            if (!homeGf) {
+              homeGf = await HomeGeofenceDepartureService.resolveHomeGeofence(possibleIds).catch(() => null);
+            }
+          }
+
+          const autoRes = await ShiftEngine.resolveAutoCheckOutTime(possibleIds, session.date, shift, Footprint, session.checkIn, homeGf);
           session.checkOut = autoRes.checkOutTime;
           session.clockOutMethod = autoRes.method || 'AUTO_SHIFT_END';
           session.shiftCode = shift.code;
-          const fullHrs = ShiftEngine.calculateWorkingHours(session.checkIn, session.checkOut);
-          const inM = ShiftEngine.parseTimeToMinutes(session.checkIn);
-          const outM = ShiftEngine.parseTimeToMinutes(session.checkOut);
-          if (inM != null && outM != null && outM > inM && (outM - inM) > 480) {
-            const otM = (outM - inM) - 480;
-            const otH = Math.floor(otM / 60);
-            const otRem = otM % 60;
-            session.overtimeMinutes = otM;
-            session.overtimeHours = `${String(otH).padStart(2, '0')}:${String(otRem).padStart(2, '0')}:00`;
-            session.overtimeStatus = session.overtimeStatus || 'PENDING';
-            session.workingHours = session.overtimeStatus === 'REJECTED' ? '08:00:00' : fullHrs;
-          } else {
-            session.workingHours = fullHrs;
+
+          let calc = null;
+          try {
+            if (isFieldEmp) {
+              const [fps] = await sequelize.query(`
+                SELECT * FROM location_footprints 
+                WHERE user_id IN (:userAliases) AND date = :date 
+                ORDER BY timestamp ASC
+              `, { replacements: { userAliases: possibleIds, date: session.date } }).catch(() => [[]]);
+
+              calc = FieldWorkingHoursService.computeWorkingHours({
+                footprints: fps,
+                homeGeofence: homeGf,
+                siteGeofences,
+                date: session.date,
+                checkInTime: session.checkIn,
+                checkOutTime: session.checkOut,
+                isHomeClockIn: session.isHomeClockIn,
+                appCheckInTime: session.appCheckIn
+              });
+            }
+          } catch (cronFieldErr) {
+            console.warn('[CronScheduler] Field working hours calculation warning:', cronFieldErr.message);
           }
+          FieldWorkingHoursService.applyCalculatedWorkingHours(session, emp, calc);
           await session.save();
         }
         console.log(`[CronScheduler] Successfully auto-closed ${staleSessions.length} stale past sessions.`);

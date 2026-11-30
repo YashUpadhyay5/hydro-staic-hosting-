@@ -494,6 +494,24 @@ class ApiService {
         return this.request('/attendance-register/edits', { method: 'POST', body: JSON.stringify({ changes, note }) });
     }
 
+    // Registered attendance regularization (non-1.0 exception table & inline edits)
+    getAttendanceCreditExceptions(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        return this.request(`/regularizations/attendance-credits${q ? `?${q}` : ''}`, { ttl: 0 });
+    }
+
+    async saveAttendanceCredit(payload) {
+        const res = await this.request('/regularizations/attendance-credits', {
+            method: 'PUT',
+            body: JSON.stringify(payload)
+        });
+        this.clearCacheMatching(key => key.includes('attendance') || key.includes('regularization') || key.includes('dashboard') || key.includes('payroll'));
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('attendance-updated', { detail: res?.item || payload }));
+        }
+        return res;
+    }
+
     getRouteReplay(userId, date, mode = 'osrm', options = {}) {
         return this.request(`/footprints/route-replay?userId=${userId}&date=${date}&mode=${mode}`, { ttl: 120000, ...options });
     }

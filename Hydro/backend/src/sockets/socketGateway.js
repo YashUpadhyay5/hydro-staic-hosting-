@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { Employee, Message, Chat, ChatMember, Attachment, ReadReceipt } = require('../shared/models');
+const NotificationService = require('../modules/hrms/notification/services/NotificationService');
 const JWT_SECRET = process.env.JWT_SECRET || 'hrms_jwt_secret_key_2026_super_secure';
 const activeConnections = new Map(); // employeeId -> Set of socketIds
 
@@ -139,12 +140,12 @@ function initSocketGateway(httpServer) {
           createdAt: message.createdAt,
         };
 
-        // 1. Broadcast to chat room
-        io.to(`chat:${chatId}`).emit('receive_message', fullMsg);
-
         // Fetch sender details for WhatsApp-standard push notification
         const sender = await Employee.findByPk(employeeId);
         const senderName = sender ? sender.name : 'Team Member';
+        const senderIdSet = new Set(
+          [employeeId, sender?.id, sender?.empCode].filter(Boolean).map(String)
+        );
         
         let notifBody = content;
         if (type === 'IMAGE' || (savedAttachments[0] && savedAttachments[0].fileType === 'IMAGE')) {
@@ -165,32 +166,37 @@ function initSocketGateway(httpServer) {
           timestamp: new Date().toISOString()
         };
 
-        // 2. Notify chat members on personal user rooms & Send WhatsApp-Standard FCM Push Notification
         const members = await ChatMember.findAll({ where: { chatId } });
-        for (const member of members) {
-          if (String(member.employeeId) !== String(employeeId)) {
-            // A) Dispatch notification event to recipient's personal user room
-            io.to(`user:${member.employeeId}`).emit('new_message_notification', {
-              chatId,
-              message: fullMsg,
-            });
-            // B) Direct message stream to recipient's personal room
-            io.to(`user:${member.employeeId}`).emit('receive_message', fullMsg);
+        const recipientIds = Array.from(
+          new Set(
+            members
+              .map(m => String(m.employeeId))
+              .filter(memberId => memberId && !senderIdSet.has(memberId))
+          )
+        );
 
-            // C) Send WhatsApp-standard FCM push notification to recipient's registered device
-            try {
-              const NotificationService = require('../modules/hrms/notification/services/NotificationService');
-              NotificationService.sendToEmployee(
-                member.employeeId,
-                senderName,
-                notifBody,
-                chatPayload,
-                employeeId
-              ).catch(err => console.error('[Chat Push Notif Error]', err.message));
-            } catch (pushErr) {
-              console.error('[Chat Push Service Error]', pushErr.message);
-            }
-          }
+        // 1. Broadcast once across the chat room and recipient personal rooms so
+        // sockets present in both rooms receive 'receive_message' only once.
+        let receiveBroadcast = io.to(`chat:${chatId}`);
+        for (const recipientId of recipientIds) {
+          receiveBroadcast = receiveBroadcast.to(`user:${recipientId}`);
+        }
+        receiveBroadcast.emit('receive_message', fullMsg);
+
+        // 2. Notify chat members on personal user rooms & Send WhatsApp-Standard FCM Push Notification
+        for (const recipientId of recipientIds) {
+          io.to(`user:${recipientId}`).emit('new_message_notification', {
+            chatId,
+            message: fullMsg,
+          });
+
+          NotificationService.sendToEmployee(
+            recipientId,
+            senderName,
+            notifBody,
+            chatPayload,
+            employeeId
+          ).catch(err => console.error('[Chat Push Notif Error]', err.message));
         }
       } catch (err) {
         console.error('[Socket send_message Error]', err.message);

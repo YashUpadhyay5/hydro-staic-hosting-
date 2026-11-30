@@ -39,6 +39,15 @@ module.exports = {
         NODE_ENV: 'production',
         PORT: 5173
       }
+    },
+    {
+      name: 'hydro-caddy',
+      script: 'D:/hydro-copy/caddy/caddy.exe',
+      args: 'run --config D:/hydro-copy/caddy/Caddyfile',
+      cwd: 'D:/hydro-copy/caddy',
+      interpreter: 'none',
+      autorestart: true,
+      max_restarts: 10
     }
   ]
 };

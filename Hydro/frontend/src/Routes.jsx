@@ -72,12 +72,18 @@ export default function AppRoutes() {
                         </ProtectedRoute>
                     } />
 
-                    {/* HRMS Module Routes */}
-                    <Route path="/hrms/*" element={
-                        <ProtectedRoute allowedRoles={['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE', 'TRACKING_MANAGER', 'FIELD_INVOICE_MANAGER']}>
-                            <HrmsModule />
-                        </ProtectedRoute>
-                    } />
+                    {/* Core HRMS, Operations, Organization & Legacy HRMS Module Routes */}
+                    {['/core-hrms/*', '/operations/*', '/organization/*', '/hrms/*'].map((routePath) => (
+                        <Route
+                            key={routePath}
+                            path={routePath}
+                            element={
+                                <ProtectedRoute allowedRoles={['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE', 'TRACKING_MANAGER', 'FIELD_INVOICE_MANAGER']}>
+                                    <HrmsModule />
+                                </ProtectedRoute>
+                            }
+                        />
+                    ))}
 
                     {/* Invoice Extractor Module Routes */}
                     <Route path="/invoice" element={

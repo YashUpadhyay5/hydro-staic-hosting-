@@ -32,7 +32,7 @@ const dayNumber = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86400000)
 
 // '9:30', '09:30', '9:30 AM', '18:05:00' -> minutes after midnight, or null
 function parseClock(v) {
-  const s = text(v, 20);
+  const s = text(v, 20).replace(/[\u202f\u00a0]/g, ' ');
   if (!s) return null;
   const m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
   if (!m) return null;
@@ -270,6 +270,24 @@ async function cancel(row, now = Date.now()) {
 // OVERTIME REGULARIZATION (WORKING HOURS > 8 HOURS / 480 MINS)
 // -------------------------------------------------------------
 
+function parseDurationStringToMinutes(val) {
+  if (!val) return 0;
+  if (typeof val === 'number') return Math.round(val * 60);
+  const str = String(val).trim();
+  const hMatch = str.match(/(\d+)\s*h/i);
+  const mMatch = str.match(/(\d+)\s*m/i);
+  if (hMatch || mMatch) {
+    const hrs = hMatch ? parseInt(hMatch[1], 10) : 0;
+    const mins = mMatch ? parseInt(mMatch[1], 10) : 0;
+    return hrs * 60 + mins;
+  }
+  const colonMatch = str.match(/^(\d{1,2}):(\d{2})/);
+  if (colonMatch) {
+    return parseInt(colonMatch[1], 10) * 60 + parseInt(colonMatch[2], 10);
+  }
+  return 0;
+}
+
 function formatDurationMins(minutes) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -284,18 +302,55 @@ function formatMinsToHHMMSS(minutes) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`;
 }
 
+function evaluateRowDuration(plain, emp = null, targetStatus = null) {
+  const effectiveStatus = targetStatus !== null ? targetStatus : plain.overtimeStatus;
+  if (ShiftEngine.isFieldCalculationApplicable(plain, emp)) {
+    const t1 = Number(plain.firstSiteTravelHours || 0);
+    const gf = Number(plain.geofenceWorkHours || 0);
+    const inter = Number(plain.interSiteTravelHours || 0);
+    const t2 = Number(plain.lastSiteTravelHours || 0);
+    const lunch = Number(plain.lunchHours || 0);
+    if (gf > 0 || t1 > 0 || t2 > 0) {
+      const totalSeconds = Math.round((t1 + gf + inter + t2 + lunch) * 3600);
+      return ShiftEngine.evaluateDurationSeconds(totalSeconds, effectiveStatus);
+    }
+    if (plain.checkIn && plain.checkOut) {
+      return ShiftEngine.evaluateDurationSeconds(0, effectiveStatus, { isZeroDuration: true });
+    }
+  }
+  return ShiftEngine.evaluateShiftDuration(plain.checkIn, plain.checkOut, effectiveStatus);
+}
+
 function presentOvertime(row, emp = null) {
   const plain = row.get ? row.get({ plain: true }) : { ...row };
-  const inM = ShiftEngine.parseTimeToMinutes(plain.checkIn);
-  const outM = ShiftEngine.parseTimeToMinutes(plain.checkOut);
-  const totalMins = (inM != null && outM != null && outM > inM) ? (outM - inM) : 0;
-  const otMins = Math.max(0, totalMins - 480);
+
+  // Evaluate authoritative working duration (field calculation for FIELD staff with site visits, else ShiftEngine checkIn->checkOut)
+  const punchEval = evaluateRowDuration(plain, emp);
+  let totalMins = 0;
+  if (punchEval.totalSeconds != null) {
+    totalMins = punchEval.totalMinutes;
+  } else if (plain.workingHours && plain.workingHours !== '-' && plain.workingHours !== '00:00:00' && plain.workingHours !== '0s') {
+    totalMins = parseDurationStringToMinutes(plain.workingHours);
+  }
+
+  // Calculate actual overtime minutes (> 480 mins / 8 hours)
+  let otMins = 0;
+  if (punchEval.totalSeconds != null) {
+    otMins = Math.max(0, totalMins - 480);
+  } else if (plain.overtimeMinutes != null && plain.overtimeMinutes > 0) {
+    otMins = plain.overtimeMinutes;
+    if (plain.overtimeStatus === 'REJECTED' && totalMins === 480) {
+      totalMins = 480 + otMins;
+    }
+  } else {
+    otMins = Math.max(0, totalMins - 480);
+  }
 
   const empCode = emp?.empCode || emp?.emp_code || plain.userId;
   const employeeName = emp?.name || plain.userName;
   const status = plain.overtimeStatus || (otMins > 0 ? 'PENDING' : 'NONE');
 
-  const rawWorkingHours = ShiftEngine.calculateWorkingHours(plain.checkIn, plain.checkOut);
+  const rawWorkingHours = punchEval.rawWorkingHours || plain.workingHours || ShiftEngine.calculateWorkingHours(plain.checkIn, plain.checkOut);
   // When rejected: decrease that extra overtime from total working time (capped at 480m / 08:00:00)
   // When approved or pending: shows full recorded duration
   const effectiveMins = status === 'REJECTED' ? Math.min(totalMins, 480) : totalMins;
@@ -341,19 +396,18 @@ async function listOvertime({ status = 'PENDING', date, from, to, employeeId, li
   const { getCachedEmployees } = require('../../../../core/utils/employeeCache');
   const { empMap } = await getCachedEmployees();
 
+  // Strict Rule: In this section, ONLY people with EXTRA working time (overtimeMinutes > 0) should show, not all!
   const where = {
     checkIn: { [Op.ne]: null },
-    checkOut: { [Op.ne]: null }
+    checkOut: { [Op.ne]: null },
+    overtimeMinutes: { [Op.gt]: 0 }
   };
 
   const wantedStatus = String(status || 'PENDING').toUpperCase();
   if (wantedStatus !== 'ALL') {
     where.overtimeStatus = wantedStatus;
   } else {
-    where[Op.or] = [
-      { overtimeMinutes: { [Op.gt]: 0 } },
-      { overtimeStatus: { [Op.in]: ['PENDING', 'APPROVED', 'REJECTED'] } }
-    ];
+    where.overtimeStatus = { [Op.in]: ['PENDING', 'APPROVED', 'REJECTED'] };
   }
 
   if (date) {
@@ -384,7 +438,8 @@ async function listOvertime({ status = 'PENDING', date, from, to, employeeId, li
 
   const countBase = {
     checkIn: { [Op.ne]: null },
-    checkOut: { [Op.ne]: null }
+    checkOut: { [Op.ne]: null },
+    overtimeMinutes: { [Op.gt]: 0 }
   };
   if (employeeId) {
     const emp = await resolveEmployee(employeeId);
@@ -397,12 +452,25 @@ async function listOvertime({ status = 'PENDING', date, from, to, employeeId, li
     Attendance.count({ where: { ...countBase, overtimeStatus: 'REJECTED' } })
   ]);
 
-  const requests = rows.map((row) => {
+  const requests = [];
+  const seenUserDate = new Set();
+
+  for (const row of rows) {
     const uKey = String(row.userId || '').toLowerCase();
     const unKey = String(row.userName || '').toLowerCase();
     const emp = empMap.get(uKey) || empMap.get(unKey) || null;
-    return presentOvertime(row, emp);
-  });
+    const presented = presentOvertime(row, emp);
+
+    // Strict Filter Guard: Only include if actual extra working time > 0
+    if (presented.overtimeMinutes > 0 && presented.overtimeHoursFormatted !== '0m') {
+      // Prevent duplicate cards for same employee on same date (e.g. multi-punch sessions)
+      const canonicalKey = `${String(presented.empCode || presented.userId).toLowerCase()}_${presented.date}`;
+      if (!seenUserDate.has(canonicalKey)) {
+        seenUserDate.add(canonicalKey);
+        requests.push(presented);
+      }
+    }
+  }
 
   return {
     requests,
@@ -419,35 +487,28 @@ async function approveOvertime(id, actor, body = {}) {
   const row = await Attendance.findByPk(id);
   if (!row) throw new RegularizationError('Attendance record not found.', 404, 'NOT_FOUND');
 
-  const inM = ShiftEngine.parseTimeToMinutes(row.checkIn);
-  const outM = ShiftEngine.parseTimeToMinutes(row.checkOut);
-  if (inM == null || outM == null || outM <= inM) {
+  const { getCachedEmployees } = require('../../../../core/utils/employeeCache');
+  const { empMap } = await getCachedEmployees();
+  const emp = empMap.get(String(row.userId || '').toLowerCase()) || empMap.get(String(row.userName || '').toLowerCase()) || null;
+
+  const evalRes = evaluateRowDuration(row.get ? row.get({ plain: true }) : row, emp, 'APPROVED');
+  if (evalRes.totalSeconds == null || evalRes.isInverted || (!evalRes.isZeroDuration && evalRes.totalSeconds <= 0)) {
     throw new RegularizationError('Invalid clock-in or clock-out times for overtime.', 400, 'INVALID_PUNCH');
   }
-
-  const diff = outM - inM;
-  if (diff <= 480) {
+  if (evalRes.overtimeMinutes <= 0) {
     throw new RegularizationError('Working hours do not exceed 8 hours.', 400, 'NOT_OVERTIME');
   }
 
-  const otMins = diff - 480;
-  const otHrs = Math.floor(otMins / 60);
-  const otRemMins = otMins % 60;
-  const otFormatted = `${String(otHrs).padStart(2, '0')}:${String(otRemMins).padStart(2, '0')}:00`;
-
   row.overtimeStatus = 'APPROVED';
-  row.overtimeMinutes = otMins;
-  row.overtimeHours = otFormatted;
+  row.overtimeMinutes = evalRes.overtimeMinutes;
+  row.overtimeHours = evalRes.overtimeHours;
   row.overtimeApprovedBy = text(actor, 200) || 'admin';
   row.overtimeApprovedAt = new Date();
   row.overtimeDecisionNote = text(body.note, 500) || 'Approved';
   // Rule: When approved, overtime is ADDED to total working hours
-  row.workingHours = ShiftEngine.calculateWorkingHours(row.checkIn, row.checkOut);
+  row.workingHours = evalRes.rawWorkingHours;
   await row.save();
 
-  const { getCachedEmployees } = require('../../../../core/utils/employeeCache');
-  const { empMap } = await getCachedEmployees();
-  const emp = empMap.get(String(row.userId).toLowerCase()) || null;
   return presentOvertime(row, emp);
 }
 
@@ -455,10 +516,16 @@ async function rejectOvertime(id, actor, body = {}) {
   const row = await Attendance.findByPk(id);
   if (!row) throw new RegularizationError('Attendance record not found.', 404, 'NOT_FOUND');
 
-  const inM = ShiftEngine.parseTimeToMinutes(row.checkIn);
-  const outM = ShiftEngine.parseTimeToMinutes(row.checkOut);
-  if (inM == null || outM == null || outM <= inM) {
+  const { getCachedEmployees } = require('../../../../core/utils/employeeCache');
+  const { empMap } = await getCachedEmployees();
+  const emp = empMap.get(String(row.userId || '').toLowerCase()) || empMap.get(String(row.userName || '').toLowerCase()) || null;
+
+  const evalRes = evaluateRowDuration(row.get ? row.get({ plain: true }) : row, emp, 'REJECTED');
+  if (evalRes.totalSeconds == null || evalRes.isInverted || (!evalRes.isZeroDuration && evalRes.totalSeconds <= 0)) {
     throw new RegularizationError('Invalid clock-in or clock-out times for overtime.', 400, 'INVALID_PUNCH');
+  }
+  if (evalRes.isZeroDuration && evalRes.totalSeconds === 0) {
+    throw new RegularizationError('Working hours do not exceed 8 hours.', 400, 'NOT_OVERTIME');
   }
 
   row.overtimeStatus = 'REJECTED';
@@ -469,9 +536,6 @@ async function rejectOvertime(id, actor, body = {}) {
   row.workingHours = '08:00:00';
   await row.save();
 
-  const { getCachedEmployees } = require('../../../../core/utils/employeeCache');
-  const { empMap } = await getCachedEmployees();
-  const emp = empMap.get(String(row.userId).toLowerCase()) || null;
   return presentOvertime(row, emp);
 }
 
@@ -479,17 +543,19 @@ async function resetOvertime(id, actor) {
   const row = await Attendance.findByPk(id);
   if (!row) throw new RegularizationError('Attendance record not found.', 404, 'NOT_FOUND');
 
+  const { getCachedEmployees } = require('../../../../core/utils/employeeCache');
+  const { empMap } = await getCachedEmployees();
+  const emp = empMap.get(String(row.userId || '').toLowerCase()) || empMap.get(String(row.userName || '').toLowerCase()) || null;
+
+  const evalRes = evaluateRowDuration(row.get ? row.get({ plain: true }) : row, emp, 'PENDING');
   row.overtimeStatus = 'PENDING';
   row.overtimeApprovedBy = null;
   row.overtimeApprovedAt = null;
   row.overtimeDecisionNote = null;
-  // Reset back to pending -> restores full recorded working hours
-  row.workingHours = ShiftEngine.calculateWorkingHours(row.checkIn, row.checkOut);
+  // Reset back to pending -> restores authoritative full working hours
+  row.workingHours = evalRes.rawWorkingHours || ShiftEngine.calculateWorkingHours(row.checkIn, row.checkOut);
   await row.save();
 
-  const { getCachedEmployees } = require('../../../../core/utils/employeeCache');
-  const { empMap } = await getCachedEmployees();
-  const emp = empMap.get(String(row.userId).toLowerCase()) || null;
   return presentOvertime(row, emp);
 }
 

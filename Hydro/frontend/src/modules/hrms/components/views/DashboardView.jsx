@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { getFullUrl } from '../../utils/helpers';
 import HolidayCalendarModal from './HolidayCalendarModal';
 import RegularizationPanel from './RegularizationPanel';
+import RegularizationCreditsModal from './RegularizationCreditsModal';
 
 export default function DashboardView({ employees: propEmployees = [], totalEmployees, onViewChange }) {
     const adminUser = (() => {
@@ -34,6 +35,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
     const [todayCount, setTodayCount] = useState(() => cachedSummary?.todayAttendanceCount ?? 0);
     const [pendingLeavesCount, setPendingLeavesCount] = useState(() => cachedSummary?.pendingLeavesCount ?? 0);
     const [pendingExpensesCount, setPendingExpensesCount] = useState(() => cachedSummary?.pendingExpensesCount ?? 0);
+    const [regularizationCount, setRegularizationCount] = useState(() => cachedSummary?.regularizationCount ?? 0);
     const [workforceCount, setWorkforceCount] = useState(() => {
         if (cachedSummary?.activeEmployeesCount != null && Number(cachedSummary.activeEmployeesCount) > 0) {
             return Number(cachedSummary.activeEmployeesCount);
@@ -99,6 +101,9 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
 
     // Holiday Calendar Modal state
     const [showHolidayModal, setShowHolidayModal] = useState(false);
+
+    // Regularization (Registered Attendance) Modal state
+    const [showRegularizationModal, setShowRegularizationModal] = useState(false);
 
     // Fullscreen Image Lightbox Preview State
     const [previewImage, setPreviewImage] = useState(null); // { url, title, subtitle }
@@ -208,14 +213,15 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
         return clean;
     };
 
-    const fetchSummaryCounts = async () => {
+    const fetchSummaryCounts = async (force = false) => {
         try {
-            const summary = await api.getDashboardSummary();
+            const summary = await api.getDashboardSummary(force);
             if (summary) {
                 if (summary.todayAttendanceCount !== undefined) setTodayCount(Number(summary.todayAttendanceCount));
                 if (summary.pendingLeavesCount !== undefined) setPendingLeavesCount(Number(summary.pendingLeavesCount));
                 if (summary.pendingExpensesCount !== undefined) setPendingExpensesCount(Number(summary.pendingExpensesCount));
                 if (summary.activeEmployeesCount !== undefined) setWorkforceCount(Number(summary.activeEmployeesCount));
+                if (summary.regularizationCount !== undefined) setRegularizationCount(Number(summary.regularizationCount));
             }
         } catch (err) {
             console.warn('Dashboard summary fetch failed:', err);
@@ -725,13 +731,19 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
             }
         };
 
+        const handleAttendanceUpdated = () => {
+            fetchSummaryCounts(true);
+        };
+
         window.addEventListener('focus', handleFocus);
         document.addEventListener('visibilitychange', handleFocus);
+        window.addEventListener('attendance-updated', handleAttendanceUpdated);
 
         return () => {
             clearInterval(intervalId);
             window.removeEventListener('focus', handleFocus);
             document.removeEventListener('visibilitychange', handleFocus);
+            window.removeEventListener('attendance-updated', handleAttendanceUpdated);
         };
     }, []);
 
@@ -815,7 +827,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                 </div>
 
             {/* Stats Overview Grid */}
-            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(205px, 1fr))', gap: '16px' }}>
                 <div className="stat-card glass" onClick={() => onViewChange('employees-view')} style={{ cursor: 'pointer', padding: '22px 24px', display: 'flex', alignItems: 'center', gap: '20px', borderRadius: '20px', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)', boxShadow: 'var(--shadow-md)', transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
                     <div className="stat-icon" style={{ background: '#2563eb', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.25)' }}>
                         <i className="fa-solid fa-users"></i>
@@ -899,6 +911,33 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                     <div className="stat-details">
                         <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Holidays</p>
                         <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{holidays.length}</h3>
+                    </div>
+                </div>
+
+                {/* 6th Stat Card: Regularization (Non-1.0 Registered Attendance) */}
+                <div 
+                    className="stat-card glass" 
+                    onClick={() => setShowRegularizationModal(true)} 
+                    style={{ 
+                        cursor: 'pointer', 
+                        padding: '22px 24px', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '20px', 
+                        borderRadius: '20px', 
+                        border: '1px solid var(--border-glass)', 
+                        background: 'var(--bg-glass)', 
+                        boxShadow: 'var(--shadow-md)', 
+                        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' 
+                    }}
+                    title="Click to view & edit non-1.0 registered attendance records"
+                >
+                    <div className="stat-icon" style={{ background: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(14, 165, 233, 0.25)' }}>
+                        <i className="fa-solid fa-sliders"></i>
+                    </div>
+                    <div className="stat-details">
+                        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Regularization</p>
+                        <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{regularizationCount}</h3>
                     </div>
                 </div>
             </div>
@@ -1712,6 +1751,13 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                 isOpen={showHolidayModal}
                 onClose={() => setShowHolidayModal(false)}
                 onHolidaysUpdated={(hols) => loadHolidays(hols)}
+            />
+
+            {/* Regularization Registered Attendance Modal */}
+            <RegularizationCreditsModal
+                isOpen={showRegularizationModal}
+                onClose={() => setShowRegularizationModal(false)}
+                onSaved={() => fetchSummaryCounts(true)}
             />
 
             {/* Fullscreen Image Preview Lightbox Modal (Same Tab, Cut / Close Option) */}

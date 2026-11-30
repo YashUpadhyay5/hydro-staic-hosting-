@@ -63,6 +63,15 @@ function walkDir(dir) {
     }
 }
 
+const swDistPath = path.join(DIST_DIR, 'sw.js');
+if (fs.existsSync(swDistPath)) {
+    const buildTag = `hydro-static-${Date.now()}`;
+    const swSource = fs.readFileSync(swDistPath, 'utf8');
+    const updatedSw = swSource.replace(/const CACHE_NAME = ['"][^'"]+['"];/, `const CACHE_NAME = '${buildTag}';`);
+    fs.writeFileSync(swDistPath, updatedSw, 'utf8');
+    console.log(`Updated dist/sw.js CACHE_NAME -> ${buildTag}`);
+}
+
 console.log('=== Starting Ultra-Compression Pipeline (Zstandard + Brotli + Gzip) ===');
 walkDir(DIST_DIR);
 console.log('=== Pre-Compression Completed Successfully ===');

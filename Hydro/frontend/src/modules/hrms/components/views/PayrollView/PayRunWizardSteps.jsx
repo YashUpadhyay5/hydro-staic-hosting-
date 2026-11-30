@@ -1935,6 +1935,7 @@ export default function PayRunWizardSteps({
                             type="number"
                             min="0"
                             max="31"
+                            step="0.01"
                             disabled={isLocked}
                             value={p.workingDays}
                             onChange={e => handleWorkingDaysChange(p.id, e.target.value)}
@@ -2037,7 +2038,8 @@ export default function PayRunWizardSteps({
                           <input
                             type="number"
                             min="0"
-                            max="30"
+                            max={p.eligibleWorkingDays || 31}
+                            step="0.01"
                             disabled={isLocked}
                             value={p.lopDays}
                             onChange={e => handleLopChange(p.id, e.target.value)}

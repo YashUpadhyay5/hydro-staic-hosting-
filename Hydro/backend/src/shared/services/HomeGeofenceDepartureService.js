@@ -1,9 +1,10 @@
 const { Op } = require('sequelize');
 const Geofence = require('../models/Geofence');
 const Attendance = require('../models/Attendance');
+const ShiftEngine = require('./ShiftEngine');
 const { getDistance } = require('../../core/utils/siteCache');
 
-const GPS_HOME_BUFFER_METERS = 25; // Buffer for indoor GPS drift
+const GPS_HOME_BUFFER_METERS = 50; // Buffer for indoor GPS drift (aligned with FieldWorkingHoursService)
 
 const formatISTTime = (ts) => {
   try {
@@ -18,6 +19,22 @@ const formatISTTime = (ts) => {
   } catch {
     return new Date().toLocaleTimeString();
   }
+};
+
+const parseISTDateTimeMs = (dateStr, timeStr) => {
+  if (!dateStr || !timeStr) return null;
+  let isoDate = String(dateStr).split('T')[0].trim();
+  if (isoDate.includes('/')) {
+    const p = isoDate.split('/');
+    if (p.length === 3 && p[2].length === 4) isoDate = `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+  } else if (/^\d{2}-\d{2}-\d{4}$/.test(isoDate)) {
+    const p = isoDate.split('-');
+    isoDate = `${p[2]}-${p[1]}-${p[0]}`;
+  }
+  const secs = ShiftEngine.parseTimeToSeconds(timeStr);
+  if (secs == null) return null;
+  const baseMs = Date.parse(`${isoDate}T00:00:00+05:30`);
+  return isNaN(baseMs) ? null : baseMs + secs * 1000;
 };
 
 class HomeGeofenceDepartureService {
@@ -72,7 +89,7 @@ class HomeGeofenceDepartureService {
   /**
    * Checks if coordinate is inside home geofence
    */
-  static isInsideHome(lat, lon, homeGf, bufferMeters = GPS_HOME_BUFFER_METERS) {
+  static isInsideHome(lat, lon, homeGf, bufferMeters = GPS_HOME_BUFFER_METERS, accuracy = null) {
     if (!homeGf || lat == null || lon == null) return false;
     const pLat = parseFloat(lat);
     const pLon = parseFloat(lon);
@@ -81,8 +98,10 @@ class HomeGeofenceDepartureService {
     if (isNaN(pLat) || isNaN(pLon) || isNaN(gLat) || isNaN(gLon)) return false;
 
     const dist = getDistance(pLat, pLon, gLat, gLon);
-    const radius = parseFloat(homeGf.radius) || 100;
-    const threshold = radius + bufferMeters;
+    const radius = parseFloat(homeGf.radius) || 30;
+    const acc = accuracy != null && !isNaN(parseFloat(accuracy)) ? parseFloat(accuracy) : 10;
+    const accBuffer = acc > 25 ? Math.min(acc, 120) : 0;
+    const threshold = radius + bufferMeters + accBuffer;
 
     return {
       isInside: dist <= threshold,
@@ -95,7 +114,7 @@ class HomeGeofenceDepartureService {
   /**
    * Evaluates Clock-In punch location to determine if it is from Home
    */
-  static async evaluateClockIn(lat, lon, userAliases) {
+  static async evaluateClockIn(lat, lon, userAliases, accuracy = null) {
     if (lat == null || lon == null) {
       return { isHomeClockIn: false, homeGeofenceId: null };
     }
@@ -105,7 +124,7 @@ class HomeGeofenceDepartureService {
       return { isHomeClockIn: false, homeGeofenceId: null };
     }
 
-    const check = this.isInsideHome(lat, lon, homeGf);
+    const check = this.isInsideHome(lat, lon, homeGf, GPS_HOME_BUFFER_METERS, accuracy);
     if (check && check.isInside) {
       console.log(`[HomeGeofenceDepartureService] Clock-In classified as HOME for aliases [${userAliases.join(', ')}] | Geofence: "${homeGf.name}" (ID: ${homeGf.id}, Dist: ${Math.round(check.distance)}m <= ${check.threshold}m)`);
       return {
@@ -131,6 +150,13 @@ class HomeGeofenceDepartureService {
       return null;
     }
 
+    const pingTs = Number(ping.timestamp) || Date.now();
+    // Never let buffered overnight pre-clock-in pings overwrite homeDepartureTime or trigger false early exits
+    const punchStartMs = parseISTDateTimeMs(activeAttendance.date, activeAttendance.appCheckIn || activeAttendance.checkIn);
+    if (punchStartMs != null && pingTs < punchStartMs - 2 * 60 * 1000) {
+      return null;
+    }
+
     // Resolve home geofence
     let homeGf = null;
     if (activeAttendance.homeGeofenceId) {
@@ -143,9 +169,8 @@ class HomeGeofenceDepartureService {
       return null;
     }
 
-    const pingTs = Number(ping.timestamp) || Date.now();
     const pingTimeIST = formatISTTime(pingTs);
-    const check = this.isInsideHome(ping.latitude, ping.longitude, homeGf);
+    const check = this.isInsideHome(ping.latitude, ping.longitude, homeGf, GPS_HOME_BUFFER_METERS, ping.accuracy);
 
     if (check.isInside) {
       // Employee is STILL at home:

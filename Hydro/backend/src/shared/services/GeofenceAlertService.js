@@ -345,6 +345,27 @@ class GeofenceAlertService {
       }
     }
 
+    // 3c. Field Employee Return Home Auto Clock-Out Check (5 consecutive home pings after 2 hours)
+    if (activeSession.isHomeClockIn && activeSession.hasExitedHome && !activeSession.checkOut) {
+      try {
+        const FieldWorkingHoursService = require('./FieldWorkingHoursService');
+        const HomeGeofenceDepartureService = require('./HomeGeofenceDepartureService');
+        const homeGf = activeSession.homeGeofenceId 
+          ? await Geofence.findByPk(activeSession.homeGeofenceId).catch(() => null)
+          : await HomeGeofenceDepartureService.resolveHomeGeofence(possibleUserIds);
+          
+        if (homeGf) {
+          const io = options.io || null;
+          const autoRes = await FieldWorkingHoursService.evaluateReturnHomeAutoClockOut(activeSession, ping, homeGf, io);
+          if (autoRes && autoRes.status === 'AUTO_CLOCKED_OUT') {
+            return { status: 'AUTO_CLOCKED_OUT', userId: canonicalId, checkOut: autoRes.checkOut };
+          }
+        }
+      } catch (returnErr) {
+        console.warn(`[GeofenceAlertService] Return home evaluation error for ${canonicalId}:`, returnErr.message);
+      }
+    }
+
     // 4. Configured Working Hours Check
     const inWorkingHours = this.isWithinWorkingHours(empObj, validTimestamp);
     if (!inWorkingHours) {

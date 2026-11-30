@@ -32,13 +32,18 @@ const keyOf = (employeeId, date) => `${employeeId}|${date}`;
 function totalsOf(cells) {
     const t = { present: 0, el: 0, lop: 0, specialLeave: 0 };
     for (const c of cells) {
-        if (c.mark === 'P') t.present++;
-        else if (c.mark === 'EL') { t.el += c.part || 1; if (c.part) t.lop += 1 - c.part; }
-        else if (c.mark === 'A') t.lop++;
+        if (c.mark === 'P') {
+            const cr = c.credit != null ? Number(c.credit) : 1;
+            t.present += cr;
+            if (!c.off && cr < 1) t.lop += 1 - cr;
+        } else if (c.mark === 'EL') {
+            t.el += c.part || 1;
+            if (c.part) t.lop += 1 - c.part;
+        } else if (c.mark === 'A') t.lop++;
         else if (c.mark === 'SL') t.specialLeave++;
     }
     const r = (n) => Math.round(n * 100) / 100;
-    return { present: t.present, el: r(t.el), lop: r(t.lop), specialLeave: t.specialLeave, absent: r(t.el + t.lop + t.specialLeave) };
+    return { present: r(t.present), el: r(t.el), lop: r(t.lop), specialLeave: t.specialLeave, absent: r(t.el + t.lop + t.specialLeave) };
 }
 
 const th = { position: 'sticky', top: 0, zIndex: 2, background: 'var(--bg-glass, var(--panel-bg))', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--border-glass)', padding: '6px 4px', fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
@@ -84,7 +89,7 @@ export default function MonthlyAttendanceRegister({ onBack }) {
         return list.map((e) => {
             const cells = e.cells.map((c) => {
                 const p = pending.get(keyOf(e.id, c.date));
-                return p ? { ...c, mark: p.to, part: null, changed: true } : c;
+                return p ? { ...c, mark: p.to, part: null, credit: p.to === 'P' ? 1 : null, changed: true } : c;
             });
             return { ...e, cells, totals: pending.size ? totalsOf(cells) : e.totals };
         });
@@ -233,19 +238,30 @@ export default function MonthlyAttendanceRegister({ onBack }) {
                                     {r.cells.map((c) => {
                                         const s = MARK_STYLE[c.mark];
                                         const clickable = editing && !locked && c.editable;
+                                        const hasCustomCredit = c.mark === 'P' && c.credit != null && Number(c.credit) !== 1;
                                         const title = [dayLabel(c.date), c.holiday, s ? s.name : (c.source === 'NOT_JOINED' ? 'Before joining' : ''),
+                                            hasCustomCredit ? `Registered attendance: ${c.credit}${c.workingHours ? ` (${c.workingHours})` : ''}` : '',
                                             c.part ? `${c.part} day EL` : '', c.alsoOnLeave ? 'also has leave' : '', c.changed ? 'changed, not saved yet' : '']
                                             .filter(Boolean).join(' · ');
+                                        let badgeText = s ? (c.part ? `${s.label}½` : s.label) : (c.source === 'NOT_JOINED' ? '–' : '');
+                                        if (hasCustomCredit) {
+                                            const cr = Number(c.credit);
+                                            if (cr === 0) badgeText = 'P0';
+                                            else if (cr === 0.5) badgeText = '½P';
+                                            else if (cr === 0.75) badgeText = '¾P';
+                                            else badgeText = String(cr);
+                                        }
                                         return (
                                             <td key={c.date} title={title} onClick={(e) => { e.stopPropagation(); openPicker(e, r, c); }}
                                                 style={{ padding: '3px', borderBottom: '1px solid var(--border-glass)', textAlign: 'center', cursor: clickable ? 'pointer' : 'default' }}>
                                                 <div style={{
                                                     minWidth: '28px', height: '26px', lineHeight: '26px', borderRadius: '5px', fontSize: '11px', fontWeight: 700,
-                                                    background: s ? s.bg : 'transparent', color: s ? s.color : 'var(--text-muted)',
+                                                    background: hasCustomCredit ? (Number(c.credit) > 1 ? 'rgba(139, 92, 246, 0.2)' : 'rgba(245, 158, 11, 0.22)') : (s ? s.bg : 'transparent'),
+                                                    color: hasCustomCredit ? (Number(c.credit) > 1 ? '#7c3aed' : '#b45309') : (s ? s.color : 'var(--text-muted)'),
                                                     outline: c.changed ? '2px solid #4f46e5' : (clickable ? '1px dashed rgba(79, 70, 229, 0.35)' : 'none'),
                                                     outlineOffset: '-1px'
                                                 }}>
-                                                    {s ? (c.part ? `${s.label}½` : s.label) : (c.source === 'NOT_JOINED' ? '–' : '')}
+                                                    {badgeText}
                                                 </div>
                                             </td>
                                         );

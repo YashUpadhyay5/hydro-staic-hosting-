@@ -148,6 +148,127 @@ async function enrichRecordsBatch(records, empMap, empAliasesMap) {
     }
   }
 
+  // Batch compute Field Working Hours breakdown ONLY for FIELD designation / non-office field sessions
+  // Aggregate across all punches for the same (employee, date) so morning + afternoon sites are all captured once.
+  const fieldRecords = plainRecords.filter(r => {
+    const emp = empMap ? (
+      empMap.get(String(r.userId || '').toLowerCase()) ||
+      empMap.get(String(r.empCode || '').toLowerCase()) ||
+      empMap.get(String(r.userName || '').toLowerCase())
+    ) : null;
+    return ShiftEngine.isFieldCalculationApplicable(r, emp);
+  });
+  const fieldWorkMap = new Map();
+  if (fieldRecords.length > 0) {
+    try {
+      const FieldWorkingHoursService = require('../../../../shared/services/FieldWorkingHoursService');
+      const HomeGeofenceDepartureService = require('../../../../shared/services/HomeGeofenceDepartureService');
+      const Geofence = require('../../../../shared/models/Geofence');
+      const siteGeofences = await Geofence.findAll({ where: { category: 'SITE' } }).catch(() => []);
+
+      // Group records by (canonical user key, date) to get full-day [earliestIn, latestOut] window
+      const dayGroups = new Map();
+      for (const hr of fieldRecords) {
+        const emp = empMap ? (
+          empMap.get(String(hr.userId || '').toLowerCase()) ||
+          empMap.get(String(hr.empCode || '').toLowerCase()) ||
+          empMap.get(String(hr.userName || '').toLowerCase())
+        ) : null;
+        const canonicalUid = emp ? (emp.empCode || emp.emp_code || emp.id) : hr.userId;
+        const dStr = String(hr.date || '').trim();
+        const groupKey = `${String(canonicalUid).trim().toLowerCase()}_${dStr}`;
+        if (!dayGroups.has(groupKey)) {
+          dayGroups.set(groupKey, { hr, emp, date: dStr, rows: [] });
+        }
+        dayGroups.get(groupKey).rows.push(hr);
+      }
+
+      for (const { hr, emp, date: dStr, rows: groupRows } of dayGroups.values()) {
+        const userAliases = Array.from(new Set(groupRows.flatMap(g => [
+          g.userId,
+          g.empCode,
+          g.userName,
+          emp?.empCode,
+          emp?.emp_code,
+          emp?.id,
+          emp?.name
+        ]).filter(Boolean)));
+
+        const primaryKey = `${String(hr.userId).trim().toLowerCase()}_${dStr}`;
+        if (fieldWorkMap.has(primaryKey)) continue;
+
+        const [fps] = await sequelize.query(`
+          SELECT * FROM location_footprints 
+          WHERE user_id IN (:userAliases) AND date = :date 
+          ORDER BY timestamp ASC
+        `, { replacements: { userAliases, date: dStr } }).catch(() => [[]]);
+
+        let homeGf = null;
+        const gfId = groupRows.find(g => g.homeGeofenceId)?.homeGeofenceId;
+        if (gfId) {
+          homeGf = await Geofence.findByPk(gfId).catch(() => null);
+        }
+        if (!homeGf) {
+          homeGf = await HomeGeofenceDepartureService.resolveHomeGeofence(userAliases);
+        }
+
+        // Compute full-day earliest start and latest closed end across all sessions on that date
+        let earliestStart = null;
+        let earliestStartSecs = Infinity;
+        let latestEnd = null;
+        let latestEndSecs = -Infinity;
+        let hasOpenSession = false;
+        let anyHome = false;
+        let earliestAppIn = null;
+        let earliestAppInSecs = Infinity;
+
+        for (const g of groupRows) {
+          if (g.isHomeClockIn) anyHome = true;
+          const gStart = cleanTimestamp((g.isHomeClockIn && g.appCheckIn) ? g.appCheckIn : g.checkIn);
+          const gStartSecs = gStart ? ShiftEngine.parseTimeToSeconds(gStart) : null;
+          if (gStart && gStartSecs != null && gStartSecs < earliestStartSecs) {
+            earliestStartSecs = gStartSecs;
+            earliestStart = gStart;
+          }
+          if (g.appCheckIn) {
+            const aSecs = ShiftEngine.parseTimeToSeconds(g.appCheckIn);
+            if (aSecs != null && aSecs < earliestAppInSecs) {
+              earliestAppInSecs = aSecs;
+              earliestAppIn = g.appCheckIn;
+            }
+          }
+          const gOut = cleanTimestamp(g.checkOut);
+          if (!gOut) {
+            hasOpenSession = true;
+          } else {
+            const gOutSecs = ShiftEngine.parseTimeToSeconds(gOut);
+            if (gOutSecs != null && gOutSecs > latestEndSecs) {
+              latestEndSecs = gOutSecs;
+              latestEnd = gOut;
+            }
+          }
+        }
+
+        const calc = FieldWorkingHoursService.computeWorkingHours({
+          footprints: fps,
+          homeGeofence: homeGf,
+          siteGeofences,
+          date: dStr,
+          checkInTime: earliestStart,
+          checkOutTime: hasOpenSession ? null : latestEnd,
+          isHomeClockIn: anyHome,
+          appCheckInTime: earliestAppIn
+        });
+
+        for (const a of userAliases) {
+          fieldWorkMap.set(`${String(a).trim().toLowerCase()}_${dStr}`, calc);
+        }
+      }
+    } catch (fErr) {
+      console.warn('[attendance.js] Error computing batch field working hours:', fErr.message);
+    }
+  }
+
   return plainRecords.map(rec => {
     try {
       const plain = { ...rec };
@@ -206,23 +327,7 @@ async function enrichRecordsBatch(records, empMap, empAliasesMap) {
       plain.shiftCode = plain.shiftCode || shift.code;
       plain.shiftLabel = shift.label;
 
-      // Inverted / Zero-Duration Punch Sanitization:
-      if (plain.checkIn && plain.checkOut) {
-        const inMins = ShiftEngine.parseTimeToMinutes(plain.checkIn);
-        const outMins = ShiftEngine.parseTimeToMinutes(plain.checkOut);
-        if (inMins != null && outMins != null && outMins <= inMins) {
-          if (inMins === outMins) {
-            // Identical punch (e.g. 0-second session or immediate clock-out)
-            plain.workingHours = '00:00:00';
-          } else {
-            // Strictly inverted punch (checkOut earlier than checkIn)
-            plain.clockOutMethod = plain.clockOutMethod || 'INVALID_INVERTED_PUNCH';
-            plain.workingHours = '00:00:00';
-          }
-        }
-      }
-
-      // Resolve Punch Method & Source
+      // Resolve Punch Method & Source (evaluate ShiftEngine first so inverted daytime punches are flagged cleanly)
       if (plain.checkIn && !plain.checkInMethod) {
         plain.checkInMethod = plain.coords ? 'MANUAL_APP' : 'MANUAL_WEB';
       }
@@ -237,39 +342,35 @@ async function enrichRecordsBatch(records, empMap, empAliasesMap) {
         }
       }
 
-      // Dynamic Working Hours & Overtime Calculation (> 8 hours / 480 mins):
-      // Rule: Overtime extra is only decreased from total working hours if REJECTED by admin (capped at 08:00:00).
-      // When pending or approved, working hours retains the full recorded duration.
+      // Authoritative Working Hours & Overtime Calculation:
+      // - OFFICE staff: ShiftEngine punch duration (checkIn -> checkOut)
+      // - FIELD staff with matched site visits: FieldWorkingHoursService calculation (Travel 1 + Sites + Inter-Site + Travel 2 + Lunch)
+      // - FIELD staff with 0 registered site geofence visits: 00:00:00 / 0s (empty 4-card breakdown attached, no checkIn -> checkOut fallback)
+      const FieldWorkingHoursService = require('../../../../shared/services/FieldWorkingHoursService');
+      const isFieldSession = ShiftEngine.isFieldCalculationApplicable(plain, emp);
+      let matchedCalc = null;
+
+      if (isFieldSession) {
+        const fwKey1 = `${String(plain.userId || '').trim().toLowerCase()}_${String(plain.date).trim()}`;
+        const fwKey2 = `${String(plain.empCode || '').trim().toLowerCase()}_${String(plain.date).trim()}`;
+        const fwKey3 = `${String(plain.employeeId || '').trim().toLowerCase()}_${String(plain.date).trim()}`;
+        matchedCalc = fieldWorkMap.get(fwKey1) || fieldWorkMap.get(fwKey2) || fieldWorkMap.get(fwKey3) || null;
+        const hasPositiveFieldCalc = Boolean(matchedCalc && matchedCalc.hasSiteOrHomeBreakdown && matchedCalc.totalWorkingHours > 0);
+        plain.fieldWorkingHours = hasPositiveFieldCalc ? matchedCalc.formattedHours : '0s';
+        plain.fieldWorkingHoursBreakdown = (matchedCalc && matchedCalc.breakdown && matchedCalc.breakdown.geofenceWork)
+          ? matchedCalc.breakdown
+          : FieldWorkingHoursService.buildEmptyBreakdown();
+
+        if (hasPositiveFieldCalc && matchedCalc.hasAutoClockOut && !plain.checkOut) {
+          plain.checkOut = matchedCalc.autoClockOutTime;
+          plain.clockOutMethod = 'AUTO_HOME_RETURN';
+        }
+      }
+
       if (plain.checkIn && plain.checkOut) {
-        const fullWorkingHours = ShiftEngine.calculateWorkingHours(plain.checkIn, plain.checkOut);
-        plain.rawWorkingHours = fullWorkingHours;
-        const inMins = ShiftEngine.parseTimeToMinutes(plain.checkIn);
-        const outMins = ShiftEngine.parseTimeToMinutes(plain.checkOut);
-        if (inMins != null && outMins != null && outMins > inMins) {
-          const diffMins = outMins - inMins;
-          if (diffMins > 480) {
-            plain.overtimeMinutes = diffMins - 480;
-            const otH = Math.floor((diffMins - 480) / 60);
-            const otM = (diffMins - 480) % 60;
-            plain.overtimeHours = `${String(otH).padStart(2, '0')}:${String(otM).padStart(2, '0')}:00`;
-            plain.overtimeStatus = plain.overtimeStatus || 'PENDING';
-            if (plain.overtimeStatus === 'REJECTED') {
-              plain.workingHours = '08:00:00';
-              plain.isOvertimeApproved = false;
-            } else if (plain.overtimeStatus === 'APPROVED') {
-              plain.workingHours = fullWorkingHours;
-              plain.isOvertimeApproved = true;
-            } else {
-              plain.workingHours = fullWorkingHours;
-              plain.isOvertimeApproved = false;
-            }
-          } else {
-            plain.overtimeMinutes = 0;
-            plain.overtimeStatus = plain.overtimeStatus || 'NONE';
-            plain.workingHours = fullWorkingHours;
-          }
-        } else {
-          plain.workingHours = fullWorkingHours || '00:00:00';
+        const applied = FieldWorkingHoursService.applyCalculatedWorkingHours(plain, emp, matchedCalc);
+        if (applied.isInverted) {
+          plain.clockOutMethod = plain.clockOutMethod || 'INVALID_INVERTED_PUNCH';
         }
       }
 
@@ -468,25 +569,34 @@ router.post('/', async (req, res) => {
 
       if (stalePastRecords.length > 0) {
         const empShift = ShiftEngine.resolveEmployeeShift(emp);
+        const FieldWorkingHoursService = require('../../../../shared/services/FieldWorkingHoursService');
+        const Geofence = require('../../../../shared/models/Geofence');
+        const isFieldEmp = ShiftEngine.isFieldCalculationApplicable(stalePastRecords[0], emp);
+        const homeGfStale = isFieldEmp ? await HomeGeofenceDepartureService.resolveHomeGeofence(possibleUserIds).catch(() => null) : null;
+        const siteGeofencesStale = isFieldEmp ? await Geofence.findAll({ where: { category: 'SITE' } }).catch(() => []) : [];
         for (const staleRec of stalePastRecords) {
-          const autoRes = await ShiftEngine.resolveAutoCheckOutTime(possibleUserIds, staleRec.date, empShift, Footprint);
+          const autoRes = await ShiftEngine.resolveAutoCheckOutTime(possibleUserIds, staleRec.date, empShift, Footprint, staleRec.checkIn, homeGfStale);
           staleRec.checkOut = autoRes.checkOutTime;
           staleRec.clockOutMethod = autoRes.method || 'AUTO_STALE_CLEANUP';
           staleRec.shiftCode = empShift.code;
-          const sFull = ShiftEngine.calculateWorkingHours(staleRec.checkIn, autoRes.checkOutTime);
-          const sIn = ShiftEngine.parseTimeToMinutes(staleRec.checkIn);
-          const sOut = ShiftEngine.parseTimeToMinutes(autoRes.checkOutTime);
-          if (sIn != null && sOut != null && sOut > sIn && (sOut - sIn) > 480) {
-            const otM = (sOut - sIn) - 480;
-            const otH = Math.floor(otM / 60);
-            const otRem = otM % 60;
-            staleRec.overtimeMinutes = otM;
-            staleRec.overtimeHours = `${String(otH).padStart(2, '0')}:${String(otRem).padStart(2, '0')}:00`;
-            staleRec.overtimeStatus = staleRec.overtimeStatus || 'PENDING';
-            staleRec.workingHours = staleRec.overtimeStatus === 'REJECTED' ? '08:00:00' : sFull;
-          } else {
-            staleRec.workingHours = sFull;
+
+          let calcStale = null;
+          if (ShiftEngine.isFieldCalculationApplicable(staleRec, emp)) {
+            const [fps] = await sequelize.query(`
+              SELECT * FROM location_footprints WHERE user_id IN (:userAliases) AND date = :date ORDER BY timestamp ASC
+            `, { replacements: { userAliases: possibleUserIds, date: staleRec.date } }).catch(() => [[]]);
+            calcStale = FieldWorkingHoursService.computeWorkingHours({
+              footprints: fps,
+              homeGeofence: homeGfStale,
+              siteGeofences: siteGeofencesStale,
+              date: staleRec.date,
+              checkInTime: staleRec.checkIn,
+              checkOutTime: staleRec.checkOut,
+              isHomeClockIn: staleRec.isHomeClockIn,
+              appCheckInTime: staleRec.appCheckIn
+            });
           }
+          FieldWorkingHoursService.applyCalculatedWorkingHours(staleRec, emp, calcStale);
           await staleRec.save().catch(e => console.warn('[Auto-Close Past Session Save Warning]:', e.message));
         }
       }
@@ -536,21 +646,65 @@ router.post('/', async (req, res) => {
         activeRecord.checkOut = cleanCheckOut;
         activeRecord.clockOutMethod = req.body.clockOutMethod || (latVal != null && lonVal != null ? 'MANUAL_APP' : 'MANUAL_WEB');
         activeRecord.shiftCode = activeRecord.shiftCode || empShift.code;
-        const rawCalcHours = workingHours || ShiftEngine.calculateWorkingHours(activeRecord.checkIn, cleanCheckOut);
-        const inMins = ShiftEngine.parseTimeToMinutes(activeRecord.checkIn);
-        const outMins = ShiftEngine.parseTimeToMinutes(cleanCheckOut);
-        if (inMins != null && outMins != null && outMins > inMins && (outMins - inMins) > 480) {
-          const otM = (outMins - inMins) - 480;
-          const otHrs = Math.floor(otM / 60);
-          const otRemM = otM % 60;
-          activeRecord.overtimeMinutes = otM;
-          activeRecord.overtimeHours = `${String(otHrs).padStart(2, '0')}:${String(otRemM).padStart(2, '0')}:00`;
-          if (!activeRecord.overtimeStatus || activeRecord.overtimeStatus === 'NONE') {
-            activeRecord.overtimeStatus = 'PENDING';
+
+        // Authoritative calculation: Field calculation (Travel + Sites + Lunch) for field staff with matched sites;
+        // ShiftEngine punch duration for office staff or un-geofenced fallback (never trust req.body.workingHours).
+        const FieldWorkingHoursService = require('../../../../shared/services/FieldWorkingHoursService');
+        const evalClockOut = ShiftEngine.evaluateShiftDuration(activeRecord.checkIn, cleanCheckOut, activeRecord.overtimeStatus);
+        if (evalClockOut.isInverted) {
+          activeRecord.clockOutMethod = 'INVALID_INVERTED_PUNCH';
+        }
+        activeRecord.overtimeMinutes = evalClockOut.overtimeMinutes;
+        activeRecord.overtimeHours = evalClockOut.overtimeHours;
+        activeRecord.overtimeStatus = evalClockOut.overtimeStatus;
+        activeRecord.workingHours = evalClockOut.workingHours || cleanTimestamp(workingHours) || '00:00:00';
+
+        try {
+          const isFieldEmp = ShiftEngine.isFieldCalculationApplicable(activeRecord, emp);
+          if (isFieldEmp && !evalClockOut.isInverted) {
+            const HomeGeofenceDepartureService = require('../../../../shared/services/HomeGeofenceDepartureService');
+            const Geofence = require('../../../../shared/models/Geofence');
+            const siteGeofences = await Geofence.findAll({ where: { category: 'SITE' } }).catch(() => []);
+
+            const userAliases = Array.from(new Set([
+              activeUserId,
+              activeRecord.empCode,
+              activeRecord.userName,
+              emp?.empCode,
+              emp?.emp_code,
+              emp?.id,
+              emp?.name
+            ].filter(Boolean)));
+
+            const [fps] = await sequelize.query(`
+              SELECT * FROM location_footprints 
+              WHERE user_id IN (:userAliases) AND date = :date 
+              ORDER BY timestamp ASC
+            `, { replacements: { userAliases, date: activeRecord.date } }).catch(() => [[]]);
+
+            let homeGf = null;
+            if (activeRecord.homeGeofenceId) {
+              homeGf = await Geofence.findByPk(activeRecord.homeGeofenceId).catch(() => null);
+            }
+            if (!homeGf) {
+              homeGf = await HomeGeofenceDepartureService.resolveHomeGeofence(userAliases);
+            }
+
+            const calc = FieldWorkingHoursService.computeWorkingHours({
+              footprints: fps,
+              homeGeofence: homeGf,
+              siteGeofences,
+              date: activeRecord.date,
+              checkInTime: activeRecord.checkIn,
+              checkOutTime: cleanCheckOut,
+              isHomeClockIn: activeRecord.isHomeClockIn,
+              appCheckInTime: activeRecord.appCheckIn
+            });
+
+            FieldWorkingHoursService.applyCalculatedWorkingHours(activeRecord, emp, calc);
           }
-          activeRecord.workingHours = activeRecord.overtimeStatus === 'REJECTED' ? '08:00:00' : rawCalcHours;
-        } else {
-          activeRecord.workingHours = rawCalcHours;
+        } catch (fErr) {
+          console.warn('[Attendance Clock-Out] Field working hours calculation warning:', fErr.message);
         }
         if (coords) activeRecord.coords = typeof coords === 'string' ? coords : JSON.stringify(coords);
         await activeRecord.save();
@@ -692,6 +846,8 @@ router.post('/', async (req, res) => {
     // Auto-Merge Reconnection Safeguard:
     // If a session was closed very recently (< 5 minutes ago) due to an offline sync or reconnection,
     // merge this clock-in back into that session to preserve one continuous active shift.
+    // Exception: NEVER merge back into an AUTO_OFFICE_7PM clock-out — a clock-in after 7:00 PM auto-clock-out
+    // starts an explicit overtime session so the employee stays clocked in and keeps the 7 PM audit record.
     const recentClosed = await Attendance.findOne({
       where: {
         userId: { [Op.in]: possibleUserIds },
@@ -705,11 +861,12 @@ router.post('/', async (req, res) => {
       order: [['updatedAt', 'DESC']]
     });
 
-    if (recentClosed && recentClosed.checkOut) {
+    if (recentClosed && recentClosed.checkOut && String(recentClosed.clockOutMethod || '').toUpperCase() !== 'AUTO_OFFICE_7PM') {
       const timeSinceClosed = Date.now() - new Date(recentClosed.updatedAt || recentClosed.createdAt).getTime();
       if (timeSinceClosed < 300000) {
         console.log(`[Attendance Session Merge] Merged clock-in into existing session ${recentClosed.id} (closed ${Math.round(timeSinceClosed / 1000)}s ago) to maintain continuous shift.`);
         recentClosed.checkOut = null;
+        recentClosed.clockOutMethod = null;
         recentClosed.workingHours = null;
         if (coords) recentClosed.coords = typeof coords === 'string' ? coords : JSON.stringify(coords);
         await recentClosed.save();

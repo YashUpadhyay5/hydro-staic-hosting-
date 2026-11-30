@@ -5,18 +5,46 @@ class ShiftEngine {
    * Parse time strings like '09:00:00', '9:30 AM', '18:00' into minutes from midnight
    */
   static parseTimeToMinutes(timeStr) {
+    const secs = this.parseTimeToSeconds(timeStr);
+    return secs != null ? Math.floor(secs / 60) : null;
+  }
+
+  /**
+   * Parse time strings (12h/24h, including narrow no-break spaces) into seconds from midnight
+   */
+  static parseTimeToSeconds(timeStr) {
     if (!timeStr) return null;
-    const str = String(timeStr).trim().toUpperCase();
-    
-    // Match HH:MM:SS AM/PM or HH:MM AM/PM
+    const str = String(timeStr).replace(/[\u202f\u00a0]/g, ' ').trim().toUpperCase();
+
     const ampmMatch = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
     if (ampmMatch) {
       let hours = parseInt(ampmMatch[1], 10);
       const minutes = parseInt(ampmMatch[2], 10);
-      const ampm = ampmMatch[4];
-      if (ampm === 'PM' && hours < 12) hours += 12;
-      if (ampm === 'AM' && hours === 12) hours = 0;
-      return hours * 60 + minutes;
+      const seconds = parseInt(ampmMatch[3] || '0', 10);
+      const ampm = ampmMatch[4] ? ampmMatch[4].toUpperCase() : null;
+      if (minutes > 59 || seconds > 59) return null;
+      if (ampm) {
+        if (hours < 1 || hours > 12) return null;
+        if (ampm === 'PM' && hours < 12) hours += 12;
+        if (ampm === 'AM' && hours === 12) hours = 0;
+      } else if (hours > 23) {
+        return null;
+      }
+      return hours * 3600 + minutes * 60 + seconds;
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(str)) {
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(d).split(':').map(Number);
+        return (parts[0] % 24) * 3600 + parts[1] * 60 + parts[2];
+      }
     }
     return null;
   }
@@ -143,10 +171,56 @@ class ShiftEngine {
   /**
    * Resolves the most accurate check-out time when auto-closing a session
    */
-  static async resolveAutoCheckOutTime(possibleUserIds, dateStr, shift, FootprintModel = null) {
+  static async resolveAutoCheckOutTime(possibleUserIds, dateStr, shift, FootprintModel = null, checkInVal = null, homeGeofence = null) {
+    const checkInSecs = checkInVal ? this.parseTimeToSeconds(checkInVal) : null;
     if (FootprintModel && possibleUserIds && possibleUserIds.length > 0 && dateStr) {
       try {
         const { Op } = require('sequelize');
+
+        // For field staff with a home geofence, prefer evening return-home detection (5 consecutive home pings >= 2h after checkIn)
+        // so overnight sleeping pings near midnight don't stamp a 23:55 checkOut.
+        if (homeGeofence) {
+          const dayFps = await FootprintModel.findAll({
+            where: { userId: { [Op.in]: possibleUserIds }, date: dateStr },
+            order: [['timestamp', 'ASC']],
+            raw: true
+          });
+          if (dayFps.length > 0) {
+            const FieldWorkingHoursService = require('./FieldWorkingHoursService');
+            const inMs = checkInVal ? this.parseISTDateTimeMs(dateStr, checkInVal) : Number(dayFps[0].timestamp);
+            let exitedAtLeastOnce = false;
+            let consecutiveHome = 0;
+            for (const fp of dayFps) {
+              const ts = Number(fp.timestamp);
+              if (inMs != null && ts < inMs) continue;
+              const elapsedHrs = inMs != null ? (ts - inMs) / (3600 * 1000) : 0;
+              const inside = FieldWorkingHoursService.isPingInsideHome(fp, homeGeofence)?.isInside;
+              if (!inside) {
+                exitedAtLeastOnce = true;
+                consecutiveHome = 0;
+              } else if (exitedAtLeastOnce && elapsedHrs >= 2.0) {
+                consecutiveHome++;
+                if (consecutiveHome >= 5) {
+                  const retTime = new Date(ts).toLocaleTimeString('en-US', {
+                    timeZone: 'Asia/Kolkata',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                  });
+                  const retSecs = this.parseTimeToSeconds(retTime);
+                  if (checkInSecs == null || (retSecs != null && retSecs > checkInSecs)) {
+                    return {
+                      checkOutTime: retTime,
+                      method: 'AUTO_HOME_RETURN'
+                    };
+                  }
+                }
+              }
+            }
+          }
+        }
+
         const lastFootprint = await FootprintModel.findOne({
           where: {
             userId: { [Op.in]: possibleUserIds },
@@ -158,72 +232,179 @@ class ShiftEngine {
         });
 
         if (lastFootprint && lastFootprint.timestamp) {
-          const date = new Date(Number(lastFootprint.timestamp));
-          const hrs = String(date.getHours()).padStart(2, '0');
-          const mins = String(date.getMinutes()).padStart(2, '0');
-          const secs = String(date.getSeconds()).padStart(2, '0');
-          return {
-            checkOutTime: `${hrs}:${mins}:${secs}`,
-            method: 'AUTO_LOCATION_ANCHOR'
-          };
+          const istParts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).format(new Date(Number(lastFootprint.timestamp)));
+          const fpSecs = this.parseTimeToSeconds(istParts);
+          if (checkInSecs == null || (fpSecs != null && fpSecs > checkInSecs)) {
+            return {
+              checkOutTime: istParts,
+              method: 'AUTO_LOCATION_ANCHOR'
+            };
+          }
         }
       } catch (e) {
         console.warn('[ShiftEngine] Error resolving location anchor:', e.message);
       }
     }
 
-    // Fallback to scheduled shift end time
+    // Fallback to scheduled shift end time (never choose a shift end earlier than checkIn)
+    const fallbackEnd = shift.end || '18:00:00';
+    const fallbackSecs = this.parseTimeToSeconds(fallbackEnd);
+    if (checkInSecs != null && fallbackSecs != null && fallbackSecs <= checkInSecs) {
+      return {
+        checkOutTime: checkInVal,
+        method: 'AUTO_STALE_CLEANUP'
+      };
+    }
+
     return {
-      checkOutTime: shift.end || '18:00:00',
+      checkOutTime: fallbackEnd,
       method: 'AUTO_SHIFT_END'
     };
+  }
+
+  /**
+   * Calculates exact working duration in seconds between checkIn and checkOut.
+   * Wraps overnight shifts (start >= 19:00 and end <= 12:00); returns 0 for daytime inverted/equal punches;
+   * returns null if either timestamp is missing or unparseable.
+   */
+  static calculateDurationSeconds(checkInVal, checkOutVal) {
+    if (!checkInVal || !checkOutVal) return null;
+    const inSecs = this.parseTimeToSeconds(checkInVal);
+    const outSecs = this.parseTimeToSeconds(checkOutVal);
+    if (inSecs == null || outSecs == null) return null;
+
+    let diff = outSecs - inSecs;
+    if (diff === 0) return 0;
+    if (diff < 0) {
+      const inMins = Math.floor(inSecs / 60);
+      const outMins = Math.floor(outSecs / 60);
+      if (inMins >= 19 * 60 && outMins <= 12 * 60) {
+        diff += 86400; // Legitimate overnight shift wrap
+      } else {
+        return 0; // Inverted punch
+      }
+    }
+    return diff;
   }
 
   /**
    * Calculates precise working hours string (HH:MM:SS) between checkIn and checkOut
    */
   static calculateWorkingHours(checkInVal, checkOutVal) {
-    if (!checkInVal || !checkOutVal) return null;
+    const diff = this.calculateDurationSeconds(checkInVal, checkOutVal);
+    if (diff == null) return null;
+    if (diff <= 0) return '00:00:00';
+    const h = Math.floor(diff / 3600);
+    const m = Math.floor((diff % 3600) / 60);
+    const s = diff % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
 
-    const parseToSecs = (val) => {
-      const s = String(val).replace(/[\u202f\u00a0]/g, ' ').trim().toUpperCase();
-      const match = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
-      if (match) {
-        let hrs = parseInt(match[1], 10);
-        const mins = parseInt(match[2], 10);
-        const secs = parseInt(match[3] || '0', 10);
-        const ampm = match[4] ? match[4].toUpperCase() : null;
-        if (ampm === 'PM' && hrs < 12) hrs += 12;
-        if (ampm === 'AM' && hrs === 12) hrs = 0;
-        return hrs * 3600 + mins * 60 + secs;
-      }
-      return null;
-    };
+  /**
+   * Parses dateStr + timeStr (IST) into UTC epoch milliseconds; supports YYYY-MM-DD, DD-MM-YYYY, DD/MM/YYYY.
+   */
+  static parseISTDateTimeMs(dateStr, timeStr) {
+    if (!dateStr || !timeStr) return null;
+    let isoDate = String(dateStr).split('T')[0].trim();
+    if (isoDate.includes('/')) {
+      const p = isoDate.split('/');
+      if (p.length === 3 && p[2].length === 4) isoDate = `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+    } else if (/^\d{2}-\d{2}-\d{4}$/.test(isoDate)) {
+      const p = isoDate.split('-');
+      isoDate = `${p[2]}-${p[1]}-${p[0]}`;
+    }
+    const secs = this.parseTimeToSeconds(timeStr);
+    if (secs == null) return null;
+    const baseMs = Date.parse(`${isoDate}T00:00:00+05:30`);
+    return isNaN(baseMs) ? null : baseMs + secs * 1000;
+  }
 
-    const inSecs = parseToSecs(checkInVal);
-    const outSecs = parseToSecs(checkOutVal);
+  /**
+   * Returns true only when field telemetry calculation (Travel + Geofence + Lunch) applies
+   * as the authoritative working hours formula (FIELD designation / non-office field sessions).
+   */
+  static isFieldCalculationApplicable(record, emp) {
+    const desig = emp && emp.designation ? String(emp.designation).trim().toUpperCase() : '';
+    if (desig === 'OFFICE') return false;
+    if (desig === 'FIELD') return true;
+    return Boolean(record && (record.workMode === 'field' || record.isHomeClockIn));
+  }
 
-    if (inSecs != null && outSecs != null) {
-      let diff = outSecs - inSecs;
-      if (diff === 0) return '00:00:00';
-      if (diff < 0) {
-        // True overnight shifts crossing midnight must start in evening/night (>= 19:00) and end next morning (<= 12:00)
-        const inMins = Math.floor(inSecs / 60);
-        const outMins = Math.floor(outSecs / 60);
-        if (inMins >= 19 * 60 && outMins <= 12 * 60) {
-          diff += 86400; // Legitimate overnight shift wrap
-        } else {
-          // Inverted punch error (e.g. checkOut earlier than checkIn during daytime) -> 0 hours
-          return '00:00:00';
-        }
-      }
-      const h = Math.floor(diff / 3600);
-      const m = Math.floor((diff % 3600) / 60);
-      const s = diff % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  /**
+   * Formats totalSeconds + evaluates >8h (480 min) overtime rules consistently.
+   */
+  static evaluateDurationSeconds(totalSeconds, currentOvertimeStatus = null, meta = {}) {
+    if (totalSeconds == null || isNaN(totalSeconds)) {
+      return {
+        totalSeconds: null,
+        totalMinutes: 0,
+        isInverted: false,
+        isZeroDuration: false,
+        rawWorkingHours: null,
+        workingHours: null,
+        overtimeMinutes: 0,
+        overtimeHours: null,
+        overtimeStatus: currentOvertimeStatus || 'NONE',
+        isOvertimeApproved: false
+      };
     }
 
-    return '08:00:00';
+    const safeSecs = Math.max(0, Math.round(totalSeconds));
+    const h = Math.floor(safeSecs / 3600);
+    const m = Math.floor((safeSecs % 3600) / 60);
+    const s = safeSecs % 60;
+    const rawWorkingHours = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    const totalMinutes = Math.floor(safeSecs / 60);
+
+    if (totalMinutes > 480) {
+      const otMinutes = totalMinutes - 480;
+      const otH = Math.floor(otMinutes / 60);
+      const otRem = otMinutes % 60;
+      const overtimeStatus = (!currentOvertimeStatus || currentOvertimeStatus === 'NONE') ? 'PENDING' : currentOvertimeStatus;
+      return {
+        totalSeconds: safeSecs,
+        totalMinutes,
+        isInverted: false,
+        isZeroDuration: false,
+        rawWorkingHours,
+        workingHours: overtimeStatus === 'REJECTED' ? '08:00:00' : rawWorkingHours,
+        overtimeMinutes: otMinutes,
+        overtimeHours: `${String(otH).padStart(2, '0')}:${String(otRem).padStart(2, '0')}:00`,
+        overtimeStatus,
+        isOvertimeApproved: overtimeStatus === 'APPROVED'
+      };
+    }
+
+    return {
+      totalSeconds: safeSecs,
+      totalMinutes,
+      isInverted: Boolean(meta.isInverted),
+      isZeroDuration: Boolean(meta.isZeroDuration),
+      rawWorkingHours,
+      workingHours: rawWorkingHours,
+      overtimeMinutes: 0,
+      overtimeHours: null,
+      overtimeStatus: 'NONE',
+      isOvertimeApproved: false
+    };
+  }
+
+  /**
+   * Single source of truth for working hours and >8h (480 min) overtime evaluation from checkIn/checkOut.
+   */
+  static evaluateShiftDuration(checkInVal, checkOutVal, currentOvertimeStatus = null) {
+    const inSecs = this.parseTimeToSeconds(checkInVal);
+    const outSecs = this.parseTimeToSeconds(checkOutVal);
+    const totalSeconds = this.calculateDurationSeconds(checkInVal, checkOutVal);
+    const isZeroDuration = totalSeconds === 0 && inSecs === outSecs;
+    const isInverted = totalSeconds === 0 && inSecs !== outSecs;
+    return this.evaluateDurationSeconds(totalSeconds, currentOvertimeStatus, { isZeroDuration, isInverted });
   }
 }
 

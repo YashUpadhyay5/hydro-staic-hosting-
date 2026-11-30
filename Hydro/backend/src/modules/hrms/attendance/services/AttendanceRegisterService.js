@@ -19,6 +19,7 @@ const { getEmployeeHolidayMap } = require('../../../../shared/services/EmployeeH
 const LeaveBalanceService = require('../../leave/services/LeaveBalanceService');
 const { lopDatesOfLeave, isLopType } = require('../../leave/services/LeaveLop');
 const { createPresentDay } = require('./RegularizationService');
+const RegisteredAttendanceService = require('../../../../shared/services/RegisteredAttendanceService');
 
 const { parseDateParts, toISO, elDaysByDate } = LeaveBalanceService;
 
@@ -131,7 +132,7 @@ async function leavesByEmployee(owner, transaction) {
   return out;
 }
 
-function cellFor(date, { attendance, leaves, holidays, joining, today }) {
+function cellFor(date, { employee, attendance, leaves, holidays, joining, today }) {
   const dow = weekday(date);
   const off = dow === 0 ? 'WO' : (holidays.has(date) ? 'H' : null);
   const cell = { date, off, holiday: off === 'H' ? holidays.get(date) : null, mark: null, source: null, editable: false };
@@ -140,7 +141,23 @@ function cellFor(date, { attendance, leaves, holidays, joining, today }) {
 
   const covering = leaves.map((l) => ({ leave: l.leave, day: l.days.get(date) })).filter((l) => l.day);
   if (attendance && attendance.length) {
-    return { ...cell, mark: 'P', source: 'ATTENDANCE', attendanceIds: attendance.map((a) => a.id), editable: true, alsoOnLeave: covering.length > 0 };
+    const metrics = RegisteredAttendanceService.resolveDayMetrics(attendance, employee, date);
+    const credit = metrics.registeredAttendance;
+    const lop = (!off && credit < 1) ? Math.round((1 - credit) * 100) / 100 : 0;
+    const overtimeCredit = credit > 1 ? Math.round((credit - 1) * 100) / 100 : 0;
+    return {
+      ...cell,
+      mark: 'P',
+      source: 'ATTENDANCE',
+      credit,
+      lop,
+      overtimeCredit,
+      workingHours: metrics.workingHours,
+      isEditedCredit: metrics.isEdited,
+      attendanceIds: attendance.map((a) => a.id),
+      editable: true,
+      alsoOnLeave: covering.length > 0
+    };
   }
   const special = covering.find((l) => l.day.kind === 'SL');
   if (special) return { ...cell, mark: 'SL', source: 'SPECIAL_LEAVE', leaveId: special.leave.id };
@@ -160,13 +177,17 @@ function totalsOf(cells) {
   for (const c of cells) {
     if (!c.mark) continue;
     if (!c.off) t.workingDays++;
-    if (c.mark === 'P') t.present++;
-    else if (c.mark === 'EL') {
+    if (c.mark === 'P') {
+      const cr = c.credit != null ? Number(c.credit) : 1;
+      t.present += cr;
+      if (!c.off && cr < 1) t.lop += (1 - cr);
+    } else if (c.mark === 'EL') {
       t.el += c.part || 1;
       if (c.part) t.lop += 1 - c.part;
     } else if (c.mark === 'A') t.lop++;
     else if (c.mark === 'SL') t.specialLeave++;
   }
+  t.present = Math.round(t.present * 100) / 100;
   t.el = Math.round(t.el * 100) / 100;
   t.lop = Math.round(t.lop * 100) / 100;
   t.absent = Math.round((t.el + t.lop + t.specialLeave) * 100) / 100;
@@ -205,7 +226,7 @@ async function getRegister(month, { employeeId = null, now = Date.now(), transac
     const holidays = await getEmployeeHolidayMap(e);
     const ctx = { holidays, joining: isoOf(e.joiningDate), today, leaves: leaves.get(e.id) || [] };
     const mine = attendance.get(e.id) || new Map();
-    const cells = span.days.map((d) => cellFor(d, { ...ctx, attendance: mine.get(d) }));
+    const cells = span.days.map((d) => cellFor(d, { ...ctx, employee: e, attendance: mine.get(d) }));
     rows.push({
       id: e.id, empCode: e.empCode || null, name: e.name, department: e.department || null, location: e.location || null,
       cells, totals: totalsOf(cells), _employee: e, _attendance: mine, _leaves: ctx.leaves

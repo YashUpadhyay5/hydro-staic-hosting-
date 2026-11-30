@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { filterSidebarItemForRole, getModuleConfig } from '../moduleScopes';
 
 const prefetchViewChunk = (viewId) => {
     switch (viewId) {
@@ -23,46 +24,20 @@ const prefetchViewChunk = (viewId) => {
     }
 };
 
-export default function Sidebar({ adminUser, currentView, trackingOrigin, onViewChange, onLogout, isSidebarOpen, isCollapsed, onToggleCollapse, badgeCounts = {}, onClose }) {
+export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView, trackingOrigin, onViewChange, onLogout, isSidebarOpen, isCollapsed, onToggleCollapse, badgeCounts = {}, onClose }) {
     const [isHovered, setIsHovered] = React.useState(false);
-    
+    const activeModule = getModuleConfig(moduleId);
+
     const navSections = [
         {
             title: 'MODULES',
             items: [
-                { id: 'platform-hub', label: 'Platform Hub', icon: 'fa-house', isExternal: true, path: '/' },
-                { id: 'invoice-module', label: 'Invoice Extractor', icon: 'fa-file-invoice', isExternal: true, path: '/invoice' }
+                { id: 'platform-hub', label: 'Platform Hub', icon: 'fa-house', isExternal: true, path: '/' }
             ]
         },
         {
-            title: 'CORE HRMS',
-            items: [
-                { id: 'dashboard-view', label: 'Dashboard', icon: 'fa-chart-pie' },
-                { id: 'employees-view', label: 'Employees', icon: 'fa-user-group' },
-                { id: 'attendance-view', label: 'Attendance', icon: 'fa-clock-rotate-left' },
-                { id: 'leaves-view', label: 'Leaves', icon: 'fa-calendar-days' },
-                { id: 'expenses-view', label: 'Expenses', icon: 'fa-file-invoice-dollar' },
-                { id: 'payroll-view', label: 'Payroll', icon: 'fa-money-check-dollar' }
-            ]
-        },
-        {
-            title: 'OPERATIONS',
-            items: [
-                { id: 'live-tracking-view', label: 'Live Tracking', icon: 'fa-location-dot' },
-                { id: 'route-replay-view', label: 'Route Replay', icon: 'fa-route' },
-                { id: 'geofence-view', label: 'Geofence', icon: 'fa-draw-polygon' },
-                { id: 'site-info-view', label: 'Site Info', icon: 'fa-city' }
-            ]
-        },
-        {
-            title: 'ORGANIZATION',
-            items: [
-                { id: 'documents-view', label: 'Documents', icon: 'fa-folder' },
-                { id: 'media-view', label: 'Photos & Media', icon: 'fa-images' },
-                { id: 'notifications-view', label: 'Notification Center', icon: 'fa-bell' },
-                { id: 'whatsapp-settings-view', label: 'WhatsApp Summary', icon: 'fa-comment-dots' },
-                { id: 'settings-view', label: 'Settings', icon: 'fa-sliders', isDesktopOnly: true }
-            ]
+            title: activeModule.label.toUpperCase(),
+            items: activeModule.items
         }
     ];
 
@@ -74,20 +49,7 @@ export default function Sidebar({ adminUser, currentView, trackingOrigin, onView
         : (currentView === 'leave-balances-view' || currentView === 'leave-balance-detail-view') ? 'leaves-view'
             : currentView === 'weekend-shifts-view' ? 'attendance-view' : currentView;
 
-    const userRole = String(adminUser?.role || 'ADMIN').toUpperCase();
-    const isTrackingManager = userRole === 'TRACKING_MANAGER';
-    const isFieldInvoiceManager = userRole === 'FIELD_INVOICE_MANAGER';
-    const isNonAdminManager = isTrackingManager || isFieldInvoiceManager;
-
-    const filterItem = (item) => {
-        if (isTrackingManager && ['invoice-module', 'payroll-view', 'documents-view', 'settings-view'].includes(item.id)) {
-            return false;
-        }
-        if (isFieldInvoiceManager && ['payroll-view', 'documents-view', 'settings-view'].includes(item.id)) {
-            return false;
-        }
-        return true;
-    };
+    const filterItem = (item) => filterSidebarItemForRole(item, adminUser);
 
     return (
         <aside 
@@ -140,16 +102,16 @@ export default function Sidebar({ adminUser, currentView, trackingOrigin, onView
                         <polyline points="9 18 15 12 9 6" />
                     </svg>
                 </div>
-                <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)', flexShrink: 0 }}>
-                    <i className="fa-solid fa-building-user" style={{ fontSize: '15px', color: '#ffffff' }}></i>
+                <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: activeModule.headerBg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)', flexShrink: 0 }}>
+                    <i className={`fa-solid ${activeModule.headerIcon}`} style={{ fontSize: '15px', color: '#ffffff' }}></i>
                 </div>
                 {isExpanded && (
                     <div style={{ minWidth: 0, flex: 1 }}>
                         <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            HRMS Suite
+                            {activeModule.label}
                         </h2>
-                        <span style={{ fontSize: '9px', fontWeight: 700, color: '#2563eb', letterSpacing: '0.8px', textTransform: 'uppercase', display: 'block', marginTop: '1px' }}>
-                            ENTERPRISE
+                        <span style={{ fontSize: '9px', fontWeight: 700, color: activeModule.headerBg, letterSpacing: '0.8px', textTransform: 'uppercase', display: 'block', marginTop: '1px' }}>
+                            {activeModule.subtitle}
                         </span>
                     </div>
                 )}

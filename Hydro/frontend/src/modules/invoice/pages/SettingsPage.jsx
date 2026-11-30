@@ -7,7 +7,10 @@ export default function SettingsPage() {
   const { documents, loadDocuments, showToast } = useOutletContext();
   const [clearConfirm, setClearConfirm] = useState(false);
   const [clearing, setClearing] = useState(false);
-  const [apiUrl, setApiUrl] = useState(`http://${window.location.hostname}:8000`);
+  const originBase = (typeof window !== "undefined" && window.location.protocol === "https:")
+    ? window.location.origin
+    : `http://${window.location.hostname}:8000`;
+  const [apiUrl, setApiUrl] = useState(originBase);
   const [pollInterval, setPollInterval] = useState(5);
   const [autoAdvance, setAutoAdvance] = useState(true);
   const [timerEnabled, setTimerEnabled] = useState(true);
@@ -249,11 +252,11 @@ export default function SettingsPage() {
           <div className="settings-card">
             <h3 style={{ marginBottom: "12px", fontSize: "14px", fontWeight: "600" }}>Quick Actions</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              <button className="btn btn-ghost" style={{ justifyContent: "flex-start", gap: "8px" }} onClick={() => window.open(`http://${window.location.hostname}:8000/api/export/excel`, "_blank")}>
+              <button className="btn btn-ghost" style={{ justifyContent: "flex-start", gap: "8px" }} onClick={() => window.open(`${originBase}/api/export/excel`, "_blank")}>
                 <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Download Excel Report
               </button>
-              <button className="btn btn-ghost" style={{ justifyContent: "flex-start", gap: "8px" }} onClick={() => window.open(`http://${window.location.hostname}:8000/docs`, "_blank")}>
+              <button className="btn btn-ghost" style={{ justifyContent: "flex-start", gap: "8px" }} onClick={() => window.open(`${originBase}/docs`, "_blank")}>
                 <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 API Documentation
               </button>

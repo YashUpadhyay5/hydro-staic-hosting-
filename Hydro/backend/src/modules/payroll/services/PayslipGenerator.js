@@ -65,6 +65,12 @@ function formatJoinedDate(dStr) {
     return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+function formatDaysCount(value) {
+    const num = Math.round((Number(value) || 0) * 100) / 100;
+    if (Math.round(num * 10) === num * 10) return num.toFixed(1);
+    return num.toFixed(2);
+}
+
 function getLogoPath() {
     const possible = [
         path.join(__dirname, '../../../assets/company_logo.jpeg'),
@@ -229,12 +235,12 @@ class PayslipGenerator {
     const bankIfsc = emp.bankIfscCode || emp.ifscCode || (emp.customFields && emp.customFields.bankIfscCode) || 'N/A';
     const placeOfDutyStr = emp.placeOfDuty || emp.place_of_duty || (emp.customFields && (emp.customFields.placeOfDuty || emp.customFields.place_of_duty)) || 'N/A';
 
-    const totalWorking = Number(it.workingDays || 0).toFixed(1);
-    const actualPayable = Number(it.workingDays || 0).toFixed(1);
+    const totalWorking = formatDaysCount(it.workingDays || 0);
+    const actualPayable = formatDaysCount(it.workingDays || 0);
     const lop = Number(it.lopDays || 0).toFixed(2);
     const daysPayable = it.workedDays !== undefined
-        ? Number(it.workedDays).toFixed(1)
-        : (Number(it.workingDays || 0) - Number(it.lopDays || 0)).toFixed(1);
+        ? formatDaysCount(it.workedDays)
+        : formatDaysCount(Number(it.workingDays || 0) - Number(it.lopDays || 0));
 
     const financial = buildFinancialBreakdowns(it);
 
@@ -775,12 +781,12 @@ class PayslipGenerator {
             doc.text('Loss Of Pay Days', salX[2], 346.0);
             doc.text('Days Payable', salX[3], 346.0);
 
-            const totalWorking = Number(it.workingDays || 0).toFixed(1);
-            const actualPayable = Number(it.workingDays || 0).toFixed(1);
+            const totalWorking = formatDaysCount(it.workingDays || 0);
+            const actualPayable = formatDaysCount(it.workingDays || 0);
             const lop = Number(it.lopDays || 0).toFixed(2);
             const daysPayable = it.workedDays !== undefined
-                ? Number(it.workedDays).toFixed(1)
-                : (Number(it.workingDays || 0) - Number(it.lopDays || 0)).toFixed(1);
+                ? formatDaysCount(it.workedDays)
+                : formatDaysCount(Number(it.workingDays || 0) - Number(it.lopDays || 0));
 
             renderPdfCell(doc, actualPayable, salX[0], 357.1, 140);
             renderPdfCell(doc, totalWorking, salX[1], 357.1, 135);

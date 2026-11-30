@@ -7,6 +7,7 @@ const router = express.Router();
 const { regularizationUpload } = require('../../../../core/middleware/upload');
 const AttendanceRegularization = require('../../../../shared/models/AttendanceRegularization');
 const R = require('../services/RegularizationService');
+const RegisteredAttendanceService = require('../../../../shared/services/RegisteredAttendanceService');
 
 const STAFF_ROLES = ['ADMIN', 'SUPER_ADMIN', 'HR', 'HR_ADMIN', 'MANAGER'];
 const isStaff = (req) => STAFF_ROLES.includes(String((req.user && req.user.role) || '').toUpperCase());
@@ -41,8 +42,8 @@ const handle = (fn) => async (req, res) => {
     await fn(req, res);
   } catch (error) {
     removeFiles(req.files);
-    if (error instanceof R.RegularizationError) {
-      return res.status(error.status).json({ error: error.message, code: error.code, ...error.extra });
+    if (error instanceof R.RegularizationError || (error && error.status && error.code)) {
+      return res.status(error.status).json({ error: error.message, code: error.code, ...(error.extra || {}) });
     }
     console.error('[Regularization] Request failed:', error);
     return res.status(500).json({ error: 'Could not process the regularization request.', code: 'SERVER_ERROR' });
@@ -142,6 +143,34 @@ router.post('/overtime/:id/reset', handle(async (req, res) => {
     } catch (e) {}
   }
   res.json({ request: result });
+}));
+
+// -------------------------------------------------------------
+// REGISTERED ATTENDANCE REGULARIZATION (NON-1.0 EXCEPTION TABLE)
+// -------------------------------------------------------------
+
+// GET /api/regularizations/attendance-credits?month=YYYY-MM&search=&includeOnes=
+router.get('/attendance-credits', handle(async (req, res) => {
+  requireStaff(req);
+  const data = await RegisteredAttendanceService.getMonthExceptions({
+    month: req.query.month || null,
+    search: req.query.search || '',
+    includeOnes: req.query.includeOnes === 'true'
+  });
+  res.json(data);
+}));
+
+// PUT /api/regularizations/attendance-credits   { employeeId, date, registeredAttendance, note? }
+router.put('/attendance-credits', handle(async (req, res) => {
+  requireStaff(req);
+  const item = await RegisteredAttendanceService.updateDayRegisteredAttendance(req.body || {}, actorOf(req));
+  const io = req.app ? req.app.get('io') : null;
+  if (io) {
+    try {
+      io.emit('ATTENDANCE_UPDATE', { date: item.date, attendanceId: item.attendanceId, registeredAttendance: item.registeredAttendance });
+    } catch (e) {}
+  }
+  res.json({ item });
 }));
 
 // GET /api/regularizations/:id

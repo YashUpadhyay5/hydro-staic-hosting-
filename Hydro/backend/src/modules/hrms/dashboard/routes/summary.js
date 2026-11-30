@@ -4,6 +4,7 @@ const Leave = require('../../../../shared/models/Leave');
 const Expense = require('../../../../shared/models/Expense');
 const Attendance = require('../../../../shared/models/Attendance');
 const Employee = require('../../../../shared/models/Employee');
+const RegisteredAttendanceService = require('../../../../shared/services/RegisteredAttendanceService');
 
 const { Op } = require('sequelize');
 
@@ -26,7 +27,7 @@ const handleSummary = async (req, res) => {
       }
     }
 
-    const [pendingLeavesCount, pendingExpensesCount, todayAttendanceCount, activeEmployeesCount] = await Promise.all([
+    const [pendingLeavesCount, pendingExpensesCount, todayAttendanceCount, activeEmployeesCount, regExceptions] = await Promise.all([
       Leave.count({ where: { status: 'pending' } }),
       Expense.count({ where: { status: 'pending' } }),
       Attendance.count({ 
@@ -53,7 +54,8 @@ const handleSummary = async (req, res) => {
             }
           ]
         } 
-      })
+      }),
+      RegisteredAttendanceService.getMonthExceptions({ month: todayStr.slice(0, 7) }).catch(() => ({ count: 0 }))
     ]);
 
     return res.status(200).json({
@@ -61,6 +63,7 @@ const handleSummary = async (req, res) => {
       pendingExpensesCount,
       todayAttendanceCount,
       activeEmployeesCount,
+      regularizationCount: regExceptions?.count || 0,
       generatedAt: new Date().toISOString()
     });
   } catch (error) {

@@ -172,72 +172,43 @@ export default function Dashboard() {
             <main className="platform-main">
                 <div className="welcome-banner">
                     <span className="banner-small-tag">⚡ ENTERPRISE WORKSPACE</span>
-                    <h1 className="welcome-heading">Welcome back, {user.name}!</h1>
-                    <p className="welcome-sub">Select a workspace below to launch your integrated business management applications.</p>
                 </div>
 
                 <div className="modules-grid">
-                    {allowedModules.map(mod => {
-                        const isInvoice = mod.id === 'invoice';
-                        return (
-                            <div key={mod.id} className="module-card glass" onClick={() => navigate(mod.path)}>
-                                {/* Card Decorative Top Accent Border */}
-                                <div className="card-top-accent"></div>
-                                
-                                <div className="module-card-header">
-                                    <div className="module-card-icon-wrapper" style={{ background: isInvoice ? 'linear-gradient(135deg, #059669 0%, #047857 100%)' : 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)', color: '#ffffff', boxShadow: isInvoice ? '0 8px 20px rgba(5, 150, 105, 0.25)' : '0 8px 20px rgba(37, 99, 235, 0.25)' }}>
-                                        <i className={`fa-solid ${isInvoice ? 'fa-file-invoice-dollar' : 'fa-users-gear'}`}></i>
-                                    </div>
-                                    <span className="module-status-badge">
-                                        {isInvoice ? '✨ AI OCR ENGINE' : '⚡ CORE OPERATIONS'}
-                                    </span>
-                                </div>
+                    {allowedModules.map(mod => (
+                        <div
+                            key={mod.id}
+                            className="module-card glass"
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => navigate(mod.path)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    navigate(mod.path);
+                                }
+                            }}
+                        >
+                            <div className="card-top-accent" style={{ background: mod.accent }}></div>
 
-                                <h3 className="module-card-name">{mod.name}</h3>
-                                <p className="module-card-description">{mod.description}</p>
-                                
-                                {/* Feature Highlights List */}
-                                <div className="module-card-features-list" style={{ width: '100%', marginBottom: '28px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
-                                    {!isInvoice ? (
-                                        <>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                                                <i className="fa-solid fa-circle-check" style={{ color: '#10b981', fontSize: '15px' }}></i> Real-time GPS & Route Replay Tracking
-                                            </div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                                                <i className="fa-solid fa-circle-check" style={{ color: '#10b981', fontSize: '15px' }}></i> Geofence Site Info & Attendance Analytics
-                                            </div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                                                <i className="fa-solid fa-circle-check" style={{ color: '#10b981', fontSize: '15px' }}></i> Expense Claims & History Management
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                                                <i className="fa-solid fa-circle-check" style={{ color: '#10b981', fontSize: '15px' }}></i> Automated OCR Invoice Parsing
-                                            </div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                                                <i className="fa-solid fa-circle-check" style={{ color: '#10b981', fontSize: '15px' }}></i> Document Validation & Analytics Archival
-                                            </div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                                                <i className="fa-solid fa-circle-check" style={{ color: '#10b981', fontSize: '15px' }}></i> Multi-format Export & Tax Breakdown Reporting
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-
-                                <button 
-                                    className="module-card-btn" 
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate(mod.path);
+                            <div className="module-card-header">
+                                <div
+                                    className="module-card-icon-wrapper"
+                                    style={{
+                                        background: mod.gradient,
+                                        color: '#ffffff',
+                                        boxShadow: mod.shadow
                                     }}
                                 >
-                                    <span>Launch Workspace</span>
-                                    <span className="btn-arrow-icon">→</span>
-                                </button>
+                                    <i className={`fa-solid ${mod.faIcon}`}></i>
+                                </div>
+                                <span className="module-status-badge">{mod.badge}</span>
                             </div>
-                        );
-                    })}
+
+                            <h3 className="module-card-name">{mod.name}</h3>
+                            <p className="module-card-description">{mod.description}</p>
+                        </div>
+                    ))}
                     {allowedModules.length === 0 && (
                         <div className="no-access-alert glass">
                             <h3>⚠️ No Access</h3>

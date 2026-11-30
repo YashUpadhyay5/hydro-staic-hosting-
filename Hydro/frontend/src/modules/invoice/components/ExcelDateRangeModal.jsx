@@ -55,7 +55,10 @@ export default function ExcelDateRangeModal({ isOpen, onClose, showToast }) {
     setIsExporting(true);
     const token = localStorage.getItem("token") || "";
     
-    let url = `http://${window.location.hostname}:8000/api/export/excel?`;
+    const originBase = (typeof window !== "undefined" && window.location.protocol === "https:")
+      ? window.location.origin
+      : `http://${window.location.hostname}:8000`;
+    let url = `${originBase}/api/export/excel?`;
     const params = [];
     if (startDate) params.push(`start_date=${encodeURIComponent(startDate)}`);
     if (endDate) params.push(`end_date=${encodeURIComponent(endDate)}`);

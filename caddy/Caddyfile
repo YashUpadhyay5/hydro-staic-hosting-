@@ -1,0 +1,21 @@
+{
+	storage file_system {
+		root D:/hydro-copy/caddy/data
+	}
+}
+
+hydromaterials.in {
+	redir /addition /addition/ 301
+
+	handle /addition/* {
+		reverse_proxy 127.0.0.1:5174
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:5173
+	}
+}
+
+www.hydromaterials.in {
+	redir https://hydromaterials.in{uri} permanent
+}

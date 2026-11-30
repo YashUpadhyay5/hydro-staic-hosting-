@@ -3,6 +3,25 @@ const firebaseService = require('../firebase/firebase.service');
 const { Employee, DeviceToken, Notification, NotificationLog } = require('../../../../shared/models');
 const { Op } = require('sequelize');
 
+/**
+ * Chat messages are already persisted by the chat gateway before push delivery,
+ * so CHAT notifications must not be echoed back into the 1-on-1 chat table.
+ */
+function shouldSkipChatSync(payload) {
+  let parsed = payload;
+  if (typeof payload === 'string') {
+    try {
+      parsed = JSON.parse(payload);
+    } catch {
+      parsed = {};
+    }
+  }
+  if (!parsed || typeof parsed !== 'object') return false;
+  if (parsed.skipChatSync === true || parsed.skipChatSync === 'true') return true;
+  const payloadType = String(parsed.type || '').trim().toUpperCase();
+  return payloadType === 'CHAT' || payloadType === 'CHAT_MESSAGE';
+}
+
 class NotificationService {
   constructor() {
     firebaseService.init();
@@ -145,8 +164,10 @@ class NotificationService {
     
     await Notification.update({ status: success ? 'SENT' : 'FAILED' }, { where: { id: notificationId } });
     
-    // Automatically mirror sent notification to 1-on-1 Chat messages so it appears in the mobile app chat
-    await this.syncToChat(resolvedEmployeeId, title, body, safeCreatedBy);
+    // Automatically mirror non-chat notifications to 1-on-1 Chat messages so alerts appear in the mobile app chat
+    if (!shouldSkipChatSync(payload)) {
+      await this.syncToChat(resolvedEmployeeId, title, body, safeCreatedBy);
+    }
 
     // Emit live real-time notification to user's connected socket rooms
     try {
@@ -240,8 +261,10 @@ class NotificationService {
 
       await this.logNotification(notificationId, empId, success ? 'SENT' : 'FAILED', success ? null : 'Delivery Failed');
       
-      // Automatically mirror sent notification to 1-on-1 Chat messages
-      await this.syncToChat(empId, title, body, safeCreatedBy);
+      // Automatically mirror non-chat notifications to 1-on-1 Chat messages
+      if (!shouldSkipChatSync(payload)) {
+        await this.syncToChat(empId, title, body, safeCreatedBy);
+      }
     }
 
     await Notification.update({ status: overallSuccess ? 'SENT' : 'FAILED' }, { where: { id: notificationId } });

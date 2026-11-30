@@ -174,6 +174,52 @@ const Attendance = sequelize.define('Attendance', {
   homeGeofenceId: {
     type: DataTypes.INTEGER,
     allowNull: true,
+  },
+  consecutiveHomePings: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
+  firstSiteTravelHours: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
+  geofenceWorkHours: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
+  lastSiteTravelHours: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
+  interSiteTravelHours: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
+  lunchHours: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
+  clockOutMethod: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  registeredAttendance: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+    defaultValue: null,
+  },
+  registeredAttendanceEditedBy: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  registeredAttendanceEditedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+  registeredAttendanceNote: {
+    type: DataTypes.TEXT,
+    allowNull: true,
   }
 }, {
   timestamps: true,

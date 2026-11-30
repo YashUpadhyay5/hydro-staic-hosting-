@@ -121,10 +121,13 @@ export function getFullUrl(filePath) {
         }
     }
 
-    // Resolve server URL dynamically
+    // Resolve server URL dynamically (same origin when served over HTTPS to avoid mixed content)
     const getApiBaseUrl = () => {
+        if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+            return window.location.origin;
+        }
         const hostname = window.location.hostname;
-        return `http://${hostname}:8000`;      
+        return `http://${hostname}:8000`;
     };
 
     let serverUrl = getApiBaseUrl();

@@ -192,9 +192,10 @@ async function lopFromRegister(who, month, transaction) {
   const reg = await AttendanceRegisterService.getRegister(month, { employeeId: who.id, transaction });
   const row = reg.employees[0];
   if (!row) return null;
-  if (!row.cells.some((c) => c.source === 'ATTENDANCE')) return { days: null, dates: [], reason: 'NO_ATTENDANCE' };
-  const dates = row.cells.filter((c) => c.mark === 'A' || (c.mark === 'EL' && c.part)).map((c) => c.date);
-  return { days: row.totals.lop, dates, reason: null };
+  if (!row.cells.some((c) => c.source === 'ATTENDANCE')) return { days: null, dates: [], overtimeDays: 0, reason: 'NO_ATTENDANCE' };
+  const dates = row.cells.filter((c) => c.mark === 'A' || (c.mark === 'EL' && c.part) || Number(c.lop || 0) > 0).map((c) => c.date);
+  const overtimeDays = Math.round(row.cells.reduce((s, c) => s + (Number(c.overtimeCredit) || 0), 0) * 100) / 100;
+  return { days: row.totals.lop, dates, overtimeDays, reason: null };
 }
 
 /**
@@ -303,7 +304,12 @@ async function computeEmployeePay({ employee, month, wizardState = {}, payrollRu
 
     const editedOvertime = ws.editedOvertime || ws.appliedOvertime || {};
     const otKey = findWizardKey(editedOvertime, who);
-    const otHours = otKey !== undefined ? Number(editedOvertime[otKey]) : Number(employee.overtimeHours || 0);
+    const registerOtHours = (fromRegister && registerLop.overtimeDays > 0)
+      ? Math.round(registerLop.overtimeDays * 8 * 100) / 100
+      : 0;
+    const otHours = otKey !== undefined
+      ? Number(editedOvertime[otKey])
+      : (Number(employee.overtimeHours || 0) > 0 ? Number(employee.overtimeHours) : registerOtHours);
     if (otHours > 0) earnings.OVERTIME = Math.round((base.amount / 240) * 1.5 * otHours);
   }
   const grossEarned = Object.values(earnings).reduce((s, v) => s + v, 0);

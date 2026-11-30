@@ -170,8 +170,14 @@ export default function RegularizationPanel() {
         }
     };
 
-    const totalActiveBadge = panelTab === 'overtime' ? overtimeCounts.pending : missedCount;
-    const displayedOvertime = overtimeRequests.slice(0, visibleCount);
+    // Strict Filter Guard: In this section, ONLY persons with actual extra working time should show, not all!
+    const filteredOvertime = (overtimeRequests || []).filter(r => {
+        const otM = Number(r.overtimeMinutes || 0);
+        const otF = String(r.overtimeHoursFormatted || '').trim().toLowerCase();
+        return otM > 0 && otF !== '0m' && otF !== '0s' && otF !== '';
+    });
+    const totalActiveBadge = panelTab === 'overtime' ? filteredOvertime.filter(r => !r.overtimeStatus || r.overtimeStatus === 'PENDING').length : missedCount;
+    const displayedOvertime = filteredOvertime.slice(0, visibleCount);
 
     return (
         <div className="glass dashboard-regularization-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
@@ -560,7 +566,7 @@ export default function RegularizationPanel() {
                 })}
 
                 {/* Load More Button for Overtime */}
-                {panelTab === 'overtime' && overtimeRequests.length > visibleCount && (
+                {panelTab === 'overtime' && filteredOvertime.length > visibleCount && (
                     <button
                         type="button"
                         onClick={() => setVisibleCount(c => c + 25)}
@@ -576,7 +582,7 @@ export default function RegularizationPanel() {
                             flexShrink: 0
                         }}
                     >
-                        Load More ({overtimeRequests.length - visibleCount} remaining)...
+                        Load More ({filteredOvertime.length - visibleCount} remaining)...
                     </button>
                 )}
 

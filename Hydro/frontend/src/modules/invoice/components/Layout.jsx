@@ -145,15 +145,6 @@ export default function Layout() {
       ),
     },
     {
-      to: "/hrms",
-      label: "HRMS Module",
-      icon: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-        </svg>
-      ),
-    },
-    {
       to: "/invoice/uploads",
       label: "Uploads",
       icon: (
@@ -459,27 +450,6 @@ export default function Layout() {
               )}
             </NavLink>
           ))}
-
-          <div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-color)" }}>
-            <NavLink 
-              to="/hrms" 
-              className="nav-item" 
-              onClick={() => setIsMobileMenuOpen(false)}
-              style={{ color: "#2563eb", fontWeight: 600 }}
-            >
-              <span className="nav-icon"><i className="fa-solid fa-building-user"></i></span>
-              <span className="nav-label">Switch to HRMS Suite</span>
-            </NavLink>
-            <NavLink 
-              to="/" 
-              className="nav-item" 
-              onClick={() => setIsMobileMenuOpen(false)}
-              style={{ color: "var(--text-secondary)", fontWeight: 500 }}
-            >
-              <span className="nav-icon"><i className="fa-solid fa-house"></i></span>
-              <span className="nav-label">Platform Workspace</span>
-            </NavLink>
-          </div>
         </nav>
 
         <div style={{ padding: "12px 14px", borderTop: "1px solid var(--border-color)", marginTop: "auto" }}>

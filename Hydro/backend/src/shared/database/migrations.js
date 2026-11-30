@@ -641,6 +641,27 @@ const runMigrations = async (sequelize) => {
       console.warn('settings/system_settings migration warning:', migErr.message);
     }
   }
+
+  // Migration: Registered Attendance manual regularization override columns on Attendances
+  const regAttCols = [
+    { name: 'registeredAttendance', type: 'DOUBLE PRECISION' },
+    { name: 'registeredAttendanceEditedBy', type: 'VARCHAR(255)' },
+    { name: 'registeredAttendanceEditedAt', type: isPostgres ? 'TIMESTAMP WITH TIME ZONE' : 'DATETIME' },
+    { name: 'registeredAttendanceNote', type: 'TEXT' }
+  ];
+  for (const col of regAttCols) {
+    try {
+      if (isPostgres) {
+        await sequelize.query(`ALTER TABLE "Attendances" ADD COLUMN IF NOT EXISTS "${col.name}" ${col.type};`);
+      } else {
+        await sequelize.query(`ALTER TABLE Attendances ADD COLUMN ${col.name} ${col.type === 'DOUBLE PRECISION' ? 'FLOAT' : col.type};`);
+      }
+    } catch (migErr) {
+      if (!migErr.message.includes('duplicate column') && !migErr.message.includes('already exists')) {
+        console.warn(`Attendances ${col.name} migration warning:`, migErr.message);
+      }
+    }
+  }
 };
 
 module.exports = { runMigrations };

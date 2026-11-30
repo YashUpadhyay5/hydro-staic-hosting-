@@ -1,6 +1,12 @@
 # Local Postgres install and live data directory (real employee data)
 pgsql/
 
+# Local Caddy reverse-proxy binary and TLS private keys / ACME state
+caddy/caddy.exe
+caddy/data/
+*.pem
+*.key
+
 # Local backups (database dumps and code snapshots)
 _backups/
 

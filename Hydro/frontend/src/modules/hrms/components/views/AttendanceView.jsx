@@ -30,6 +30,135 @@ const cleanCheckOutVal = (val) => {
     return s;
 };
 
+const parseDurationStringToMs = (val) => {
+    if (!val) return 0;
+    if (typeof val === 'number') {
+        return Math.round(val * 3600 * 1000);
+    }
+    if (typeof val !== 'string') return 0;
+    const str = val.trim();
+    const hMatch = str.match(/(\d+)\s*h/i);
+    const mMatch = str.match(/(\d+)\s*m/i);
+    const sMatch = str.match(/(\d+)\s*s/i);
+    if (hMatch || mMatch || sMatch) {
+        const hrs = hMatch ? parseInt(hMatch[1], 10) : 0;
+        const mins = mMatch ? parseInt(mMatch[1], 10) : 0;
+        const secs = sMatch ? parseInt(sMatch[1], 10) : 0;
+        return (hrs * 3600 + mins * 60 + secs) * 1000;
+    }
+    const colonMatch = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (colonMatch) {
+        const hrs = parseInt(colonMatch[1], 10);
+        const mins = parseInt(colonMatch[2], 10);
+        const secs = colonMatch[3] ? parseInt(colonMatch[3], 10) : 0;
+        return (hrs * 3600 + mins * 60 + secs) * 1000;
+    }
+    return 0;
+};
+
+const parsePunchDateTime = (dateVal, timeVal) => {
+    if (!timeVal) return null;
+    const rawTime = String(timeVal).replace(/[\u202f\u00a0]/g, ' ').trim();
+    if (!rawTime) return null;
+
+    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(rawTime)) {
+        const isoD = new Date(rawTime);
+        if (!isNaN(isoD.getTime()) && isoD.getFullYear() > 2000) return isoD;
+    }
+    if (/^\d{10,13}$/.test(rawTime)) {
+        const numD = new Date(Number(rawTime));
+        if (!isNaN(numD.getTime()) && numD.getFullYear() > 2000) return numD;
+    }
+
+    const match = rawTime.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+    if (!match) return null;
+
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const seconds = match[3] ? parseInt(match[3], 10) : 0;
+    const ampm = match[4] ? match[4].toUpperCase() : null;
+    if (minutes > 59 || seconds > 59) return null;
+
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    else if (ampm === 'AM' && hours === 12) hours = 0;
+    if (hours > 23) return null;
+
+    let baseDate = new Date();
+    if (dateVal) {
+        const isoDate = normalizeToIsoDate(dateVal);
+        const isoMatch = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (isoMatch) {
+            baseDate = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+        } else {
+            const parsedBase = new Date(dateVal);
+            if (!isNaN(parsedBase.getTime())) baseDate = parsedBase;
+        }
+    }
+    baseDate.setHours(hours, minutes, seconds, 0);
+    return baseDate;
+};
+
+const computeShiftDurationMs = (checkIn, checkOut, date) => {
+    if (!checkIn || !checkOut) return null;
+    const start = parsePunchDateTime(date, checkIn);
+    const end = parsePunchDateTime(date, checkOut);
+    if (!start || !end) return null;
+
+    let diffMs = end.getTime() - start.getTime();
+    if (diffMs === 0) return 0;
+    if (diffMs < 0) {
+        const startHour = start.getHours();
+        const endHour = end.getHours();
+        if (startHour >= 19 && endHour <= 12) {
+            diffMs += 24 * 3600 * 1000;
+        } else {
+            return 0;
+        }
+    }
+    return diffMs;
+};
+
+const formatDurationMs = (diffMs) => {
+    if (diffMs <= 0) return '0s';
+    const diffHrs = Math.floor(diffMs / 3600000);
+    const diffMins = Math.floor((diffMs % 3600000) / 60000);
+    const diffSecs = Math.floor((diffMs % 60000) / 1000);
+    if (diffHrs > 0) return `${diffHrs}h ${diffMins}m ${diffSecs}s`;
+    if (diffMins > 0) return `${diffMins}m ${diffSecs}s`;
+    return `${diffSecs}s`;
+};
+
+const resolveEmployeeShiftWindow = (emp) => {
+    const raw = String(emp?.attendanceSetting || emp?.attendance_setting || '9-6').trim().toLowerCase();
+    const isFlexible = raw.includes('flexible');
+    if (raw === '9-5:30' || raw === '9 to 5:30' || raw === '9-5.30' || raw === '09:00-17:30' || raw === '9:00-17:30') {
+        return { isFlexible: false, startMins: 9 * 60, endMins: 17 * 60 + 30, requiredHours: 8.5, requiredNetWorkMs: 8.5 * 3600 * 1000 };
+    }
+    if (raw === '10-7' || raw === '10 to 7' || raw === '10:00-19:00') {
+        return { isFlexible: false, startMins: 10 * 60, endMins: 19 * 60, requiredHours: 9, requiredNetWorkMs: 9 * 3600 * 1000 };
+    }
+    if (raw === '8-5' || raw === '8 to 5' || raw === '08:00-17:00' || raw === 'morning') {
+        return { isFlexible: false, startMins: 8 * 60, endMins: 17 * 60, requiredHours: 9, requiredNetWorkMs: 9 * 3600 * 1000 };
+    }
+    if (raw === '11-8' || raw === '11 to 8' || raw === '11:00-20:00') {
+        return { isFlexible: false, startMins: 11 * 60, endMins: 20 * 60, requiredHours: 9, requiredNetWorkMs: 9 * 3600 * 1000 };
+    }
+    const normalized = raw.replace(/^(other[:\s]*\(?)/i, '').replace(/\)$/, '').trim();
+    const rangeMatch = normalized.match(/^(\d{1,2})(?::(\d{2}))?\s*[-–to]+\s*(\d{1,2})(?::(\d{2}))?$/);
+    if (rangeMatch) {
+        let startH = parseInt(rangeMatch[1], 10);
+        const startM = parseInt(rangeMatch[2] || '0', 10);
+        let endH = parseInt(rangeMatch[3], 10);
+        const endM = parseInt(rangeMatch[4] || '0', 10);
+        if (endH < startH && endH < 12) endH += 12;
+        const startMins = startH * 60 + startM;
+        const endMins = endH * 60 + endM;
+        const reqHrs = endMins > startMins ? (endMins - startMins) / 60 : 9;
+        return { isFlexible, startMins, endMins, requiredHours: reqHrs, requiredNetWorkMs: reqHrs * 3600 * 1000 };
+    }
+    return { isFlexible, startMins: 9 * 60, endMins: 18 * 60, requiredHours: 9, requiredNetWorkMs: 9 * 3600 * 1000 };
+};
+
 const isSessionActive = (r) => {
     if (!r || !r.checkIn || r.checkIn === 'null' || r.checkIn === 'undefined') return false;
     const out = cleanCheckOutVal(r.checkOut);
@@ -402,13 +531,21 @@ const groupAttendanceRecords = (records, footprintsList = [], employeesList = []
             if (r.isOvertimeApproved !== undefined) {
                 grouped[key].isOvertimeApproved = r.isOvertimeApproved;
             }
-            if (r.workingHours && r.workingHours !== '00:00:00') {
+            if (r.workingHours && r.workingHours !== '00:00:00' && r.workingHours !== '-') {
                 if (r.overtimeStatus === 'REJECTED' || grouped[key].overtimeStatus === 'REJECTED') {
                     grouped[key].workingHours = '08:00:00';
-                } else if (!grouped[key].workingHours || grouped[key].workingHours === '00:00:00') {
+                } else if (!grouped[key].workingHours || grouped[key].workingHours === '00:00:00' || grouped[key].workingHours === '-') {
                     grouped[key].workingHours = r.workingHours;
                 }
             }
+            if (r.fieldWorkingHours) grouped[key].fieldWorkingHours = r.fieldWorkingHours;
+            if (r.fieldWorkingHoursBreakdown) grouped[key].fieldWorkingHoursBreakdown = r.fieldWorkingHoursBreakdown;
+            if (r.firstSiteTravelHours != null) grouped[key].firstSiteTravelHours = r.firstSiteTravelHours;
+            if (r.geofenceWorkHours != null) grouped[key].geofenceWorkHours = r.geofenceWorkHours;
+            if (r.interSiteTravelHours != null) grouped[key].interSiteTravelHours = r.interSiteTravelHours;
+            if (r.lastSiteTravelHours != null) grouped[key].lastSiteTravelHours = r.lastSiteTravelHours;
+            if (r.lunchHours != null) grouped[key].lunchHours = r.lunchHours;
+            if (r.fieldCalculation) grouped[key].fieldCalculation = r.fieldCalculation;
         }
     });
 
@@ -493,15 +630,17 @@ const groupAttendanceRecords = (records, footprintsList = [], employeesList = []
                 });
             }
 
-            // 2. Deduplicate rapid double-tap or overlapping punches
+            // 2. Deduplicate rapid double-tap or overlapping punches (never collapse a new session started after a closed punch)
             const cleanPunches = [];
             candidatePunches.forEach(p => {
                 const pTs = parseToTimestamp(p.checkIn);
                 const prevP = cleanPunches[cleanPunches.length - 1];
                 const prevTs = prevP ? parseToTimestamp(prevP.checkIn) : null;
                 const prevOutTs = prevP ? parseToTimestamp(prevP.checkOut) : null;
+                const isAfterClosedPunch = Boolean(prevOutTs && pTs && pTs >= prevOutTs);
+                const isRapidDoubleTap = Boolean(!isAfterClosedPunch && pTs && prevTs && (Math.abs(pTs - prevTs) <= 900000 || (prevOutTs && pTs < prevOutTs)));
 
-                if (pTs && prevTs && (Math.abs(pTs - prevTs) <= 900000 || (prevOutTs && pTs < prevOutTs))) {
+                if (isRapidDoubleTap) {
                     if (p.checkOut) {
                         const pOutTs = parseToTimestamp(p.checkOut);
                         if (!prevOutTs || (pOutTs && pOutTs > prevOutTs)) {
@@ -683,6 +822,8 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
     const [todayGpsOffDurations, setTodayGpsOffDurations] = useState({});
     const [latestAllFootprints, setLatestAllFootprints] = useState([]);
     const [selectedPunchHistory, setSelectedPunchHistory] = useState(null);
+    const [selectedWorkingHoursDetails, setSelectedWorkingHoursDetails] = useState(null);
+    const [breakdownSubpage, setBreakdownSubpage] = useState(null); // null (Overview) | 'geofence' | 'travel' | 'lunch' | 'total'
     const [holidayCalendars, setHolidayCalendars] = useState(() => {
         try {
             const saved = localStorage.getItem('hrms_location_holiday_calendars');
@@ -1283,6 +1424,13 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                 </span>
             );
         }
+        if (m === 'AUTO_OFFICE_7PM') {
+            return (
+                <span style={{ fontSize: '0.68rem', color: '#b45309', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Automatically clocked out at 7:00 PM (Office cutoff)">
+                    <i className="fa-solid fa-bell"></i> Auto (7 PM)
+                </span>
+            );
+        }
         if (m === 'AUTO_SHIFT_END') {
             return (
                 <span className="home-badge-at-home" style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: '4px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Automatically clocked out at shift end">
@@ -1301,6 +1449,13 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
             return (
                 <span style={{ fontSize: '0.68rem', color: '#7c3aed', background: 'rgba(124, 58, 237, 0.15)', border: '1px solid rgba(124, 58, 237, 0.3)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Auto-closed at last known GPS location">
                     <i className="fa-solid fa-location-dot"></i> Auto (GPS)
+                </span>
+            );
+        }
+        if (m === 'AUTO_HOME_RETURN') {
+            return (
+                <span className="home-departure-pill departed" style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: '4px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Automatically clocked out upon return home (5 consecutive home pings)">
+                    <i className="fa-solid fa-house-chimney"></i> Home Return (Auto)
                 </span>
             );
         }
@@ -1645,85 +1800,53 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
         { label: 'Total Reports', value: 'total-reports', icon: 'fa-square-poll-horizontal' }
     ];
 
-    // Calculate working hours dynamically
+    // Field working hours formula applies for all field / non-office sessions
+    const isFieldCalculationApplicable = (record) => {
+        if (!record) return false;
+        const desig = String(record.employee?.designation || record.designation || '').trim().toUpperCase();
+        if (desig === 'OFFICE') return false;
+        if (desig === 'FIELD') return true;
+        if (record.fieldWorkingHoursBreakdown || record.fieldWorkingHours != null) return true;
+        const mode = String(record.workMode || '').trim().toLowerCase();
+        return mode === 'field' || Boolean(record.isHomeClockIn);
+    };
+
+    const resolveEffectiveWorkedMs = (record) => {
+        if (!record || !record.checkIn) return null;
+        if (isFieldCalculationApplicable(record)) {
+            if (record.fieldWorkingHours != null) {
+                return parseDurationStringToMs(record.fieldWorkingHours) || 0;
+            }
+            if (record.fieldWorkingHoursBreakdown) {
+                return 0;
+            }
+        }
+        let diffMs = computeShiftDurationMs(record.checkIn, record.checkOut, record.date);
+        if (diffMs == null) {
+            if (!record.checkIn || !record.checkOut) return null;
+            const fallback = record.workingHours && record.workingHours !== '-' && record.workingHours !== '00:00:00' && record.workingHours !== '0s'
+                ? parseDurationStringToMs(record.workingHours)
+                : 0;
+            if (!fallback) return null;
+            diffMs = fallback;
+        }
+        return diffMs;
+    };
+
+    // Calculate displayed working hours (Field calculation when applicable, else First Clock-In to Last Clock-Out)
     const calculateWorkingHours = (record) => {
-        const { checkIn, checkOut, date, punches } = record;
-
-        const parseDateTime = (dateVal, timeVal) => {
-            if (!timeVal) return null;
-            
-            // Try parsing directly (ISO or timestamp)
-            let d = new Date(timeVal);
-            if (isNaN(d.getTime()) && !isNaN(Number(timeVal))) {
-                d = new Date(Number(timeVal));
-            }
-            if (!isNaN(d.getTime()) && d.getFullYear() > 2000) {
-                return d;
-            }
-            
-            // Parse time components from string (e.g., "4:05:36 PM" or "11:19:17")
-            const timeRegex = /(\d+):(\d+):?(\d+)?\s*(AM|PM)?/i;
-            const match = String(timeVal).match(timeRegex);
-            if (!match) return null;
-            
-            let hours = parseInt(match[1], 10);
-            const minutes = parseInt(match[2], 10);
-            const seconds = match[3] ? parseInt(match[3], 10) : 0;
-            const ampm = match[4] ? match[4].toUpperCase() : null;
-            
-            if (ampm === 'PM' && hours < 12) {
-                hours += 12;
-            } else if (ampm === 'AM' && hours === 12) {
-                hours = 0;
-            }
-            
-            let baseDate = new Date();
-            if (dateVal) {
-                let parsedBase = new Date(dateVal);
-                if (isNaN(parsedBase.getTime()) && !isNaN(Number(dateVal))) {
-                    parsedBase = new Date(Number(dateVal));
-                }
-                if (!isNaN(parsedBase.getTime())) {
-                    baseDate = parsedBase;
-                }
-            }
-            
-            baseDate.setHours(hours, minutes, seconds, 0);
-            return baseDate;
-        };
-
-        // Production Rule: Total working hours are strictly calculated from First Clock-In to Last Clock-Out of the day
-        if (!checkIn || !checkOut) return '-';
-
-        const start = parseDateTime(date, checkIn);
-        const end = parseDateTime(date, checkOut);
-
-        if (!start || !end) return '-';
-        
-        let diffMs = end - start;
-        if (diffMs <= 0) return '0s';
-
-        // Overtime rule: When admin rejects overtime, the extra overtime (> 8h) is decreased/capped at 8h 00m 00s.
-        // When approved or pending, total working hours reflects the full recorded duration.
+        if (!record) return '-';
+        const isRejected = String(record.overtimeStatus || '').toUpperCase() === 'REJECTED' ||
+                           (record.punches && record.punches.some(p => String(p.overtimeStatus || '').toUpperCase() === 'REJECTED'));
         const EIGHT_HOURS_MS = 8 * 3600 * 1000;
-        const isRejected = String(record.overtimeStatus || '').toUpperCase() === 'REJECTED' || 
-                           (record.punches && record.punches.some(p => String(p.overtimeStatus || '').toUpperCase() === 'REJECTED')) ||
-                           (record.workingHours === '08:00:00' && diffMs > EIGHT_HOURS_MS);
+
+        const diffMs = resolveEffectiveWorkedMs(record);
+        if (diffMs == null) return '-';
+        if (diffMs <= 0) return '0s';
         if (diffMs > EIGHT_HOURS_MS && isRejected) {
-            diffMs = EIGHT_HOURS_MS;
+            return '8h 00m 00s';
         }
-        
-        const diffHrs = Math.floor(diffMs / 3600000);
-        const diffMins = Math.floor((diffMs % 3600000) / 60000);
-        const diffSecs = Math.floor((diffMs % 60000) / 1000);
-        
-        if (diffHrs > 0) {
-            return `${diffHrs}h ${diffMins}m ${diffSecs}s`;
-        } else if (diffMins > 0) {
-            return `${diffMins}m ${diffSecs}s`;
-        } else {
-            return `${diffSecs}s`;
-        }
+        return formatDurationMs(diffMs);
     };
 
     // 1. Apply Status Filter
@@ -2155,10 +2278,9 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
             let lackTimes = 0;
             let lackDurationMin = 0;
 
-            const isFlexible = String(emp.attendanceSetting || '9-6').toLowerCase().includes('flexible');
-            const standardCheckInHour = 9; 
-            const standardCheckOutHour = 18; 
-            const requiredNetWorkMs = 9 * 60 * 60 * 1000; // 9.0 Hours daily shift
+            const empShift = resolveEmployeeShiftWindow(emp);
+            const isFlexible = empShift.isFlexible;
+            const requiredNetWorkMs = empShift.requiredNetWorkMs;
             const empWeeklyOffs = String(emp.weeklyOffs || 'Sunday').toLowerCase();
             
             days.forEach(day => {
@@ -2174,74 +2296,51 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     
                     if (record && record.checkIn && record.checkOut) {
                         actualWorkingDays += 1;
-                        
-                        const parseDateTime = (dateVal, timeVal) => {
-                            if (!timeVal) return null;
-                            let d = new Date(timeVal);
-                            if (isNaN(d.getTime()) && !isNaN(Number(timeVal))) {
-                                d = new Date(Number(timeVal));
-                            }
-                            if (!isNaN(d.getTime()) && d.getFullYear() > 2000) {
-                                return d;
-                            }
-                            
-                            const timeRegex = /(\d+):(\d+):?(\d+)?\s*(AM|PM)?/i;
-                            const match = String(timeVal).match(timeRegex);
-                            if (!match) return null;
-                            
-                            let hours = parseInt(match[1], 10);
-                            const minutes = parseInt(match[2], 10);
-                            const seconds = match[3] ? parseInt(match[3], 10) : 0;
-                            const ampm = match[4] ? match[4].toUpperCase() : null;
-                            
-                            if (ampm === 'PM' && hours < 12) {
-                                hours += 12;
-                            } else if (ampm === 'AM' && hours === 12) {
-                                hours = 0;
-                            }
-                            
-                            let baseDate = new Date(dateVal);
-                            baseDate.setHours(hours, minutes, seconds, 0);
-                            return baseDate;
-                        };
-                        
-                        const start = parseDateTime(record.date, record.checkIn);
-                        const end = parseDateTime(record.date, record.checkOut);
-                        
-                        if (start && end) {
-                            const totalDurationMs = end - start;
-                            if (totalDurationMs > 0) {
-                                // Rule: When admin rejects overtime, extra overtime (> 8h) is decreased/capped at 8 hours.
-                                // When approved or pending, full duration is counted.
-                                const EIGHT_HOURS_MS = 8 * 3600 * 1000;
-                                const isRejected = String(record.overtimeStatus || '').toUpperCase() === 'REJECTED' || 
-                                                   (record.punches && record.punches.some(p => String(p.overtimeStatus || '').toUpperCase() === 'REJECTED')) ||
-                                                   (record.workingHours === '08:00:00' && totalDurationMs > EIGHT_HOURS_MS);
-                                let effectiveDurationMs = totalDurationMs;
-                                let effectiveOvertimeMs = 0;
 
-                                if (totalDurationMs > EIGHT_HOURS_MS) {
-                                    if (isRejected) {
-                                        effectiveDurationMs = EIGHT_HOURS_MS;
-                                        effectiveOvertimeMs = 0;
-                                    } else {
-                                        effectiveDurationMs = totalDurationMs;
-                                        effectiveOvertimeMs = totalDurationMs - EIGHT_HOURS_MS;
-                                    }
+                        const start = parsePunchDateTime(record.date, record.checkIn);
+                        let end = parsePunchDateTime(record.date, record.checkOut);
+                        let totalDurationMs = resolveEffectiveWorkedMs(record);
+
+                        if (totalDurationMs == null) {
+                            totalDurationMs = 0;
+                        }
+
+                        if (start && end && end <= start && totalDurationMs > 0) {
+                            end = new Date(start.getTime() + totalDurationMs);
+                        }
+
+                        if (totalDurationMs > 0) {
+                            // Rule: When admin rejects overtime, extra overtime (> 8h) is decreased/capped at 8 hours.
+                            // When approved or pending, full duration is counted.
+                            const EIGHT_HOURS_MS = 8 * 3600 * 1000;
+                            const isRejected = String(record.overtimeStatus || '').toUpperCase() === 'REJECTED' || 
+                                               (record.punches && record.punches.some(p => String(p.overtimeStatus || '').toUpperCase() === 'REJECTED')) ||
+                                               (record.workingHours === '08:00:00' && totalDurationMs > EIGHT_HOURS_MS);
+                            let effectiveDurationMs = totalDurationMs;
+                            let effectiveOvertimeMs = 0;
+
+                            if (totalDurationMs > EIGHT_HOURS_MS) {
+                                if (isRejected) {
+                                    effectiveDurationMs = EIGHT_HOURS_MS;
+                                    effectiveOvertimeMs = 0;
+                                } else {
+                                    effectiveDurationMs = totalDurationMs;
+                                    effectiveOvertimeMs = totalDurationMs - EIGHT_HOURS_MS;
                                 }
-                                totalWorkedMs += effectiveDurationMs;
-                                totalOvertimeMs += effectiveOvertimeMs;
+                            }
+                            totalWorkedMs += effectiveDurationMs;
+                            totalOvertimeMs += effectiveOvertimeMs;
                                 
-                                if (!isFlexible) {
+                                if (!isFlexible && start && end) {
                                     const standardStart = new Date(start);
-                                    standardStart.setHours(standardCheckInHour, 0, 0, 0);
+                                    standardStart.setHours(Math.floor(empShift.startMins / 60), empShift.startMins % 60, 0, 0);
                                     if (start > standardStart) {
                                         lateTimes += 1;
                                         lateDurationMin += Math.floor((start - standardStart) / (60 * 1000));
                                     }
                                     
-                                    const standardEnd = new Date(end);
-                                    standardEnd.setHours(standardCheckOutHour, 0, 0, 0);
+                                    const standardEnd = new Date(start);
+                                    standardEnd.setHours(Math.floor(empShift.endMins / 60), empShift.endMins % 60, 0, 0);
                                     if (end < standardEnd) {
                                         leaveEarlyTimes += 1;
                                         leaveEarlyDurationMin += Math.floor((standardEnd - end) / (60 * 1000));
@@ -2253,7 +2352,6 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                     lackDurationMin += Math.floor((requiredNetWorkMs - effectiveDurationMs) / (60 * 1000));
                                 }
                             }
-                        }
                     } else if (!isWeeklyOff && !isHoliday) {
                         // 2. Check for approved leave on this day
                         const onApprovedLeave = leaves.some(l => {
@@ -2296,8 +2394,8 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                 }
             });
             const standardDays = empStandardDays;
-            const standardHoursVal = standardDays * 9; // 9.0 Hours daily standard shift
-            const standardHours = `${standardHoursVal}:00`;
+            const totalStdMins = Math.round(standardDays * empShift.requiredHours * 60);
+            const standardHours = `${Math.floor(totalStdMins / 60)}:${String(totalStdMins % 60).padStart(2, '0')}`;
             const actualDays = actualWorkingDays;
 
             const totalWorkedHrs = Math.floor(totalWorkedMs / (3600 * 1000));
@@ -3806,27 +3904,17 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
         // Helper to parse time HH:MM into minutes from midnight
         const timeToMinutes = (timeStr) => {
             if (!timeStr) return null;
-            
-            let timeVal = String(timeStr);
+            const timeVal = String(timeStr).replace(/[\u202f\u00a0]/g, ' ');
             const timeRegex = /(\d+):(\d+):?(\d+)?\s*(AM|PM)?/i;
             const match = timeVal.match(timeRegex);
             if (!match) return null;
-            
             let hours = parseInt(match[1], 10);
             const minutes = parseInt(match[2], 10);
             const ampm = match[4] ? match[4].toUpperCase() : null;
-            
-            if (ampm === 'PM' && hours < 12) {
-                hours += 12;
-            } else if (ampm === 'AM' && hours === 12) {
-                hours = 0;
-            }
+            if (ampm === 'PM' && hours < 12) hours += 12;
+            else if (ampm === 'AM' && hours === 12) hours = 0;
             return hours * 60 + minutes;
         };
-
-        const shiftStartMin = 9 * 60; // 09:00 -> 540 min
-        const shiftEndMin = 18 * 60; // 18:00 -> 1080 min
-        const totalShiftDuration = 540; // 9 hours -> 540 min
 
         // Generate day-by-day rows for the selected date range for all employees
         const reportRows = [];
@@ -3834,6 +3922,10 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
         activeEmployeesForPeriod.forEach((emp, empIdx) => {
             const empId = getEmpId(emp, empIdx);
             const dept = emp.department || 'Company';
+            const empShift = resolveEmployeeShiftWindow(emp);
+            const shiftStartMin = empShift.startMins;
+            const shiftEndMin = empShift.endMins;
+            const totalShiftDuration = Math.max(0, shiftEndMin - shiftStartMin);
 
             days.forEach(day => {
                 const targetDayDate = new Date(year, month, day);
@@ -3907,7 +3999,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     }
 
                     // 1. Calculate Late Time (Minutes)
-                    if (punches.firstOn) {
+                    if (!empShift.isFlexible && punches.firstOn) {
                         const firstOnMin = timeToMinutes(punches.firstOn);
                         if (firstOnMin !== null && firstOnMin > shiftStartMin) {
                             punches.lateTime = firstOnMin - shiftStartMin;
@@ -3921,7 +4013,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     else if (punches.secondOff) lastOff = punches.secondOff;
                     else if (punches.firstOff) lastOff = punches.firstOff;
 
-                    if (lastOff) {
+                    if (!empShift.isFlexible && lastOff) {
                         const lastOffMin = timeToMinutes(lastOff);
                         if (lastOffMin !== null && lastOffMin < shiftEndMin) {
                             punches.leaveTime = shiftEndMin - lastOffMin;
@@ -4177,7 +4269,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
         // Helper to parse time HH:MM into minutes from midnight
         const timeToMinutes = (timeStr) => {
             if (!timeStr) return null;
-            let timeVal = String(timeStr);
+            const timeVal = String(timeStr).replace(/[\u202f\u00a0]/g, ' ');
             const timeRegex = /(\d+):(\d+):?(\d+)?\s*(AM|PM)?/i;
             const match = timeVal.match(timeRegex);
             if (!match) return null;
@@ -4189,9 +4281,6 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
             return hours * 60 + minutes;
         };
 
-        const shiftStartMin = 9 * 60; // 09:00 -> 540 min
-        const shiftEndMin = 18 * 60; // 18:00 -> 1080 min
-
         // Filter employees based on period activity and search query (if any)
         let displayEmployees = employees.filter(emp => isEmpActiveForPeriod(emp, startDate, endDate));
         if (searchQuery.trim() !== '') {
@@ -4202,6 +4291,9 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
         const reportCards = displayEmployees.map((emp, empIdx) => {
             const empId = getEmpId(emp, empIdx);
             const dept = emp.department || 'Company';
+            const empShift = resolveEmployeeShiftWindow(emp);
+            const shiftStartMin = empShift.startMins;
+            const shiftEndMin = empShift.endMins;
 
             let absentDays = 0;
             let attendanceDays = 0;
@@ -4238,7 +4330,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     if (dayLogs[2]) { punches.thirdOn = dayLogs[2].checkIn || ''; punches.thirdOff = dayLogs[2].checkOut || ''; }
                     if (dayLogs[3]) { punches.overBegin = dayLogs[3].checkIn || ''; punches.overEnd = dayLogs[3].checkOut || ''; }
 
-                    if (punches.firstOn) {
+                    if (!empShift.isFlexible && punches.firstOn) {
                         const firstOnMin = timeToMinutes(punches.firstOn);
                         if (firstOnMin !== null && firstOnMin > shiftStartMin) {
                             totalLateTimes++;
@@ -4252,7 +4344,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     else if (punches.secondOff) lastOff = punches.secondOff;
                     else if (punches.firstOff) lastOff = punches.firstOff;
 
-                    if (lastOff) {
+                    if (!empShift.isFlexible && lastOff) {
                         const lastOffMin = timeToMinutes(lastOff);
                         if (lastOffMin !== null && lastOffMin < shiftEndMin) {
                             totalLeaveEarlyTimes++;
@@ -4951,22 +5043,53 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                             </td>
                                         )}
                                         {statusFilter !== 'not-clocked-in' && (
-                                            <td>
+                                            <td 
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setSelectedWorkingHoursDetails(record);
+                                                    setBreakdownSubpage(null);
+                                                }}
+                                                style={{ cursor: 'pointer' }}
+                                                title="Click to view full calculation breakdown"
+                                            >
                                                 {record.checkOut ? (
-                                                    <span style={{ fontWeight: 600, color: (record.overtimeStatus === 'APPROVED' || record.isOvertimeApproved) ? '#10b981' : record.overtimeStatus === 'REJECTED' ? '#ef4444' : 'var(--text-primary)' }}>
-                                                        {calculateWorkingHours(record)}
-                                                        {(record.overtimeStatus === 'APPROVED' || record.isOvertimeApproved) && (
-                                                            <span style={{ fontSize: '0.72rem', color: '#10b981', marginLeft: '6px', fontWeight: 700 }}>(OT Approved)</span>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                                        <span 
+                                                            style={{ fontWeight: 600, color: (record.overtimeStatus === 'APPROVED' || record.isOvertimeApproved) ? '#10b981' : record.overtimeStatus === 'REJECTED' ? '#ef4444' : 'var(--text-primary)' }}
+                                                            title={record.fieldWorkingHoursBreakdown 
+                                                                ? `🚗 Travel to 1st Site: ${record.fieldWorkingHoursBreakdown.travel1?.formatted || '0s'} (${record.fieldWorkingHoursBreakdown.travel1?.distanceKm || 0} km)\n🏢 Time at Sites: ${record.fieldWorkingHoursBreakdown.geofenceWork?.formatted || '0s'}${record.fieldWorkingHoursBreakdown.interSiteTravel?.transitsCount > 0 ? `\n🚗 Inter-Site Travel: ${record.fieldWorkingHoursBreakdown.interSiteTravel.formatted} (${record.fieldWorkingHoursBreakdown.interSiteTravel.distanceKm} km)` : ''}\n🚗 Return Travel: ${record.fieldWorkingHoursBreakdown.travel2?.formatted || '0s'} (${record.fieldWorkingHoursBreakdown.travel2?.distanceKm || 0} km)\n🥪 Lunch Break: ${record.fieldWorkingHoursBreakdown.lunch?.formatted || '35m 0s'}`
+                                                                : undefined}
+                                                        >
+                                                            {calculateWorkingHours(record)}
+                                                            {(record.overtimeStatus === 'APPROVED' || record.isOvertimeApproved) && (
+                                                                <span style={{ fontSize: '0.72rem', color: '#10b981', marginLeft: '6px', fontWeight: 700 }}>(OT Approved)</span>
+                                                            )}
+                                                            {record.overtimeStatus === 'REJECTED' && (
+                                                                <span style={{ fontSize: '0.72rem', color: '#ef4444', marginLeft: '6px', fontWeight: 700 }}>(-{record.overtimeHours ? record.overtimeHours.slice(0, 5) : 'OT'} Decreased &bull; OT Rejected)</span>
+                                                            )}
+                                                            {record.overtimeStatus === 'PENDING' && (
+                                                                <span style={{ fontSize: '0.72rem', color: '#d97706', marginLeft: '6px', fontWeight: 700 }}>(OT Pending)</span>
+                                                            )}
+                                                        </span>
+                                                        {isFieldCalculationApplicable(record) ? (
+                                                            <span style={{ fontSize: '0.68rem', color: '#6366f1', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                                                🚗 Field Travel & Sites <i className="fa-solid fa-circle-info" style={{ fontSize: '9px' }}></i>
+                                                            </span>
+                                                        ) : (
+                                                            <span style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                                                Details <i className="fa-solid fa-chevron-right" style={{ fontSize: '8px' }}></i>
+                                                            </span>
                                                         )}
-                                                        {record.overtimeStatus === 'REJECTED' && (
-                                                            <span style={{ fontSize: '0.72rem', color: '#ef4444', marginLeft: '6px', fontWeight: 700 }}>(-{record.overtimeHours ? record.overtimeHours.slice(0, 5) : 'OT'} Decreased &bull; OT Rejected)</span>
-                                                        )}
-                                                        {record.overtimeStatus === 'PENDING' && (
-                                                            <span style={{ fontSize: '0.72rem', color: '#d97706', marginLeft: '6px', fontWeight: 700 }}>(OT Pending)</span>
-                                                        )}
-                                                    </span>
+                                                    </div>
                                                 ) : isToday(record.date) ? (
-                                                    <span style={{ color: '#f59e0b', fontSize: '0.9rem' }}>In Progress</span>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                                        <span style={{ color: '#f59e0b', fontSize: '0.9rem' }}>In Progress</span>
+                                                        {isFieldCalculationApplicable(record) && (
+                                                            <span style={{ fontSize: '0.68rem', color: '#6366f1', fontWeight: 600 }}>
+                                                                🚗 Calc so far: {record.fieldWorkingHours}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 ) : (
                                                     <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>-</span>
                                                 )}
@@ -5339,6 +5462,782 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     </div>
                 )}
             </div>
+
+            
+            
+            
+            {/* Field Working Hours Breakdown Modal */}
+            {selectedWorkingHoursDetails && (
+                <div 
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+                        backdropFilter: 'blur(5px)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 9999,
+                        padding: '20px'
+                    }}
+                    onClick={() => setSelectedWorkingHoursDetails(null)}
+                >
+                    <div 
+                        style={{
+                            backgroundColor: 'var(--card-bg, #ffffff)',
+                            borderRadius: '16px',
+                            maxWidth: '740px',
+                            width: '100%',
+                            maxHeight: '90vh',
+                            overflowY: 'auto',
+                            border: '1px solid var(--border-glass, #e2e8f0)',
+                            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                            display: 'flex',
+                            flexDirection: 'column'
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Header */}
+                        <div style={{
+                            padding: '18px 24px',
+                            borderBottom: '1px solid var(--border-glass, #e2e8f0)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            background: 'var(--panel-bg, #f8fafc)'
+                        }}>
+                            <div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span style={{
+                                        width: '28px',
+                                        height: '28px',
+                                        borderRadius: '8px',
+                                        background: 'rgba(79, 70, 229, 0.12)',
+                                        color: '#4f46e5',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: '0.85rem'
+                                    }}>
+                                        <i className="fa-solid fa-clock"></i>
+                                    </span>
+                                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
+                                        Working Hours Breakdown
+                                    </h3>
+                                </div>
+                                <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <span style={{ fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>
+                                        {selectedWorkingHoursDetails.employeeName || selectedWorkingHoursDetails.userName}
+                                    </span>
+                                    <span>•</span>
+                                    <span>{selectedWorkingHoursDetails.empCode || selectedWorkingHoursDetails.userId}</span>
+                                    <span>•</span>
+                                    <span>{formatDate(selectedWorkingHoursDetails.date)}</span>
+                                </div>
+                            </div>
+                            <button 
+                                onClick={() => setSelectedWorkingHoursDetails(null)}
+                                style={{
+                                    border: 'none',
+                                    background: 'transparent',
+                                    color: '#64748b',
+                                    cursor: 'pointer',
+                                    fontSize: '1.25rem',
+                                    padding: '4px 8px',
+                                    borderRadius: '6px'
+                                }}
+                            >
+                                <i className="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        {/* Modal Body */}
+                        <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {(() => {
+                                const breakdown = selectedWorkingHoursDetails.fieldWorkingHoursBreakdown || {};
+                                const punchSpanMs = computeShiftDurationMs(selectedWorkingHoursDetails.checkIn, selectedWorkingHoursDetails.checkOut, selectedWorkingHoursDetails.date);
+                                const punchSpanFormatted = punchSpanMs != null ? formatDurationMs(punchSpanMs) : '-';
+                                const totalDuration = hasFieldCheck(selectedWorkingHoursDetails);
+                                function hasFieldCheck(det) {
+                                    if (isFieldCalculationApplicable(det)) {
+                                        const isRejected = String(det.overtimeStatus || '').toUpperCase() === 'REJECTED';
+                                        const fw = det.fieldWorkingHours || '0s';
+                                        const ms = parseDurationStringToMs(fw) || 0;
+                                        if (ms > 8 * 3600 * 1000 && isRejected) return '8h 00m 00s';
+                                        return fw;
+                                    }
+                                    return calculateWorkingHours(det);
+                                }
+                                const dutyStarted = (selectedWorkingHoursDetails.isHomeClockIn ? (selectedWorkingHoursDetails.homeDepartureTime || selectedWorkingHoursDetails.appCheckIn) : null) || selectedWorkingHoursDetails.checkIn || '-';
+                                const dutyEnded = selectedWorkingHoursDetails.checkOut || (isToday(selectedWorkingHoursDetails.date) ? 'Active' : '-');
+
+                                const geofenceWork = breakdown.geofenceWork || {};
+                                const geofenceFormatted = geofenceWork.formatted || (selectedWorkingHoursDetails.geofenceWorkHours ? `${Math.floor(selectedWorkingHoursDetails.geofenceWorkHours)}h ${Math.round((selectedWorkingHoursDetails.geofenceWorkHours % 1) * 60)}m` : '0s');
+                                const visitsList = geofenceWork.visits || [];
+                                const visitsCount = geofenceWork.visitsCount || visitsList.length || 0;
+
+                                const travelComparison = breakdown.travelComparison || {};
+                                const travelTotals = travelComparison.totals || {};
+                                const travelDistanceKm = travelTotals.totalDistanceKm || (Number(selectedWorkingHoursDetails.firstSiteTravelHours || 0) > 0 ? ((Number(selectedWorkingHoursDetails.firstSiteTravelHours || 0) + Number(selectedWorkingHoursDetails.interSiteTravelHours || 0) + Number(selectedWorkingHoursDetails.lastSiteTravelHours || 0)) * 30).toFixed(2) : '0.00');
+                                const travelFormatted = travelTotals.totalCalculatedFormatted || (selectedWorkingHoursDetails.firstSiteTravelHours != null ? `${Math.floor(Number(selectedWorkingHoursDetails.firstSiteTravelHours || 0) + Number(selectedWorkingHoursDetails.interSiteTravelHours || 0) + Number(selectedWorkingHoursDetails.lastSiteTravelHours || 0))}h ${Math.round(((Number(selectedWorkingHoursDetails.firstSiteTravelHours || 0) + Number(selectedWorkingHoursDetails.interSiteTravelHours || 0) + Number(selectedWorkingHoursDetails.lastSiteTravelHours || 0)) % 1) * 60)}m` : '0s');
+                                const rawTravelRows = travelComparison.rows || [];
+                                const travelRowsOnly = rawTravelRows.filter(r => r.type !== 'LUNCH');
+                                const hasFieldBreakdown = isFieldCalculationApplicable(selectedWorkingHoursDetails) || visitsCount > 0 || travelRowsOnly.length > 0;
+                                const rawFieldSumFormatted = selectedWorkingHoursDetails.fieldWorkingHours || totalDuration;
+
+                                const lunch = breakdown.lunch || {};
+                                const lunchFormatted = lunch.formatted || (visitsCount > 0 ? '35m 0s' : '0s');
+
+                                // ==========================================
+                                // VIEW 1: MAIN PAGE (Overview Cards ONLY)
+                                // ==========================================
+                                if (!breakdownSubpage) {
+                                    return (
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                            {/* Top Shift Header */}
+                                            <div style={{
+                                                padding: '16px 20px',
+                                                borderRadius: '12px',
+                                                background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
+                                                border: '1px solid rgba(79, 70, 229, 0.2)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '12px'
+                                            }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                                                    <div>
+                                                        <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                                            {hasFieldBreakdown ? 'Total Field Working Hours' : 'Shift Working Duration'}
+                                                        </div>
+                                                        <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#10b981', lineHeight: 1.1, marginTop: '2px' }}>
+                                                            {totalDuration}
+                                                        </div>
+                                                        {hasFieldBreakdown && punchSpanFormatted !== '-' && (
+                                                            <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+                                                                Punch Duration (In → Out): <strong>{punchSpanFormatted}</strong>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div style={{ display: 'flex', gap: '14px', fontSize: '0.8rem', background: 'var(--card-bg, #ffffff)', padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(79, 70, 229, 0.15)' }}>
+                                                        <div>
+                                                            <div style={{ color: '#64748b', fontSize: '0.7rem' }}>Duty Started</div>
+                                                            <div style={{ fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>{formatCheckInDisplay(dutyStarted)}</div>
+                                                        </div>
+                                                        <div style={{ width: '1px', background: 'var(--border-glass, #e2e8f0)' }}></div>
+                                                        <div>
+                                                            <div style={{ color: '#64748b', fontSize: '0.7rem' }}>Duty Ended</div>
+                                                            <div style={{ fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>{dutyEnded === 'Active' || dutyEnded === '-' ? dutyEnded : formatCheckInDisplay(dutyEnded)}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Visited Site Chips */}
+                                                {visitsList.length > 0 && (
+                                                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', paddingTop: '8px', borderTop: '1px dashed rgba(79, 70, 229, 0.2)' }}>
+                                                        <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600, marginRight: '4px' }}>
+                                                            Visited Sites ({visitsCount}):
+                                                        </span>
+                                                        {visitsList.map((v, vIdx) => (
+                                                            <span 
+                                                                key={vIdx}
+                                                                onClick={() => setBreakdownSubpage('geofence')}
+                                                                style={{
+                                                                    fontSize: '0.72rem',
+                                                                    background: 'rgba(5, 150, 105, 0.08)',
+                                                                    color: '#059669',
+                                                                    border: '1px solid rgba(5, 150, 105, 0.2)',
+                                                                    padding: '2px 8px',
+                                                                    borderRadius: '6px',
+                                                                    fontWeight: 600,
+                                                                    cursor: 'pointer'
+                                                                }}
+                                                                title="Click to open Site Work subpage"
+                                                            >
+                                                                📍 {v.siteName}: {v.formattedDuration || '15m'}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {!hasFieldBreakdown ? (
+                                                <div style={{
+                                                    padding: '14px 16px',
+                                                    borderRadius: '10px',
+                                                    background: 'var(--panel-bg, #f8fafc)',
+                                                    border: '1px solid var(--border-glass, #e2e8f0)',
+                                                    fontSize: '0.82rem',
+                                                    color: '#475569',
+                                                    display: 'flex',
+                                                    flexDirection: 'column',
+                                                    gap: '6px'
+                                                }}>
+                                                    <div style={{ fontWeight: 700, color: 'var(--text-primary, #1e293b)' }}>
+                                                        Calculated strictly from Check-In to Check-Out
+                                                    </div>
+                                                    <div>
+                                                        Shift Schedule: <strong>{selectedWorkingHoursDetails.shiftLabel || selectedWorkingHoursDetails.shiftCode || '9:00 AM - 6:00 PM'}</strong>
+                                                        {' • '}Mode: <strong style={{ textTransform: 'capitalize' }}>{selectedWorkingHoursDetails.workMode || 'office'}</strong>
+                                                        {selectedWorkingHoursDetails.overtimeMinutes > 0 && (
+                                                            <> {' • '}Overtime: <strong>{selectedWorkingHoursDetails.overtimeHours || `${selectedWorkingHoursDetails.overtimeMinutes}m`} ({selectedWorkingHoursDetails.overtimeStatus || 'PENDING'})</strong></>
+                                                        )}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                                                        No registered site geofence visits were logged for this shift, so working hours reflect the full recorded shift duration.
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <>
+                                            {/* Instructional Header */}
+                                            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', paddingLeft: '2px' }}>
+                                                Select a card below to open its detailed subpage:
+                                            </div>
+
+                                            {/* 4 Interactive KPI Cards Grid */}
+                                            <div style={{
+                                                display: 'grid',
+                                                gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                                                gap: '14px'
+                                            }}>
+                                                {/* Card 1: Time Inside Geofence (Site Work) */}
+                                                <div 
+                                                    onClick={() => setBreakdownSubpage('geofence')}
+                                                    style={{
+                                                        padding: '16px',
+                                                        borderRadius: '12px',
+                                                        cursor: 'pointer',
+                                                        background: 'var(--panel-bg, #f8fafc)',
+                                                        border: '1px solid var(--border-glass, #e2e8f0)',
+                                                        boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        gap: '8px',
+                                                        transition: 'all 0.2s ease'
+                                                    }}
+                                                >
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#059669' }}>
+                                                            <i className="fa-solid fa-building-wheat"></i> Time Inside Geofence
+                                                        </span>
+                                                        <span style={{ fontSize: '0.7rem', color: '#059669', background: 'rgba(5, 150, 105, 0.08)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                                                            {visitsCount} Sites
+                                                        </span>
+                                                    </div>
+                                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#059669', lineHeight: 1.1 }}>
+                                                        {geofenceFormatted}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                                                        Total on-site working time
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#059669', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
+                                                        Open Site Details <i className="fa-solid fa-chevron-right" style={{ fontSize: '9px' }}></i>
+                                                    </div>
+                                                </div>
+
+                                                {/* Card 2: Travelling Hours */}
+                                                <div 
+                                                    onClick={() => setBreakdownSubpage('travel')}
+                                                    style={{
+                                                        padding: '16px',
+                                                        borderRadius: '12px',
+                                                        cursor: 'pointer',
+                                                        background: 'var(--panel-bg, #f8fafc)',
+                                                        border: '1px solid var(--border-glass, #e2e8f0)',
+                                                        boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        gap: '8px',
+                                                        transition: 'all 0.2s ease'
+                                                    }}
+                                                >
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#2563eb' }}>
+                                                            <i className="fa-solid fa-route"></i> Travelling Hours
+                                                        </span>
+                                                        <span style={{ fontSize: '0.7rem', color: '#2563eb', background: 'rgba(37, 99, 235, 0.08)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                                                            {travelRowsOnly.length} Legs
+                                                        </span>
+                                                    </div>
+                                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#2563eb', lineHeight: 1.1 }}>
+                                                        {travelFormatted}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                                                        {travelDistanceKm} km (@ 30km/h)
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#2563eb', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
+                                                        Open Travel Table <i className="fa-solid fa-chevron-right" style={{ fontSize: '9px' }}></i>
+                                                    </div>
+                                                </div>
+
+                                                {/* Card 3: Lunch Time */}
+                                                <div 
+                                                    onClick={() => setBreakdownSubpage('lunch')}
+                                                    style={{
+                                                        padding: '16px',
+                                                        borderRadius: '12px',
+                                                        cursor: 'pointer',
+                                                        background: 'var(--panel-bg, #f8fafc)',
+                                                        border: '1px solid var(--border-glass, #e2e8f0)',
+                                                        boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        gap: '8px',
+                                                        transition: 'all 0.2s ease'
+                                                    }}
+                                                >
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#ea580c' }}>
+                                                            <i className="fa-solid fa-utensils"></i> Lunch Time
+                                                        </span>
+                                                        <span style={{ fontSize: '0.7rem', color: '#ea580c', background: 'rgba(234, 88, 12, 0.08)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                                                            {visitsCount > 0 ? 'Paid Break' : '0 Sites'}
+                                                        </span>
+                                                    </div>
+                                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#ea580c', lineHeight: 1.1 }}>
+                                                        {lunchFormatted}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                                                        {visitsCount > 0 ? 'Standard Daily Allowance' : 'Requires >= 1 Site Visit'}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#ea580c', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
+                                                        Open Lunch Details <i className="fa-solid fa-chevron-right" style={{ fontSize: '9px' }}></i>
+                                                    </div>
+                                                </div>
+
+                                                {/* Card 4: Total Working Hours */}
+                                                <div 
+                                                    onClick={() => setBreakdownSubpage('total')}
+                                                    style={{
+                                                        padding: '16px',
+                                                        borderRadius: '12px',
+                                                        cursor: 'pointer',
+                                                        background: 'var(--panel-bg, #f8fafc)',
+                                                        border: '1px solid var(--border-glass, #e2e8f0)',
+                                                        boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        gap: '8px',
+                                                        transition: 'all 0.2s ease'
+                                                    }}
+                                                >
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#4f46e5' }}>
+                                                            <i className="fa-solid fa-business-time"></i> Total Working Hours
+                                                        </span>
+                                                        <span style={{ fontSize: '0.7rem', color: visitsCount > 0 ? '#10b981' : '#64748b', background: visitsCount > 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(100, 116, 139, 0.1)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                                                            {visitsCount > 0 ? 'Complete' : 'No Site Visits'}
+                                                        </span>
+                                                    </div>
+                                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#10b981', lineHeight: 1.1 }}>
+                                                        {rawFieldSumFormatted}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                                                        Geofence + Travel + Lunch
+                                                    </div>
+                                                    <div style={{ fontSize: '0.74rem', color: '#4f46e5', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
+                                                        Open Total Summary <i className="fa-solid fa-chevron-right" style={{ fontSize: '9px' }}></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                                </>
+                                            )}
+                                        </div>
+                                    );
+                                }
+
+                                // ==========================================
+                                // SUBPAGE VIEW CONTAINER (with Back Button)
+                                // ==========================================
+                                return (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                        {/* Back Button Bar */}
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <button
+                                                onClick={() => setBreakdownSubpage(null)}
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '6px',
+                                                    padding: '6px 14px',
+                                                    borderRadius: '8px',
+                                                    border: '1px solid var(--border-glass, #cbd5e1)',
+                                                    background: 'var(--card-bg, #ffffff)',
+                                                    color: 'var(--text-primary, #1e293b)',
+                                                    fontWeight: 600,
+                                                    fontSize: '0.8rem',
+                                                    cursor: 'pointer',
+                                                    boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+                                                }}
+                                            >
+                                                <i className="fa-solid fa-arrow-left"></i> Back to Overview
+                                            </button>
+
+                                            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>
+                                                {breakdownSubpage === 'geofence' && 'Subpage: Time Inside Geofence'}
+                                                {breakdownSubpage === 'travel' && 'Subpage: Travelling Hours'}
+                                                {breakdownSubpage === 'lunch' && 'Subpage: Lunch Time'}
+                                                {breakdownSubpage === 'total' && 'Subpage: Total Working Hours'}
+                                            </div>
+                                        </div>
+
+                                        {/* SUBPAGE 1: Time Inside Geofence */}
+                                        {breakdownSubpage === 'geofence' && (
+                                            <div style={{
+                                                border: '1px solid var(--border-glass, #e2e8f0)',
+                                                borderRadius: '12px',
+                                                padding: '16px',
+                                                background: 'var(--panel-bg, #f8fafc)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '12px'
+                                            }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#059669', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        <i className="fa-solid fa-building-wheat"></i> Time Spent Inside Geofence (Site Work)
+                                                    </div>
+                                                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#059669', background: 'rgba(5, 150, 105, 0.08)', padding: '4px 10px', borderRadius: '6px' }}>
+                                                        {visitsCount} Sites &bull; {geofenceFormatted}
+                                                    </span>
+                                                </div>
+
+                                                <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid var(--border-glass, #e2e8f0)' }}>
+                                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
+                                                        <thead>
+                                                            <tr style={{ background: 'var(--card-bg, #ffffff)', borderBottom: '1px solid var(--border-glass, #e2e8f0)' }}>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Visited Site</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Geofence Entry</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Geofence Exit</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#059669' }}>Time Inside Geofence</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {visitsList.length === 0 ? (
+                                                                <tr>
+                                                                    <td colSpan={4} style={{ padding: '14px 12px', textAlign: 'center', color: '#64748b' }}>
+                                                                        No registered site geofences visited for this shift (0 min).
+                                                                    </td>
+                                                                </tr>
+                                                            ) : visitsList.map((v, vIdx) => {
+                                                                const entryFormatted = v.entryTimeFormatted || (v.entryTimestamp ? new Date(Number(v.entryTimestamp)).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : '-');
+                                                                const exitFormatted = v.exitTimeFormatted || (v.exitTimestamp ? new Date(Number(v.exitTimestamp)).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : '-');
+                                                                return (
+                                                                    <tr key={vIdx} style={{
+                                                                        borderBottom: '1px solid var(--border-glass, #e2e8f0)',
+                                                                        background: vIdx % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.015)'
+                                                                    }}>
+                                                                        <td style={{ padding: '10px 12px', fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>
+                                                                            📍 {v.siteName}
+                                                                        </td>
+                                                                        <td style={{ padding: '10px 12px', color: 'var(--text-primary, #1e293b)', whiteSpace: 'nowrap' }}>
+                                                                            {entryFormatted}
+                                                                        </td>
+                                                                        <td style={{ padding: '10px 12px', color: 'var(--text-primary, #1e293b)', whiteSpace: 'nowrap' }}>
+                                                                            {exitFormatted}
+                                                                        </td>
+                                                                        <td style={{ padding: '10px 12px', fontWeight: 700, color: '#059669', whiteSpace: 'nowrap' }}>
+                                                                            {v.formattedDuration}
+                                                                        </td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr style={{ background: 'var(--card-bg, #ffffff)', fontWeight: 700, borderTop: '2px solid var(--border-glass, #e2e8f0)' }}>
+                                                                <td style={{ padding: '10px 12px', color: 'var(--text-primary, #1e293b)' }}>
+                                                                    Total On-Site Work
+                                                                </td>
+                                                                <td colSpan={2} style={{ padding: '10px 12px', color: '#64748b' }}>
+                                                                    {visitsCount} Site Visit(s)
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', color: '#059669', whiteSpace: 'nowrap' }}>
+                                                                    {geofenceFormatted}
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* SUBPAGE 2: Travelling Hours */}
+                                        {breakdownSubpage === 'travel' && (
+                                            <div style={{
+                                                border: '1px solid var(--border-glass, #e2e8f0)',
+                                                borderRadius: '12px',
+                                                padding: '16px',
+                                                background: 'var(--panel-bg, #f8fafc)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '12px'
+                                            }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#2563eb', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        <i className="fa-solid fa-route"></i> Travel Time Comparison (Calculated vs Real)
+                                                    </div>
+                                                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2563eb', background: 'rgba(37, 99, 235, 0.08)', padding: '4px 10px', borderRadius: '6px' }}>
+                                                        {travelRowsOnly.length} Legs &bull; {travelDistanceKm} km
+                                                    </span>
+                                                </div>
+
+                                                <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid var(--border-glass, #e2e8f0)' }}>
+                                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
+                                                        <thead>
+                                                            <tr style={{ background: 'var(--card-bg, #ffffff)', borderBottom: '1px solid var(--border-glass, #e2e8f0)' }}>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Route / Travel Leg</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Distance</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#2563eb' }}>Calculated (@ 30km/h)</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#059669' }}>Real Telemetry Time</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Difference</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {travelRowsOnly.length === 0 ? (
+                                                                <tr>
+                                                                    <td colSpan={5} style={{ padding: '14px 12px', textAlign: 'center', color: '#64748b' }}>
+                                                                        No travel legs calculated (0 registered site visits).
+                                                                    </td>
+                                                                </tr>
+                                                            ) : travelRowsOnly.map((row, rIdx) => (
+                                                                <tr key={rIdx} style={{
+                                                                    borderBottom: '1px solid var(--border-glass, #e2e8f0)',
+                                                                    background: rIdx % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.015)'
+                                                                }}>
+                                                                    <td style={{ padding: '10px 12px' }}>
+                                                                        <div style={{ fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>
+                                                                            {row.from} → {row.to}
+                                                                        </div>
+                                                                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '2px' }}>
+                                                                            {row.legName}
+                                                                        </div>
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', fontWeight: 600, color: 'var(--text-primary, #1e293b)', whiteSpace: 'nowrap' }}>
+                                                                        {row.distanceKm !== '—' && !String(row.distanceKm).endsWith('km') ? `${row.distanceKm} km` : row.distanceKm}
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', fontWeight: 700, color: '#2563eb', whiteSpace: 'nowrap' }}>
+                                                                        {row.calculatedFormatted}
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
+                                                                        <div style={{ fontWeight: 700, color: '#059669' }}>
+                                                                            {row.realFormatted || '0s'}
+                                                                        </div>
+                                                                        {(row.startPingTime || row.arrivalPingTime) && (
+                                                                            <div style={{ fontSize: '0.71rem', color: '#64748b', marginTop: '2px' }}>
+                                                                                {row.startPingTime || '-'} → {row.arrivalPingTime || '-'}
+                                                                            </div>
+                                                                        )}
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
+                                                                        <span style={{
+                                                                            display: 'inline-block',
+                                                                            padding: '3px 8px',
+                                                                            borderRadius: '6px',
+                                                                            fontSize: '0.75rem',
+                                                                            fontWeight: 700,
+                                                                            background: row.diffHours > 0.0833 ? 'rgba(239, 68, 68, 0.1)' : row.diffHours < -0.05 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(100, 116, 139, 0.1)',
+                                                                            color: row.diffHours > 0.0833 ? '#ef4444' : row.diffHours < -0.05 ? '#059669' : '#64748b'
+                                                                        }}>
+                                                                            {row.diffFormatted}
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                        {travelTotals && (
+                                                            <tfoot>
+                                                                <tr style={{ background: 'var(--card-bg, #ffffff)', fontWeight: 700, borderTop: '2px solid var(--border-glass, #e2e8f0)' }}>
+                                                                    <td style={{ padding: '10px 12px', color: 'var(--text-primary, #1e293b)' }}>
+                                                                        Total Travel Time
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', color: 'var(--text-primary, #1e293b)', whiteSpace: 'nowrap' }}>
+                                                                        {travelDistanceKm} km
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', color: '#2563eb', whiteSpace: 'nowrap' }}>
+                                                                        {travelTotals.totalCalculatedFormatted || travelFormatted}
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', color: '#059669', whiteSpace: 'nowrap' }}>
+                                                                        {travelTotals.totalRealFormatted || '0s'}
+                                                                    </td>
+                                                                    <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
+                                                                        <span style={{
+                                                                            display: 'inline-block',
+                                                                            padding: '3px 8px',
+                                                                            borderRadius: '6px',
+                                                                            fontSize: '0.75rem',
+                                                                            fontWeight: 700,
+                                                                            background: travelTotals.totalDiffHours > 0.0833 ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)',
+                                                                            color: travelTotals.totalDiffHours > 0.0833 ? '#dc2626' : '#059669'
+                                                                        }}>
+                                                                            {travelTotals.totalDiffFormatted || '-'}
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+                                                            </tfoot>
+                                                        )}
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* SUBPAGE 3: Lunch Time */}
+                                        {breakdownSubpage === 'lunch' && (
+                                            <div style={{
+                                                border: '1px solid var(--border-glass, #e2e8f0)',
+                                                borderRadius: '12px',
+                                                padding: '20px',
+                                                background: 'var(--panel-bg, #f8fafc)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '16px'
+                                            }}>
+                                                <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#ea580c', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <i className="fa-solid fa-utensils"></i> Lunch Time Allowance
+                                                </div>
+
+                                                <div style={{
+                                                    display: 'flex',
+                                                    justifyContent: 'space-between',
+                                                    alignItems: 'center',
+                                                    background: 'var(--card-bg, #ffffff)',
+                                                    padding: '16px 20px',
+                                                    borderRadius: '10px',
+                                                    border: '1px solid var(--border-glass, #e2e8f0)'
+                                                }}>
+                                                    <div>
+                                                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Meal Allowance Granted</div>
+                                                        <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#ea580c' }}>
+                                                            {lunchFormatted}
+                                                        </div>
+                                                    </div>
+                                                    <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: Number(lunch.hours || 0) > 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(100, 116, 139, 0.1)', color: Number(lunch.hours || 0) > 0 ? '#059669' : '#64748b', fontWeight: 700 }}>
+                                                        {Number(lunch.hours || 0) > 0 ? '✓ Included in Total Working Hours' : '0s (No site visits logged)'}
+                                                    </span>
+                                                </div>
+
+                                                <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                                                    {Number(lunch.hours || 0) > 0
+                                                        ? 'Standard 35-minute paid meal allowance credited for field duty.'
+                                                        : 'Standard 35-minute meal allowance is credited only when at least 1 registered site visit is logged.'}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* SUBPAGE 4: Total Working Hours */}
+                                        {breakdownSubpage === 'total' && (
+                                            <div style={{
+                                                border: '1px solid var(--border-glass, #e2e8f0)',
+                                                borderRadius: '12px',
+                                                padding: '16px',
+                                                background: 'var(--panel-bg, #f8fafc)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '12px'
+                                            }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#4f46e5', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        <i className="fa-solid fa-business-time"></i> Total Working Hours Breakdown
+                                                    </div>
+                                                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10b981', background: 'rgba(16, 185, 129, 0.1)', padding: '4px 10px', borderRadius: '6px' }}>
+                                                        Total: {rawFieldSumFormatted}
+                                                    </span>
+                                                </div>
+
+                                                <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid var(--border-glass, #e2e8f0)' }}>
+                                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
+                                                        <thead>
+                                                            <tr style={{ background: 'var(--card-bg, #ffffff)', borderBottom: '1px solid var(--border-glass, #e2e8f0)' }}>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Duty Component</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Details</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#4f46e5' }}>Duration</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr style={{ borderBottom: '1px solid var(--border-glass, #e2e8f0)', background: 'transparent' }}>
+                                                                <td style={{ padding: '10px 12px', fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>
+                                                                    🏢 Time Inside Geofence
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', color: '#64748b' }}>
+                                                                    {visitsCount} Visited Site(s)
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', fontWeight: 700, color: '#059669', whiteSpace: 'nowrap' }}>
+                                                                    {geofenceFormatted}
+                                                                </td>
+                                                            </tr>
+                                                            <tr style={{ borderBottom: '1px solid var(--border-glass, #e2e8f0)', background: 'rgba(0,0,0,0.015)' }}>
+                                                                <td style={{ padding: '10px 12px', fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>
+                                                                    🚗 Field Travelling Hours
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', color: '#64748b' }}>
+                                                                    {travelDistanceKm} km (@ 30km/h)
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', fontWeight: 700, color: '#2563eb', whiteSpace: 'nowrap' }}>
+                                                                    {travelFormatted}
+                                                                </td>
+                                                            </tr>
+                                                            <tr style={{ borderBottom: '1px solid var(--border-glass, #e2e8f0)', background: 'transparent' }}>
+                                                                <td style={{ padding: '10px 12px', fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>
+                                                                    🥪 Lunch Break
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', color: '#64748b' }}>
+                                                                    {Number(lunch.hours || 0) > 0 ? 'Daily Paid Meal Allowance' : '0s (Requires >= 1 site visit)'}
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', fontWeight: 700, color: '#ea580c', whiteSpace: 'nowrap' }}>
+                                                                    {lunchFormatted}
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr style={{ background: 'var(--card-bg, #ffffff)', fontWeight: 700, borderTop: '2px solid var(--border-glass, #e2e8f0)' }}>
+                                                                <td style={{ padding: '10px 12px', color: 'var(--text-primary, #1e293b)' }}>
+                                                                    Total Working Duration
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', color: '#64748b' }}>
+                                                                    {visitsCount > 0 ? 'Full Duty Completed' : '0 Site Visits Logged'}
+                                                                </td>
+                                                                <td style={{ padding: '10px 12px', color: '#10b981', fontSize: '1.05rem', whiteSpace: 'nowrap' }}>
+                                                                    {rawFieldSumFormatted}
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })()}
+                        </div>
+{/* Modal Footer */}
+                        <div style={{
+                            padding: '14px 24px',
+                            borderTop: '1px solid var(--border-glass, #e2e8f0)',
+                            background: 'var(--panel-bg, #f8fafc)',
+                            display: 'flex',
+                            justifyContent: 'flex-end',
+                            alignItems: 'center'
+                        }}>
+                            <button 
+                                onClick={() => setSelectedWorkingHoursDetails(null)}
+                                style={{
+                                    padding: '8px 22px',
+                                    borderRadius: '8px',
+                                    background: '#4f46e5',
+                                    color: 'white',
+                                    border: 'none',
+                                    fontWeight: 600,
+                                    fontSize: '0.85rem',
+                                    cursor: 'pointer',
+                                    boxShadow: '0 2px 4px rgba(79,70,229,0.2)'
+                                }}
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Punch Session History Modal */}
             {selectedPunchHistory && (
