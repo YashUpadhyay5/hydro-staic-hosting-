@@ -28,6 +28,11 @@ export default function Layout() {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "dark") {
+      document.body.classList.add("dark-theme");
+    } else {
+      document.body.classList.remove("dark-theme");
+    }
     localStorage.setItem("theme", theme);
   }, [theme]);
 
@@ -245,7 +250,7 @@ export default function Layout() {
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'scale(1.1)';
-                  e.currentTarget.style.color = '#4f46e5';
+                  e.currentTarget.style.color = 'var(--primary-color, #2563EB)';
                   e.currentTarget.style.borderColor = '#cbd5e1';
                 }}
                 onMouseLeave={(e) => {
@@ -355,7 +360,7 @@ export default function Layout() {
                </svg>
              </button>
              <div style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }} onClick={() => navigate("/invoice/uploads")} role="button" tabIndex={0}>
-               <div style={{ width: "32px", height: "32px", borderRadius: "10px", background: "var(--primary-color, #4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+               <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: "var(--primary-color, #2563EB)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
                  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                    <polyline points="14 2 14 8 20 8"/>
@@ -363,7 +368,7 @@ export default function Layout() {
                </div>
                <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
                  <span style={{ fontSize: "14.5px", fontWeight: 800, color: "var(--text-primary)" }}>OCR Portal</span>
-                 <span style={{ fontSize: "9px", fontWeight: 700, color: "var(--primary-color, #4f46e5)", letterSpacing: "0.8px" }}>INTELLIGENCE</span>
+                 <span style={{ fontSize: "9px", fontWeight: 700, color: "var(--primary-color, #2563EB)", letterSpacing: "0.8px" }}>INTELLIGENCE</span>
                </div>
              </div>
            </div>
@@ -394,7 +399,7 @@ export default function Layout() {
       <aside className={`invoice-mobile-drawer ${isMobileMenuOpen ? "open" : ""}`}>
         <div className="invoice-mobile-drawer-header">
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <div style={{ width: "32px", height: "32px", borderRadius: "10px", background: "var(--primary-color, #4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+            <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: "var(--primary-color, #2563EB)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
@@ -402,7 +407,7 @@ export default function Layout() {
             </div>
             <div>
               <div style={{ fontSize: "14.5px", fontWeight: 700, color: "var(--text-primary)" }}>OCR Portal</div>
-              <div style={{ fontSize: "9px", fontWeight: 700, color: "var(--primary-color, #4f46e5)", letterSpacing: "0.8px" }}>INTELLIGENCE</div>
+              <div style={{ fontSize: "9px", fontWeight: 700, color: "var(--primary-color, #2563EB)", letterSpacing: "0.8px" }}>INTELLIGENCE</div>
             </div>
           </div>
           <button 

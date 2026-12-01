@@ -56,7 +56,7 @@ export default function SettingsPage() {
           {/* API Configuration */}
           <div className="settings-card">
             <div className="settings-card-header">
-              <div className="settings-card-icon" style={{ background: "#4f46e510", color: "#4f46e5" }}>
+              <div className="settings-card-icon" style={{ background: "rgba(37, 99, 235, 0.08)", color: "var(--primary-color, #2563EB)" }}>
                 <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
                 </svg>
@@ -207,10 +207,10 @@ export default function SettingsPage() {
             </div>
             <div className="system-stats">
               {[
-                { label: "Total Documents", value: total, color: "#4f46e5" },
-                { label: "Archived", value: archived, color: "#10b981" },
-                { label: "Pending Validation", value: pending, color: "#f59e0b" },
-                { label: "Failed", value: failed, color: "#ef4444" },
+                { label: "Total Documents", value: total, color: "var(--primary-color, #2563EB)" },
+                { label: "Archived", value: archived, color: "var(--success, #16A34A)" },
+                { label: "Pending Validation", value: pending, color: "var(--warning, #D97706)" },
+                { label: "Failed", value: failed, color: "var(--danger, #DC2626)" },
               ].map(item => (
                 <div key={item.label} className="system-stat-row">
                   <span className="system-stat-dot" style={{ background: item.color }} />

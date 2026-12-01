@@ -7,8 +7,7 @@ import {
     getInitialViewForPath,
     getModuleConfig,
     getModuleScopeForView,
-    getPathForView as buildModuleViewPath,
-    getTitleForView
+    getPathForView as buildModuleViewPath
 } from './moduleScopes';
 
 // Components
@@ -29,6 +28,7 @@ const LeaveBalancesView = React.lazy(() => import('./components/views/LeaveBalan
 const EmployeeLeaveLedgerView = React.lazy(() => import('./components/views/EmployeeLeaveLedgerView'));
 const ExpensesView = React.lazy(() => import('./components/views/ExpensesView'));
 const PayrollView = React.lazy(() => import('./components/views/PayrollView/index.jsx'));
+const OperationsDashboardView = React.lazy(() => import('./components/views/OperationsDashboardView'));
 const LiveTrackingView = React.lazy(() => import('./components/views/LiveTrackingView'));
 const RouteReplayView = React.lazy(() => import('./components/views/RouteReplayView'));
 const GeofenceView = React.lazy(() => import('./components/views/GeofenceView'));
@@ -38,6 +38,7 @@ const EmployeeTrackingView = React.lazy(() => import('./components/views/Employe
 const NotificationCenter = React.lazy(() => import('./components/views/NotificationCenter/NotificationCenter'));
 const SiteInfoView = React.lazy(() => import('./components/views/SiteInfoView'));
 const SettingsView = React.lazy(() => import('./components/views/SettingsView'));
+const RegularizationCreditsView = React.lazy(() => import('./components/views/RegularizationCreditsView'));
 const WhatsAppNotificationSettingsView = React.lazy(() => import('./components/views/WhatsAppNotificationSettingsView'));
 
 // Immediately kick off parallel download of the active route's chunk on cold/hard load
@@ -60,8 +61,9 @@ if (typeof window !== 'undefined') {
     else if (curPath.includes('/notifications')) import('./components/views/NotificationCenter/NotificationCenter');
     else if (curPath.includes('/settings')) import('./components/views/SettingsView');
     else if (curPath.includes('/whatsapp')) import('./components/views/WhatsAppNotificationSettingsView');
-    else if (curPath === '/operations') import('./components/views/LiveTrackingView');
+    else if (curPath === '/operations' || curPath === '/operations/dashboard') import('./components/views/OperationsDashboardView');
     else if (curPath === '/organization') import('./components/views/MediaView');
+    else if (curPath.includes('/regularization')) import('./components/views/RegularizationCreditsView');
 }
 
 import './index.css';
@@ -335,9 +337,6 @@ function App() {
         }
     }, [selectedEmployeeId, employees, selectedEmployeeName]);
 
-    // Format current view title
-    const getViewTitle = () => getTitleForView(currentView);
-
     const handleSelectEmployee = (id, name, date = null) => {
         const origin = currentView === 'attendance-view' ? 'attendance-view' : 'employees-view';
         setTrackingOrigin(origin);
@@ -375,7 +374,9 @@ function App() {
             ? 'leaves-view'
             : currentView === 'weekend-shifts-view'
                 ? 'attendance-view'
-                : currentView;
+                : currentView === 'regularization-view'
+                    ? 'dashboard-view'
+                    : currentView;
     const mobileNavItems = activeModule.items
         .filter(item => filterSidebarItemForRole(item, adminUser) && !item.isDesktopOnly)
         .slice(0, 5);
@@ -394,6 +395,8 @@ function App() {
                     setIsSidebarOpen(false);
                 }}
                 onLogout={handleLogout}
+                theme={theme}
+                onToggleTheme={toggleTheme}
                 isSidebarOpen={isSidebarOpen}
                 isCollapsed={isSidebarCollapsed}
                 onToggleCollapse={() => {
@@ -406,12 +409,7 @@ function App() {
                 onClose={() => setIsSidebarOpen(false)}
             />
             <main className="main-content" style={{ display: 'flex', flexDirection: 'column' }}>
-                <header className="top-header glass" style={{ flexShrink: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', top: 0, zIndex: 100, background: 'var(--panel-bg)', boxShadow: '0 1px 4px rgba(0,0,0,0.03)', margin: '0 0 10px 0', borderRadius: '10px', padding: '6px 14px', minHeight: '46px' }}>
-                    {/* Desktop Header Left */}
-                    <div className="header-left desktop-header-title">
-                        <h1 id="current-view-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>{getViewTitle()}</h1>
-                    </div>
-
+                <header className="top-header glass">
                     {/* Mobile Header Bar (Matches Mobile Mockup) */}
                     <div className="mobile-header-bar">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -443,44 +441,12 @@ function App() {
                             </div>
                         </div>
                     </div>
-
-                    {/* Desktop Header Actions */}
-                    <div className="desktop-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <button 
-                            onClick={toggleTheme}
-                            style={{
-                                background: 'var(--bg-dark)',
-                                border: '1px solid var(--border-glass)',
-                                color: 'var(--text-primary)',
-                                padding: '5px 12px',
-                                height: '32px',
-                                borderRadius: '7px',
-                                cursor: 'pointer',
-                                fontSize: '0.78rem',
-                                fontWeight: 600,
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                transition: 'all 0.15s'
-                            }}
-                        >
-                            {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
-                        </button>
-                        <div className="admin-profile-compact" onClick={() => navigateToView(activeModule.defaultView)}>
-                            <div className="avatar" style={{ width: '28px', height: '28px', fontSize: '11px' }}>
-                                <i className="fa-solid fa-user-tie"></i>
-                            </div>
-                            <div className="info">
-                                <span className="name" style={{ fontSize: '12px', fontWeight: 600 }}>{adminUser?.name || 'Admin'}</span>
-                            </div>
-                        </div>
-                    </div>
                 </header>
 
                 <div className="content-wrapper custom-scrollbar" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: 'auto', paddingBottom: '12px' }}>
                     <React.Suspense fallback={
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px', height: '100%' }}>
-                            <div style={{ height: '48px', background: 'var(--panel-bg)', borderRadius: '10px', opacity: 0.5, border: '1px solid var(--border-glass)' }}></div>
+                            <div style={{ height: '48px', background: 'var(--panel-bg)', borderRadius: '12px', opacity: 0.5, border: '1px solid var(--border-glass)' }}></div>
                             <div style={{ flex: 1, background: 'var(--panel-bg)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.5, border: '1px solid var(--border-glass)' }}>
                                 <LoadingSpinner size={36} message="" minHeight="120px" />
                             </div>
@@ -546,6 +512,12 @@ function App() {
                         )}
                         {currentView === 'expenses-view' && <ExpensesView employees={employees} />}
                         {currentView === 'payroll-view' && <PayrollView employees={employees} adminUser={adminUser} />}
+                        {currentView === 'operations-dashboard-view' && (
+                            <OperationsDashboardView
+                                employees={activeEmployees}
+                                onViewChange={navigateToView}
+                            />
+                        )}
                         {currentView === 'live-tracking-view' && <LiveTrackingView employees={activeEmployees} />}
                         {currentView === 'route-replay-view' && <RouteReplayView employees={activeEmployees} />}
                         {currentView === 'geofence-view' && <GeofenceView employees={employees} />}
@@ -569,6 +541,7 @@ function App() {
                         {currentView === 'whatsapp-settings-view' && <WhatsAppNotificationSettingsView />}
                         {currentView === 'site-info-view' && <SiteInfoView employees={activeEmployees} />}
                         {currentView === 'settings-view' && <SettingsView />}
+                        {currentView === 'regularization-view' && <RegularizationCreditsView onBack={() => navigateToView('dashboard-view')} onSaved={refreshBadgeCounts} />}
                     </React.Suspense>
                 </div>
                 {/* Persistent Mobile Bottom Navigation scoped to the active module */}

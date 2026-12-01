@@ -637,8 +637,8 @@ export default function EmployeeTrackingView({ userId, userName, employees = [],
             </div>
 
             <div style={{ display: 'flex', gap: '16px', flex: 1, minHeight: 0 }}>
-                <div className="glass" style={{ flex: '2 1 600px', height: '100%', maxHeight: '640px', position: 'relative', overflow: 'hidden', borderRadius: '16px' }}>
-                    <div ref={mapRef} style={{ width: '100%', height: '100%', borderRadius: '16px' }}></div>
+                <div className="glass" style={{ flex: '2 1 600px', height: '100%', maxHeight: '640px', position: 'relative', overflow: 'hidden', borderRadius: '12px' }}>
+                    <div ref={mapRef} style={{ width: '100%', height: '100%', borderRadius: '12px' }}></div>
 
                     {/* Floating Visual Map Legend matching SiteInfoView */}
                     <div style={{
@@ -649,7 +649,7 @@ export default function EmployeeTrackingView({ userId, userName, employees = [],
                         background: 'rgba(15, 23, 42, 0.88)',
                         backdropFilter: 'blur(8px)',
                         border: '1px solid rgba(255, 255, 255, 0.12)',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         padding: '7px 13px',
                         display: 'flex',
                         alignItems: 'center',

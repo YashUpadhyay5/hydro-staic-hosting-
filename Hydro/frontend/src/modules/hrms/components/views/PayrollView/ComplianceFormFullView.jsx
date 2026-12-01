@@ -201,7 +201,7 @@ export default function ComplianceFormFullView({
         className="card glass"
         style={{
           padding: '20px 28px',
-          borderRadius: '20px',
+          borderRadius: '12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -240,7 +240,7 @@ export default function ComplianceFormFullView({
               style={{
                 width: '48px',
                 height: '48px',
-                borderRadius: '14px',
+                borderRadius: '12px',
                 background: formConfig.color,
                 display: 'flex',
                 alignItems: 'center',
@@ -260,7 +260,7 @@ export default function ComplianceFormFullView({
                 <span
                   style={{
                     padding: '4px 12px',
-                    borderRadius: '20px',
+                    borderRadius: '9999px',
                     fontSize: '0.78rem',
                     fontWeight: 600,
                     background: `${formConfig.color}20`,
@@ -292,7 +292,7 @@ export default function ComplianceFormFullView({
               onChange={e => setSelectedMonth && setSelectedMonth(e.target.value)}
               style={{
                 padding: '8px 14px',
-                borderRadius: '10px',
+                borderRadius: '8px',
                 border: '1px solid var(--border-subtle)',
                 background: 'var(--input-bg)',
                 color: 'var(--text-primary)',
@@ -315,7 +315,7 @@ export default function ComplianceFormFullView({
                 onChange={e => setSelectedLocation(e.target.value)}
                 style={{
                   padding: '8px 14px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   border: '1px solid var(--border-subtle)',
                   background: 'var(--input-bg)',
                   color: 'var(--text-primary)',
@@ -345,7 +345,7 @@ export default function ComplianceFormFullView({
                 onChange={e => setSelectedStatus(e.target.value)}
                 style={{
                   padding: '8px 14px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   border: '1px solid var(--border-subtle)',
                   background: 'var(--input-bg)',
                   color: 'var(--text-primary)',
@@ -374,7 +374,7 @@ export default function ComplianceFormFullView({
               borderColor: '#10b981',
               color: '#10b981',
               fontWeight: 600,
-              borderRadius: '10px',
+              borderRadius: '8px',
               cursor: 'pointer'
             }}
           >
@@ -394,7 +394,7 @@ export default function ComplianceFormFullView({
               borderColor: '#ef4444',
               color: '#ef4444',
               fontWeight: 600,
-              borderRadius: '10px',
+              borderRadius: '8px',
               cursor: 'pointer'
             }}
           >
@@ -408,7 +408,7 @@ export default function ComplianceFormFullView({
       <div
         className="card glass"
         style={{
-          borderRadius: '20px',
+          borderRadius: '12px',
           padding: '32px',
           display: 'flex',
           flexDirection: 'column',
@@ -465,7 +465,7 @@ export default function ComplianceFormFullView({
             <span
               style={{
                 padding: '6px 16px',
-                borderRadius: '20px',
+                borderRadius: '9999px',
                 background: 'rgba(16, 185, 129, 0.12)',
                 color: '#10b981',
                 fontSize: '0.82rem',
@@ -488,7 +488,7 @@ export default function ComplianceFormFullView({
           style={{
             background: 'var(--card-bg)',
             color: 'var(--text-primary)',
-            borderRadius: '16px',
+            borderRadius: '12px',
             padding: '36px',
             border: '1px solid var(--border-subtle)',
             boxShadow: 'var(--card-shadow)'
@@ -529,7 +529,7 @@ export default function ComplianceFormFullView({
                 marginBottom: '32px',
                 padding: '24px',
                 backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                borderRadius: '14px',
+                borderRadius: '12px',
                 border: '1px solid var(--border-subtle)'
               }}
             >
@@ -557,13 +557,13 @@ export default function ComplianceFormFullView({
               style={{
                 textAlign: 'center',
                 padding: '60px 24px',
-                borderRadius: '16px',
-                background: 'rgba(99, 102, 241, 0.04)',
-                border: '1px dashed rgba(99, 102, 241, 0.25)',
+                borderRadius: '12px',
+                background: 'rgba(37, 99, 235, 0.04)',
+                border: '1px dashed rgba(37, 99, 235, 0.25)',
                 color: 'var(--text-secondary)'
               }}
             >
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '2.2rem', marginBottom: '16px', color: 'var(--primary-color, #6366f1)' }}></i>
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '2.2rem', marginBottom: '16px', color: 'var(--primary-color, #2563EB)' }}></i>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>
                 Loading Pay Run Records
               </h3>
@@ -576,7 +576,7 @@ export default function ComplianceFormFullView({
               style={{
                 textAlign: 'center',
                 padding: '60px 24px',
-                borderRadius: '16px',
+                borderRadius: '12px',
                 background: 'rgba(239, 68, 68, 0.04)',
                 border: '1px dashed rgba(239, 68, 68, 0.25)'
               }}
@@ -616,7 +616,7 @@ export default function ComplianceFormFullView({
                     className="btn btn-primary"
                     style={{
                       padding: '10px 24px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       fontSize: '0.9rem',
                       fontWeight: 600,
                       background: 'var(--accent-primary)',
@@ -632,7 +632,7 @@ export default function ComplianceFormFullView({
                   className="btn btn-outline"
                   style={{
                     padding: '10px 24px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     fontSize: '0.9rem',
                     fontWeight: 600
                   }}
@@ -660,7 +660,7 @@ export default function ComplianceFormFullView({
               >
                 <thead>
                   {headers.map((hRow, rIdx) => (
-                    <tr key={rIdx} style={{ background: rIdx === 0 ? 'var(--primary-gradient)' : 'linear-gradient(135deg, #4338ca 0%, #3730a3 100%)', color: '#ffffff' }}>
+                    <tr key={rIdx} style={{ background: rIdx === 0 ? 'var(--primary-gradient)' : '#1D4ED8', color: '#ffffff' }}>
                       {hRow.map((cell, cIdx) => {
                         const isObj = cell && typeof cell === 'object';
                         const label = isObj ? cell.label : (cell || '');
@@ -788,7 +788,7 @@ export default function ComplianceFormFullView({
             style={{
               maxWidth: '460px',
               width: '100%',
-              borderRadius: '20px',
+              borderRadius: '12px',
               padding: '32px',
               background: 'var(--panel-bg, #121218)',
               border: '1px solid rgba(239, 68, 68, 0.4)',
@@ -840,7 +840,7 @@ export default function ComplianceFormFullView({
                   }}
                   style={{
                     padding: '10px 22px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     fontSize: '0.9rem',
                     fontWeight: 600,
                     background: 'var(--accent-primary)',
@@ -856,7 +856,7 @@ export default function ComplianceFormFullView({
                 onClick={() => setShowErrorModal(false)}
                 style={{
                   padding: '10px 24px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   fontSize: '0.9rem',
                   fontWeight: 600,
                   borderColor: 'rgba(255, 255, 255, 0.2)'

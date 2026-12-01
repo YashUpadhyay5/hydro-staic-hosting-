@@ -374,7 +374,7 @@ export default function PayRunsTab({
                                 {step.label}
                               </div>
                               {isCompleted && (
-                                <span style={{ fontSize: '0.62rem', background: '#10b981', color: '#fff', padding: '2px 6px', borderRadius: '10px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                                <span style={{ fontSize: '0.62rem', background: '#10b981', color: '#fff', padding: '2px 6px', borderRadius: '8px', fontWeight: 700, whiteSpace: 'nowrap' }}>
                                   ✓ Done
                                 </span>
                               )}

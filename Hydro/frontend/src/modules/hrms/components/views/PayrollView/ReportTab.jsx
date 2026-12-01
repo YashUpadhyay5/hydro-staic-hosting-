@@ -268,7 +268,7 @@ export default function ReportTab({
         className="card glass"
         style={{
           padding: '24px 30px',
-          borderRadius: '20px',
+          borderRadius: '12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -293,7 +293,7 @@ export default function ReportTab({
                 justifyContent: 'center',
                 color: '#fff',
                 fontSize: '1.25rem',
-                boxShadow: '0 6px 16px rgba(99, 102, 241, 0.35)'
+                boxShadow: '0 6px 16px rgba(37, 99, 235, 0.35)'
               }}
             >
               <i className="fa-solid fa-file-invoice"></i>
@@ -324,7 +324,7 @@ export default function ReportTab({
               }}
               style={{
                 padding: '9px 14px',
-                borderRadius: '10px',
+                borderRadius: '8px',
                 border: '1px solid var(--border-subtle)',
                 background: 'var(--input-bg)',
                 color: 'var(--text-primary)',
@@ -346,7 +346,7 @@ export default function ReportTab({
               onChange={e => setSelectedLocation(e.target.value)}
               style={{
                 padding: '9px 14px',
-                borderRadius: '10px',
+                borderRadius: '8px',
                 border: '1px solid var(--border-subtle)',
                 background: 'var(--input-bg)',
                 color: 'var(--text-primary)',
@@ -374,7 +374,7 @@ export default function ReportTab({
               onChange={e => setSelectedStatus(e.target.value)}
               style={{
                 padding: '9px 14px',
-                borderRadius: '10px',
+                borderRadius: '8px',
                 border: '1px solid var(--border-subtle)',
                 background: 'var(--input-bg)',
                 color: 'var(--text-primary)',
@@ -394,10 +394,10 @@ export default function ReportTab({
           <div
             style={{
               padding: '8px 14px',
-              borderRadius: '10px',
-              background: 'rgba(99, 102, 241, 0.1)',
-              border: '1px solid rgba(99, 102, 241, 0.2)',
-              color: '#6366f1',
+              borderRadius: '8px',
+              background: 'rgba(37, 99, 235, 0.1)',
+              border: '1px solid rgba(37, 99, 235, 0.2)',
+              color: '#2563EB',
               fontSize: '0.82rem',
               fontWeight: 600,
               display: 'flex',
@@ -467,7 +467,7 @@ export default function ReportTab({
               key={form.id}
               className="card glass"
               style={{
-                borderRadius: '20px',
+                borderRadius: '12px',
                 padding: '26px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -489,7 +489,7 @@ export default function ReportTab({
                       style={{
                         width: '48px',
                         height: '48px',
-                        borderRadius: '14px',
+                        borderRadius: '12px',
                         background: form.color,
                         display: 'flex',
                         alignItems: 'center',
@@ -514,7 +514,7 @@ export default function ReportTab({
                   <span
                     style={{
                       padding: '4px 12px',
-                      borderRadius: '16px',
+                      borderRadius: '12px',
                       fontSize: '0.75rem',
                       fontWeight: 600,
                       background: `${form.color}20`,
@@ -571,7 +571,7 @@ export default function ReportTab({
                     padding: '10px 16px',
                     fontSize: '0.88rem',
                     fontWeight: 600,
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -587,7 +587,7 @@ export default function ReportTab({
                   title={`Download Excel for ${monthLabel}`}
                   style={{
                     padding: '10px 14px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     border: '1px solid #10b981',
                     background: 'rgba(16, 185, 129, 0.1)',
                     color: '#10b981',
@@ -603,7 +603,7 @@ export default function ReportTab({
                   title={`Download PDF for ${monthLabel}`}
                   style={{
                     padding: '10px 14px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     border: '1px solid #ef4444',
                     background: 'rgba(239, 68, 68, 0.1)',
                     color: '#ef4444',
@@ -622,7 +622,7 @@ export default function ReportTab({
       {/* Tax Section */}
       {activeSection === 'tax' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '20px' }}>
-          <div className="card glass" style={{ padding: '24px', borderRadius: '16px', height: 'fit-content' }}>
+          <div className="card glass" style={{ padding: '24px', borderRadius: '12px', height: 'fit-content' }}>
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.05rem', color: 'var(--text-primary)' }}>Regime Selection</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
@@ -630,7 +630,7 @@ export default function ReportTab({
                 <select
                   value={taxEmp}
                   onChange={e => handleLoadTaxRecord(e.target.value)}
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
                 >
                   <option value="">Select Employee...</option>
                   {filteredEmployees?.map(e => (
@@ -645,7 +645,7 @@ export default function ReportTab({
                     <select
                       value={taxRegime}
                       onChange={e => setTaxRegime(e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
                     >
                       <option value="NEW">New Tax Regime (Section 115BAC)</option>
                       <option value="OLD">Old Tax Regime (With Deductions)</option>
@@ -657,7 +657,7 @@ export default function ReportTab({
                       type="number"
                       value={sec80C}
                       onChange={e => setSec80C(e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
                     />
                   </div>
                   <div>
@@ -666,7 +666,7 @@ export default function ReportTab({
                       type="number"
                       value={sec80D}
                       onChange={e => setSec80D(e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
                     />
                   </div>
                   <div>
@@ -675,7 +675,7 @@ export default function ReportTab({
                       type="number"
                       value={rentPaid}
                       onChange={e => setRentPaid(e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
                     />
                   </div>
                   <button className="btn btn-primary" onClick={handleSaveTax} style={{ marginTop: '8px' }}>Save & Project TDS</button>
@@ -684,7 +684,7 @@ export default function ReportTab({
             </div>
           </div>
 
-          <div className="card glass" style={{ padding: '28px', borderRadius: '16px' }}>
+          <div className="card glass" style={{ padding: '28px', borderRadius: '12px' }}>
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.15rem', color: 'var(--text-primary)' }}>HRA, Regime & TDS Calculator Overview</h3>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
               Selecting <strong>New Regime</strong> gives a flat slab structure with standard deduction of ₹75,000. Selecting <strong>Old Regime</strong> allows claiming HRA exemptions (least of rent excess over 10% basic, actual HRA, or 50% basic) and deductions under Section 80C (up to ₹1,50,000) and 80D (up to ₹25,000). The taxation engine runs monthly projections and divides annual tax liabilities into equal monthly TDS cuts.
@@ -717,7 +717,7 @@ export default function ReportTab({
             style={{
               maxWidth: '460px',
               width: '100%',
-              borderRadius: '20px',
+              borderRadius: '12px',
               padding: '32px',
               background: 'var(--panel-bg, #121218)',
               border: '1px solid rgba(239, 68, 68, 0.4)',
@@ -769,7 +769,7 @@ export default function ReportTab({
                   }}
                   style={{
                     padding: '10px 22px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     fontSize: '0.9rem',
                     fontWeight: 600,
                     background: 'var(--accent-primary)',
@@ -785,7 +785,7 @@ export default function ReportTab({
                 onClick={() => setPayrollErrorModal({ show: false, month: '', currentStep: 0 })}
                 style={{
                   padding: '10px 24px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   fontSize: '0.9rem',
                   fontWeight: 600,
                   borderColor: 'rgba(255, 255, 255, 0.2)'

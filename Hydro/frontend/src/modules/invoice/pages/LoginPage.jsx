@@ -53,7 +53,7 @@ export default function LoginPage() {
           background: "var(--bg-panel, rgba(255, 255, 255, 0.03))",
           backdropFilter: "blur(12px)",
           border: "1px solid var(--border)",
-          borderRadius: "16px",
+          borderRadius: "12px",
           padding: "40px 32px",
           boxShadow: "var(--shadow)",
           textAlign: "left",

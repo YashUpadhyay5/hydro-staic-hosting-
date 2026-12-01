@@ -188,12 +188,12 @@ function TotalAmountSummary({
               {labelText}
             </span>
             {isFieldVerified && (
-              <span style={{ fontSize: "10px", color: "#059669", backgroundColor: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.35)", padding: "1px 6px", borderRadius: "100px", fontWeight: 700 }}>
+              <span style={{ fontSize: "10px", color: "#059669", backgroundColor: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.35)", padding: "1px 6px", borderRadius: "9999px", fontWeight: 700 }}>
                 ✓
               </span>
             )}
             {isActiveStep && (
-              <span style={{ fontSize: "10px", color: "#2563eb", backgroundColor: "rgba(37, 99, 235, 0.12)", border: "1px solid rgba(37, 99, 235, 0.35)", padding: "1px 6px", borderRadius: "100px", fontWeight: 700 }}>
+              <span style={{ fontSize: "10px", color: "#2563eb", backgroundColor: "rgba(37, 99, 235, 0.12)", border: "1px solid rgba(37, 99, 235, 0.35)", padding: "1px 6px", borderRadius: "9999px", fontWeight: 700 }}>
                 🎯 Active
               </span>
             )}

@@ -266,7 +266,7 @@ export default function WeekendShiftsView({ initialSearch = '', onBack }) {
                 </div>
             )}
 
-            <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '16px' }}>
+            <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '12px' }}>
                 <table id="weekend-shifts-table">
                     <thead>
                         <tr>
@@ -304,7 +304,7 @@ export default function WeekendShiftsView({ initialSearch = '', onBack }) {
                                     </td>
                                 )}
                                 <td>
-                                    <strong style={{ color: 'var(--accent-primary, #4f46e5)', display: 'block' }}>{s.employeeName}</strong>
+                                    <strong style={{ color: 'var(--accent-primary, #2563EB)', display: 'block' }}>{s.employeeName}</strong>
                                     <span style={subText}>{s.empCode}</span>
                                 </td>
                                 <td>

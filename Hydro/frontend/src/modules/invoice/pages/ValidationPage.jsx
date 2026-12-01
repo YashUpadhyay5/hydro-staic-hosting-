@@ -1015,7 +1015,7 @@ export default function ValidationPage() {
                             <td style={{ padding: "12px 16px", fontWeight: "600", color: "var(--text-primary)" }}>{doc.filename}</td>
                             <td style={{ padding: "12px 16px", color: "var(--text-secondary)" }}>{formatTime(doc.created_at)}</td>
                             <td style={{ padding: "12px 16px" }}>
-                              <span className="badge" style={{ ...getStatusBadgeStyle(doc.status), padding: "4px 10px", borderRadius: "100px", fontSize: "11px", fontWeight: "600" }}>
+                              <span className="badge" style={{ ...getStatusBadgeStyle(doc.status), padding: "4px 10px", borderRadius: "9999px", fontSize: "11px", fontWeight: "600" }}>
                                 {doc.status}
                               </span>
                             </td>
@@ -1371,7 +1371,7 @@ export default function ValidationPage() {
                             {title}
                           </div>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <span className="badge" style={{ ...getStatusBadgeStyle(doc.status), padding: "4px 10px", borderRadius: "100px", fontSize: "11px", fontWeight: "600" }}>
+                            <span className="badge" style={{ ...getStatusBadgeStyle(doc.status), padding: "4px 10px", borderRadius: "9999px", fontSize: "11px", fontWeight: "600" }}>
                               {doc.status}
                             </span>
                             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>

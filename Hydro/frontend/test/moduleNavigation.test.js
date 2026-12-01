@@ -33,7 +33,7 @@ test('Platform Hub exposes compact entries for Core HRMS, Operations, Organizati
       },
       {
         id: 'operations',
-        items: ['live-tracking-view', 'route-replay-view', 'geofence-view', 'site-info-view', 'expenses-view'],
+        items: ['operations-dashboard-view', 'live-tracking-view', 'route-replay-view', 'geofence-view', 'site-info-view', 'expenses-view'],
       },
       {
         id: 'organization',
@@ -45,7 +45,9 @@ test('Platform Hub exposes compact entries for Core HRMS, Operations, Organizati
 
 test('module roots land on their own default views without leaking stale state', () => {
   assert.equal(getInitialViewForPath('/core-hrms'), 'dashboard-view');
-  assert.equal(getInitialViewForPath('/operations'), 'live-tracking-view');
+  assert.equal(getInitialViewForPath('/operations'), 'operations-dashboard-view');
+  assert.equal(getInitialViewForPath('/operations/dashboard'), 'operations-dashboard-view');
+  assert.equal(getModuleScopeForView('operations-dashboard-view'), 'operations');
   assert.equal(getInitialViewForPath('/organization'), 'media-view');
   assert.equal(getInitialViewForPath('/hrms'), 'dashboard-view');
 
@@ -69,6 +71,10 @@ test('legacy /hrms/* paths and module paths resolve views and module scopes cons
 
   assert.equal(getInitialViewForPath('/core-hrms/attendance/tracking?id=EMP1'), 'employee-tracking-view');
   assert.equal(getModuleScopeForView('employee-tracking-view'), 'core-hrms');
+
+  assert.equal(getInitialViewForPath('/core-hrms/regularization'), 'regularization-view');
+  assert.equal(getInitialViewForPath('/hrms/regularization'), 'regularization-view');
+  assert.equal(getModuleScopeForView('regularization-view'), 'core-hrms');
 });
 
 test('getPathForView routes every view under its owning module and round-trips cleanly', () => {
@@ -76,6 +82,8 @@ test('getPathForView routes every view under its owning module and round-trips c
     ['dashboard-view', '/core-hrms'],
     ['documents-view', '/core-hrms/documents'],
     ['payroll-view', '/core-hrms/payroll'],
+    ['regularization-view', '/core-hrms/regularization'],
+    ['operations-dashboard-view', '/operations'],
     ['live-tracking-view', '/operations/live-tracking'],
     ['expenses-view', '/operations/expenses'],
     ['media-view', '/organization/media'],

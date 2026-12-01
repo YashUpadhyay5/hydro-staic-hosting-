@@ -1412,7 +1412,7 @@ export default function SiteInfoView({ employees }) {
                                 marginTop: '6px',
                                 background: 'var(--bg-panel, #1e293b)',
                                 border: '1px solid var(--border-glass, #334155)',
-                                borderRadius: '10px',
+                                borderRadius: '8px',
                                 boxShadow: '0 10px 25px rgba(0,0,0,0.3)',
                                 zIndex: 9999,
                                 width: '250px',
@@ -1530,7 +1530,7 @@ export default function SiteInfoView({ employees }) {
                                         }}
                                         style={{ 
                                             padding: '14px', 
-                                            borderRadius: '10px', 
+                                            borderRadius: '8px', 
                                             background: 'rgba(16, 185, 129, 0.08)', 
                                             border: '1px solid rgba(16, 185, 129, 0.3)',
                                             cursor: canInspectInside ? 'pointer' : 'default',
@@ -1542,7 +1542,7 @@ export default function SiteInfoView({ employees }) {
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span style={{ fontSize: '12px', color: '#10b981', fontWeight: '700' }}>Inside Geofence</span>
                                             {insidePings.length > 0 ? (
-                                                <span style={{ background: '#10b981', color: '#fff', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '10px' }}>
+                                                <span style={{ background: '#10b981', color: '#fff', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '8px' }}>
                                                     {insidePings.length} pings ➔
                                                 </span>
                                             ) : null}
@@ -1572,7 +1572,7 @@ export default function SiteInfoView({ employees }) {
                                         }}
                                         style={{ 
                                             padding: '14px', 
-                                            borderRadius: '10px', 
+                                            borderRadius: '8px', 
                                             background: 'rgba(239, 68, 68, 0.08)', 
                                             border: '1px solid rgba(239, 68, 68, 0.3)',
                                             cursor: canInspectOutside ? 'pointer' : 'default',
@@ -1584,11 +1584,11 @@ export default function SiteInfoView({ employees }) {
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span style={{ fontSize: '12px', color: '#ef4444', fontWeight: '700' }}>Outside Geofence</span>
                                             {outsidePings.length > 0 ? (
-                                                <span style={{ background: '#ef4444', color: '#fff', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '10px' }}>
+                                                <span style={{ background: '#ef4444', color: '#fff', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '8px' }}>
                                                     {outsidePings.length} pings ➔
                                                 </span>
                                             ) : canInspectOutside ? (
-                                                <span style={{ background: '#f59e0b', color: '#fff', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '10px' }}>
+                                                <span style={{ background: '#f59e0b', color: '#fff', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '8px' }}>
                                                     Shift gap ➔
                                                 </span>
                                             ) : null}
@@ -1664,11 +1664,11 @@ export default function SiteInfoView({ employees }) {
                                         className="site-info-visited-item"
                                         style={{ 
                                             padding: '14px', 
-                                            borderRadius: '10px', 
+                                            borderRadius: '12px', 
                                             background: 'var(--bg-dark)', 
                                             border: '1px solid var(--border-glass)', 
                                             display: 'flex', 
-                                            justify: 'space-between', 
+                                            justifyContent: 'space-between', 
                                             alignItems: 'center',
                                             cursor: 'pointer',
                                             transition: 'all 0.2s ease'
@@ -1689,26 +1689,26 @@ export default function SiteInfoView({ employees }) {
                                                     <span style={{ background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-secondary)', padding: '1px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '600' }}>{site.date}</span>
                                                 )}
                                                 {site.isMultiVisit ? (
-                                                    <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '1px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '800' }}>
+                                                    <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '1px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: '800' }}>
                                                         🔁 {site.visitsCount} Visits (Come & Go)
                                                     </span>
                                                 ) : (
-                                                    <span style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '1px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '700' }}>
+                                                    <span style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '1px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: '700' }}>
                                                         1 Visit
                                                     </span>
                                                 )}
                                                 {site.isOverlapResolved && (
-                                                    <span style={{ background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '1px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                                    <span style={{ background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '1px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                                         <i className="fa-solid fa-bullseye"></i> Nearest Site (Resolved Overlap with {site.overlappingSites.join(', ')})
                                                     </span>
                                                 )}
                                                 {site.isSplitOverlap && (
-                                                    <span style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe', padding: '1px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                                    <span style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe', padding: '1px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                                         <i className="fa-solid fa-scale-balanced"></i> {Math.round(100 / (site.overlapSplitFactor || 2))}% Split ({site.overlappingSites.join(', ')})
                                                     </span>
                                                 )}
                                                 {!site.isOverlapResolved && !site.isSplitOverlap && site.hasOverlap && (
-                                                    <span style={{ background: '#fef3c7', color: '#d97706', border: '1px solid #fde68a', padding: '1px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                                    <span style={{ background: '#fef3c7', color: '#d97706', border: '1px solid #fde68a', padding: '1px 8px', borderRadius: '8px', fontSize: '10px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                                         <i className="fa-solid fa-layer-group"></i> Overlaps with {site.overlappingSites.join(', ')}
                                                     </span>
                                                 )}
@@ -1765,7 +1765,7 @@ export default function SiteInfoView({ employees }) {
                         background: 'rgba(15, 23, 42, 0.88)',
                         backdropFilter: 'blur(8px)',
                         border: '1px solid rgba(255, 255, 255, 0.12)',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         padding: '8px 14px',
                         display: 'flex',
                         alignItems: 'center',
@@ -1811,7 +1811,7 @@ export default function SiteInfoView({ employees }) {
                     zIndex: 99999,
                     display: 'flex',
                     alignItems: 'center',
-                    justify: 'center',
+                    justifyContent: 'center',
                     padding: '20px'
                 }}>
                     <div className="glass payroll-modal-content site-info-modal-card" style={{
@@ -1820,7 +1820,7 @@ export default function SiteInfoView({ employees }) {
                         maxHeight: '90vh',
                         display: 'flex',
                         flexDirection: 'column',
-                        borderRadius: '16px',
+                        borderRadius: '12px',
                         overflow: 'hidden',
                         boxShadow: '0 25px 60px rgba(0,0,0,0.6)',
                         background: 'var(--bg-panel, #0f172a)',
@@ -1831,7 +1831,7 @@ export default function SiteInfoView({ employees }) {
                             padding: '20px 24px',
                             borderBottom: '1px solid var(--border-glass, #1e293b)',
                             display: 'flex',
-                            justify: 'space-between',
+                            justifyContent: 'space-between',
                             alignItems: 'center',
                             background: 'rgba(239, 68, 68, 0.05)'
                         }}>
@@ -1857,15 +1857,15 @@ export default function SiteInfoView({ employees }) {
                             
                             {/* Summary Cards Row */}
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                                <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
+                                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
                                     <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>Total Outside Duration</span>
                                     <h4 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: '#ef4444' }}>{formatMinutes(metrics.outsideTime)}</h4>
                                 </div>
-                                <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
+                                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
                                     <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>Outside Pings Count</span>
                                     <h4 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: '#f59e0b' }}>{outsidePings.length} Pings</h4>
                                 </div>
-                                <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
+                                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
                                     <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>Outside Excursion Sessions</span>
                                     <h4 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: '#3b82f6' }}>{outsideSessions.length} Sessions</h4>
                                 </div>
@@ -1873,7 +1873,7 @@ export default function SiteInfoView({ employees }) {
 
                             {/* Informational Banner if outsideTime > 0 but 0 explicit outside GPS pings */}
                             {outsidePings.length === 0 && metrics.outsideTime > 0 && (
-                                <div style={{ padding: '14px 18px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                <div style={{ padding: '14px 18px', borderRadius: '8px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', display: 'flex', alignItems: 'center', gap: '14px' }}>
                                     <div style={{ fontSize: '24px' }}>⏱️</div>
                                     <div>
                                         <h5 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#f59e0b' }}>Shift Arrival Time-Gap Breakdown</h5>
@@ -1991,7 +1991,7 @@ export default function SiteInfoView({ employees }) {
                             padding: '16px 24px',
                             borderTop: '1px solid var(--border-glass, #1e293b)',
                             display: 'flex',
-                            justify: 'flex-end',
+                            justifyContent: 'flex-end',
                             background: 'rgba(0,0,0,0.2)'
                         }}>
                             <button 
@@ -2021,7 +2021,7 @@ export default function SiteInfoView({ employees }) {
                     zIndex: 99999,
                     display: 'flex',
                     alignItems: 'center',
-                    justify: 'center',
+                    justifyContent: 'center',
                     padding: '20px'
                 }}>
                     <div className="glass payroll-modal-content site-info-modal-card" style={{
@@ -2030,7 +2030,7 @@ export default function SiteInfoView({ employees }) {
                         maxHeight: '90vh',
                         display: 'flex',
                         flexDirection: 'column',
-                        borderRadius: '16px',
+                        borderRadius: '12px',
                         overflow: 'hidden',
                         boxShadow: '0 25px 60px rgba(0,0,0,0.6)',
                         background: 'var(--bg-panel, #0f172a)',
@@ -2067,19 +2067,19 @@ export default function SiteInfoView({ employees }) {
                             
                             {/* Summary Cards Row */}
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                                <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
+                                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
                                     <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>Total Inside Duration</span>
                                     <h4 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: '#10b981' }}>{formatMinutes(metrics.insideTime)}</h4>
                                 </div>
-                                <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
+                                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
                                     <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>Inside Pings Count</span>
                                     <h4 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: '#3b82f6' }}>{insidePings.length} Pings</h4>
                                 </div>
-                                <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
+                                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
                                     <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>Visited Office Sites</span>
                                     <h4 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: '#f59e0b' }}>{visitedGeofences.length} Sites</h4>
                                 </div>
-                                <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
+                                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)' }}>
                                     <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>Total Visit Sessions</span>
                                     <h4 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 800, color: '#a855f7' }}>
                                         {visitedGeofences.reduce((acc, v) => acc + (v.visitsCount || 1), 0)} Sessions
@@ -2097,7 +2097,7 @@ export default function SiteInfoView({ employees }) {
 
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                         {visitedGeofences.map((site, sIdx) => (
-                                            <div key={sIdx} style={{ padding: '14px 16px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.2)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                            <div key={sIdx} style={{ padding: '14px 16px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.2)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                                                     <div>
                                                         <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>

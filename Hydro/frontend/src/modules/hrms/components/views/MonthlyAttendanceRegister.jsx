@@ -162,13 +162,13 @@ export default function MonthlyAttendanceRegister({ onBack }) {
                     {!editing ? (
                         <button disabled={!!locked || status !== 'ready'} onClick={() => { setEditing(true); setMessage(null); }}
                             title={locked ? 'Payroll for this month is already done' : 'Change days in this month'}
-                            style={{ ...btn, background: '#4f46e5', color: '#fff', opacity: locked || status !== 'ready' ? 0.5 : 1 }}>
+                            style={{ ...btn, background: 'var(--accent-primary, #2563EB)', color: '#fff', opacity: locked || status !== 'ready' ? 0.5 : 1 }}>
                             <i className="fa-solid fa-pen"></i> Edit
                         </button>
                     ) : (
                         <>
                             <button disabled={!pending.size} onClick={() => { setConfirming(true); setErrors([]); }}
-                                style={{ ...btn, background: '#16a34a', color: '#fff', opacity: pending.size ? 1 : 0.5 }}>
+                                style={{ ...btn, background: '#16A34A', color: '#fff', opacity: pending.size ? 1 : 0.5 }}>
                                 <i className="fa-solid fa-floppy-disk"></i> Save changes ({pending.size})
                             </button>
                             <button onClick={() => { discard(); setEditing(false); }} style={{ ...btn, background: 'var(--input-bg)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)' }}>
@@ -185,7 +185,7 @@ export default function MonthlyAttendanceRegister({ onBack }) {
                         <span style={{ background: s.bg, color: s.color, fontWeight: 700, borderRadius: '4px', padding: '1px 6px' }}>{s.label}</span>{s.name}
                     </span>
                 ))}
-                {editing && !locked && <span style={{ marginLeft: 'auto', color: '#4f46e5', fontWeight: 600 }}>Click a day to change it. Nothing is saved until you confirm.</span>}
+                {editing && !locked && <span style={{ marginLeft: 'auto', color: 'var(--accent-primary, #2563EB)', fontWeight: 600 }}>Click a day to change it. Nothing is saved until you confirm.</span>}
             </div>
 
             {locked && (
@@ -255,10 +255,10 @@ export default function MonthlyAttendanceRegister({ onBack }) {
                                             <td key={c.date} title={title} onClick={(e) => { e.stopPropagation(); openPicker(e, r, c); }}
                                                 style={{ padding: '3px', borderBottom: '1px solid var(--border-glass)', textAlign: 'center', cursor: clickable ? 'pointer' : 'default' }}>
                                                 <div style={{
-                                                    minWidth: '28px', height: '26px', lineHeight: '26px', borderRadius: '5px', fontSize: '11px', fontWeight: 700,
+                                                    minWidth: '28px', height: '26px', lineHeight: '26px', borderRadius: '6px', fontSize: '11px', fontWeight: 700,
                                                     background: hasCustomCredit ? (Number(c.credit) > 1 ? 'rgba(139, 92, 246, 0.2)' : 'rgba(245, 158, 11, 0.22)') : (s ? s.bg : 'transparent'),
                                                     color: hasCustomCredit ? (Number(c.credit) > 1 ? '#7c3aed' : '#b45309') : (s ? s.color : 'var(--text-muted)'),
-                                                    outline: c.changed ? '2px solid #4f46e5' : (clickable ? '1px dashed rgba(79, 70, 229, 0.35)' : 'none'),
+                                                    outline: c.changed ? '2px solid #2563EB' : (clickable ? '1px dashed rgba(37, 99, 235, 0.35)' : 'none'),
                                                     outlineOffset: '-1px'
                                                 }}>
                                                     {badgeText}
@@ -280,12 +280,12 @@ export default function MonthlyAttendanceRegister({ onBack }) {
 
             {picker && (
                 <div onClick={(e) => e.stopPropagation()}
-                    style={{ position: 'fixed', left: Math.min(picker.x, window.innerWidth - 200), top: Math.min(picker.y, window.innerHeight - 120), zIndex: 10000, background: 'var(--panel-bg, #fff)', border: '1px solid var(--border-glass)', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)', padding: '10px', minWidth: '180px' }}>
+                    style={{ position: 'fixed', left: Math.min(picker.x, window.innerWidth - 200), top: Math.min(picker.y, window.innerHeight - 120), zIndex: 10000, background: 'var(--panel-bg, #fff)', border: '1px solid var(--border-glass)', borderRadius: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)', padding: '10px', minWidth: '180px' }}>
                     <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>{picker.name} · {dayLabel(picker.date)}</div>
                     <div style={{ display: 'flex', gap: '6px' }}>
                         {picker.options.map((m) => (
                             <button key={m} onClick={() => choose(m)}
-                                style={{ border: picker.current === m ? '2px solid #4f46e5' : '1px solid transparent', borderRadius: '6px', padding: '6px 10px', fontWeight: 700, fontSize: '12px', cursor: 'pointer', background: MARK_STYLE[m].bg, color: MARK_STYLE[m].color }}>
+                                style={{ border: picker.current === m ? '2px solid #2563EB' : '1px solid transparent', borderRadius: '6px', padding: '6px 10px', fontWeight: 700, fontSize: '12px', cursor: 'pointer', background: MARK_STYLE[m].bg, color: MARK_STYLE[m].color }}>
                                 {m === 'WO' || m === 'H' ? 'Off' : MARK_STYLE[m].label}
                             </button>
                         ))}
@@ -295,7 +295,7 @@ export default function MonthlyAttendanceRegister({ onBack }) {
 
             {confirming && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)', zIndex: 10001, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-                    <div className="glass" style={{ background: 'var(--panel-bg, #fff)', borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '620px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    <div className="glass" style={{ background: 'var(--panel-bg, #fff)', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '620px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                         <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--text-primary)' }}>
                             <i className="fa-solid fa-triangle-exclamation" style={{ color: '#d97706', marginRight: '8px' }}></i>
                             Confirm {changes.length} attendance change{changes.length === 1 ? '' : 's'}
@@ -303,7 +303,7 @@ export default function MonthlyAttendanceRegister({ onBack }) {
                         <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
                             These changes update the database: attendance, leave balances and payroll loss of pay for {monthLabel(month)}. Please check them before you confirm.
                         </p>
-                        <div className="custom-scrollbar" style={{ overflowY: 'auto', border: '1px solid var(--border-glass)', borderRadius: '10px' }}>
+                        <div className="custom-scrollbar" style={{ overflowY: 'auto', border: '1px solid var(--border-glass)', borderRadius: '12px' }}>
                             {changes.map((c, i) => {
                                 const problem = errors.find((e) => e.index === i);
                                 return (

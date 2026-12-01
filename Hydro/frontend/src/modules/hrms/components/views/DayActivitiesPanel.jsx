@@ -55,7 +55,7 @@ export default function DayActivitiesPanel({ employeeId, date }) {
     const over = activities.filter((a) => a.state === 'OVERDUE').length;
 
     return (
-        <div id="day-activities-panel" className="glass custom-scrollbar" style={{ flex: '1 1 300px', minWidth: 0, height: '100%', maxHeight: '640px', overflowY: 'auto', padding: '15px', borderRadius: '16px' }}>
+        <div id="day-activities-panel" className="glass custom-scrollbar" style={{ flex: '1 1 300px', minWidth: 0, height: '100%', maxHeight: '640px', overflowY: 'auto', padding: '15px', borderRadius: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid var(--border-glass)', position: 'sticky', top: 0, background: 'var(--bg-glass)', backdropFilter: 'blur(8px)', zIndex: 10 }}>
                 <h3 style={{ fontSize: '15px', margin: 0, fontWeight: 600, color: 'var(--text-primary)' }}>
                     <i className="fa-solid fa-list-check" style={{ color: '#2563eb', marginRight: '6px' }}></i> Day Activities
@@ -96,7 +96,7 @@ export default function DayActivitiesPanel({ employeeId, date }) {
                 const st = STATES[a.state] || STATES.IN_PROGRESS;
                 const extended = a.deadlineAt !== a.plannedEndAt;
                 return (
-                    <div key={a.id} style={{ padding: '10px 12px', marginBottom: '10px', borderRadius: '10px', border: '1px solid var(--border-glass)', fontSize: '12.5px', color: 'var(--text-primary)' }}>
+                    <div key={a.id} style={{ padding: '10px 12px', marginBottom: '10px', borderRadius: '8px', border: '1px solid var(--border-glass)', fontSize: '12.5px', color: 'var(--text-primary)' }}>
                         {a.siteName && (
                             <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                                 <i className="fa-solid fa-location-dot" style={{ fontSize: '10.5px' }}></i>
@@ -105,7 +105,7 @@ export default function DayActivitiesPanel({ employeeId, date }) {
                         )}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                             <div style={{ fontWeight: 600, wordBreak: 'break-word' }}>{a.title}</div>
-                            <span style={{ flexShrink: 0, color: st.color, background: `${st.color}1f`, padding: '2px 8px', borderRadius: '10px', fontWeight: 700, fontSize: '11px' }}>
+                            <span style={{ flexShrink: 0, color: st.color, background: `${st.color}1f`, padding: '2px 8px', borderRadius: '8px', fontWeight: 700, fontSize: '11px' }}>
                                 {st.label(a)}
                             </span>
                         </div>

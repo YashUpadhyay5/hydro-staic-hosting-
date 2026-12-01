@@ -218,7 +218,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
         {/* Top Row: Title on Left, Action & Filters on Right */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', color: 'var(--accent-primary)' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', color: 'var(--accent-primary)' }}>
             <i className="fa-solid fa-receipt"></i>
           </div>
           <div>
@@ -251,7 +251,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                 display: 'inline-flex', 
                 alignItems: 'stretch',
                 borderRadius: '8px',
-                boxShadow: '0 2px 6px rgba(79, 70, 229, 0.35)',
+                boxShadow: '0 2px 6px rgba(37, 99, 235, 0.35)',
                 zIndex: 60
               }}
             >
@@ -264,7 +264,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                   fontSize: '0.8rem',
                   fontWeight: 600,
                   color: '#ffffff',
-                  background: 'linear-gradient(135deg, #4f46e5, #4338ca)',
+                  background: '#2563EB',
                   border: 'none',
                   borderTopLeftRadius: '8px',
                   borderBottomLeftRadius: '8px',
@@ -295,7 +295,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                   padding: '7px 10px',
                   fontSize: '0.75rem',
                   color: '#ffffff',
-                  background: 'linear-gradient(135deg, #4338ca, #3730a3)',
+                  background: '#1D4ED8',
                   border: 'none',
                   borderLeft: '1px solid rgba(255, 255, 255, 0.25)',
                   borderTopRightRadius: '8px',
@@ -331,7 +331,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                     width: '270px',
                     background: 'var(--bg-card, #1e293b)',
                     border: '1px solid var(--border-glass, rgba(255, 255, 255, 0.15))',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     boxShadow: '0 12px 28px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.25)',
                     padding: '6px',
                     zIndex: 1000,
@@ -341,12 +341,12 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                   {/* Target Scope Pill */}
                   <div style={{
                     padding: '8px 10px',
-                    background: 'rgba(99, 102, 241, 0.08)',
-                    borderRadius: '7px',
+                    background: 'rgba(37, 99, 235, 0.08)',
+                    borderRadius: '8px',
                     marginBottom: '6px',
-                    border: '1px solid rgba(99, 102, 241, 0.2)'
+                    border: '1px solid rgba(37, 99, 235, 0.22)'
                   }}>
-                    <div style={{ fontSize: '0.65rem', fontWeight: 700, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--accent-primary, #2563EB)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       Ready to Dispatch
                     </div>
                     <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -362,7 +362,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                       padding: '8px 10px',
                       background: 'transparent',
                       border: 'none',
-                      borderRadius: '7px',
+                      borderRadius: '8px',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
@@ -371,7 +371,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                       color: 'var(--text-primary)',
                       transition: 'background 0.15s'
                     }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(99, 102, 241, 0.12)'}
+                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(37, 99, 235, 0.10)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     onClick={() => {
                       setShowDispatchMenu(false);
@@ -381,9 +381,9 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                     <div style={{
                       width: '30px',
                       height: '30px',
-                      borderRadius: '7px',
-                      background: 'rgba(99, 102, 241, 0.15)',
-                      color: '#6366f1',
+                      borderRadius: '8px',
+                      background: 'rgba(37, 99, 235, 0.12)',
+                      color: 'var(--accent-primary, #2563EB)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -395,7 +395,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <span>Send to Both</span>
-                        <span style={{ fontSize: '0.62rem', background: '#4f46e5', color: '#fff', padding: '1px 5px', borderRadius: '4px', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.62rem', background: '#2563EB', color: '#fff', padding: '1px 5px', borderRadius: '4px', fontWeight: 700 }}>
                           Recommended
                         </span>
                       </div>
@@ -413,7 +413,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                       padding: '8px 10px',
                       background: 'transparent',
                       border: 'none',
-                      borderRadius: '7px',
+                      borderRadius: '8px',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
@@ -433,7 +433,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                     <div style={{
                       width: '30px',
                       height: '30px',
-                      borderRadius: '7px',
+                      borderRadius: '8px',
                       background: 'rgba(2, 132, 199, 0.15)',
                       color: '#0284c7',
                       display: 'flex',
@@ -460,7 +460,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                       padding: '8px 10px',
                       background: 'transparent',
                       border: 'none',
-                      borderRadius: '7px',
+                      borderRadius: '8px',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
@@ -480,7 +480,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                     <div style={{
                       width: '30px',
                       height: '30px',
-                      borderRadius: '7px',
+                      borderRadius: '8px',
                       background: 'rgba(147, 51, 234, 0.15)',
                       color: '#9333ea',
                       display: 'flex',
@@ -553,8 +553,8 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
             style={{ 
               padding: '7px 12px', 
               borderRadius: '8px', 
-              border: filterEmp ? '1.5px solid #6366f1' : '1px solid var(--border-glass)', 
-              background: filterEmp ? 'rgba(99, 102, 241, 0.08)' : 'var(--bg-input)', 
+              border: filterEmp ? '1.5px solid #2563EB' : '1px solid var(--border-glass)', 
+              background: filterEmp ? 'rgba(37, 99, 235, 0.08)' : 'var(--bg-input)', 
               color: 'var(--text-primary)', 
               fontSize: '0.8rem', 
               outline: 'none', 
@@ -592,8 +592,8 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
             style={{ 
               padding: '7px 12px', 
               borderRadius: '8px', 
-              border: filterMonth ? '1.5px solid #6366f1' : '1px solid var(--border-glass)', 
-              background: filterMonth ? 'rgba(99, 102, 241, 0.08)' : 'var(--bg-input)', 
+              border: filterMonth ? '1.5px solid #2563EB' : '1px solid var(--border-glass)', 
+              background: filterMonth ? 'rgba(37, 99, 235, 0.08)' : 'var(--bg-input)', 
               color: 'var(--text-primary)', 
               fontSize: '0.8rem', 
               outline: 'none',
@@ -663,7 +663,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                       ref={selectAllRef}
                       checked={isAllSelected}
                       onChange={handleToggleSelectAll}
-                      style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: '#6366f1' }}
+                      style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: '#2563EB' }}
                       title={isAllSelected ? 'Deselect all visible' : 'Select all visible'}
                     />
                   </th>
@@ -690,13 +690,13 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                       style={{ 
                         borderBottom: '1px solid rgba(255,255,255,0.04)', 
                         transition: 'background 0.15s',
-                        background: isSelected ? 'rgba(99, 102, 241, 0.09)' : 'transparent'
+                        background: isSelected ? 'rgba(37, 99, 235, 0.09)' : 'transparent'
                       }}
                       onMouseEnter={e => {
                         if (!isSelected) e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
                       }}
                       onMouseLeave={e => {
-                        e.currentTarget.style.background = isSelected ? 'rgba(99, 102, 241, 0.09)' : 'transparent';
+                        e.currentTarget.style.background = isSelected ? 'rgba(37, 99, 235, 0.09)' : 'transparent';
                       }}
                     >
                       {/* Checkbox Column */}
@@ -705,14 +705,14 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => handleToggleSelectOne(ps.id)}
-                          style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: '#6366f1' }}
+                          style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: '#2563EB' }}
                         />
                       </td>
 
                       {/* Employee Info */}
                       <td style={{ padding: '14px 16px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(79,70,229,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 700, flexShrink: 0 }}>
+                          <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(37, 99, 235,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 700, flexShrink: 0 }}>
                             {empName.charAt(0).toUpperCase()}
                           </div>
                           <div>
@@ -724,7 +724,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
 
                       {/* Pay Cycle */}
                       <td style={{ padding: '14px 16px' }}>
-                        <span style={{ fontSize: '0.82rem', padding: '3px 10px', borderRadius: '10px', background: 'rgba(79,70,229,0.1)', color: 'var(--accent-primary)', fontWeight: 600 }}>
+                        <span style={{ fontSize: '0.82rem', padding: '3px 10px', borderRadius: '8px', background: 'rgba(37, 99, 235,0.1)', color: 'var(--accent-primary)', fontWeight: 600 }}>
                           {ps.month || '—'}
                         </span>
                       </td>
@@ -776,7 +776,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                               display: 'inline-flex', 
                               alignItems: 'center', 
                               gap: '5px', 
-                              borderRadius: '7px', 
+                              borderRadius: '8px', 
                               color: '#ef4444', 
                               borderColor: 'rgba(239, 68, 68, 0.35)', 
                               background: 'rgba(239, 68, 68, 0.05)', 
@@ -799,7 +799,7 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
                               display: 'inline-flex', 
                               alignItems: 'center', 
                               gap: '5px', 
-                              borderRadius: '7px', 
+                              borderRadius: '8px', 
                               color: '#0284c7', 
                               borderColor: 'rgba(2, 132, 199, 0.35)', 
                               background: 'rgba(2, 132, 199, 0.05)', 
@@ -827,11 +827,11 @@ export default function SettingsTab({ payslips = [], employees = [], onReload })
       {/* Manual Payslip Upload Modal */}
       {showUploadModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '20px' }}>
-          <div className="card glass" style={{ width: '100%', maxWidth: '480px', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border-glass)', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }}>
+          <div className="card glass" style={{ width: '100%', maxWidth: '480px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-glass)', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }}>
             
             <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', fontSize: '1rem' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', fontSize: '1rem' }}>
                   <i className="fa-solid fa-cloud-arrow-up"></i>
                 </div>
                 <div>

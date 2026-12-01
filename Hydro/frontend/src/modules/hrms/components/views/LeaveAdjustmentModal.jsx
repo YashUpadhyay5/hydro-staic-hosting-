@@ -102,7 +102,7 @@ export default function LeaveAdjustmentModal({
     }}>
       <div style={{
         background: '#ffffff',
-        borderRadius: '16px',
+        borderRadius: '12px',
         width: '100%',
         maxWidth: '480px',
         boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)',
@@ -199,8 +199,8 @@ export default function LeaveAdjustmentModal({
               ))}
             </select>
             {selectedEmployee && currentOpening > 0 && (
-              <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>
-                Current Opening Balance: <strong style={{ color: '#4f46e5' }}>{currentOpening} days</strong>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #64748B)', marginTop: '4px' }}>
+                Current Opening Balance: <strong style={{ color: 'var(--accent-primary, #2563EB)' }}>{currentOpening} days</strong>
               </div>
             )}
           </div>
@@ -313,7 +313,7 @@ export default function LeaveAdjustmentModal({
                 height: '40px',
                 borderRadius: '8px',
                 border: 'none',
-                background: '#4f46e5',
+                background: 'var(--accent-primary, #2563EB)',
                 color: '#ffffff',
                 fontSize: '0.88rem',
                 fontWeight: 600,

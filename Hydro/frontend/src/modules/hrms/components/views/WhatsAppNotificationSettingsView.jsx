@@ -456,7 +456,7 @@ export default function WhatsAppNotificationSettingsView() {
           style={{ 
             background: 'var(--bg-glass)', 
             padding: isMobile ? '14px 12px' : '20px', 
-            borderRadius: '14px', 
+            borderRadius: '12px', 
             border: '1px solid var(--border-glass)', 
             boxShadow: 'var(--shadow-sm)', 
             boxSizing: 'border-box',
@@ -560,7 +560,7 @@ export default function WhatsAppNotificationSettingsView() {
           style={{ 
             background: 'var(--bg-glass)', 
             padding: isMobile ? '14px 12px' : '20px', 
-            borderRadius: '14px', 
+            borderRadius: '12px', 
             border: '1px solid var(--border-glass)', 
             boxShadow: 'var(--shadow-sm)', 
             boxSizing: 'border-box',
@@ -579,19 +579,19 @@ export default function WhatsAppNotificationSettingsView() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px', width: '100%', boxSizing: 'border-box' }}>
-            <div style={{ background: 'var(--input-bg)', padding: '10px', borderRadius: '10px', border: '1px solid var(--border-glass)', minWidth: 0, boxSizing: 'border-box' }}>
+            <div style={{ background: 'var(--input-bg)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-glass)', minWidth: 0, boxSizing: 'border-box' }}>
               <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.04em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>TOTAL EMPLOYEES</div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', marginTop: '2px' }}>{todaySummary?.totalEmployees ?? 48}</div>
             </div>
-            <div style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '10px', borderRadius: '10px', border: '1px solid rgba(34, 197, 94, 0.25)', minWidth: 0, boxSizing: 'border-box' }}>
+            <div style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(34, 197, 94, 0.25)', minWidth: 0, boxSizing: 'border-box' }}>
               <div style={{ fontSize: '10px', color: '#16a34a', fontWeight: 700, letterSpacing: '0.04em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>PRESENT TODAY</div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: '#15803d', marginTop: '2px' }}>{todaySummary?.present ?? 42}</div>
             </div>
-            <div style={{ background: 'rgba(239, 68, 68, 0.12)', padding: '10px', borderRadius: '10px', border: '1px solid rgba(239, 68, 68, 0.25)', minWidth: 0, boxSizing: 'border-box' }}>
+            <div style={{ background: 'rgba(239, 68, 68, 0.12)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(239, 68, 68, 0.25)', minWidth: 0, boxSizing: 'border-box' }}>
               <div style={{ fontSize: '10px', color: '#dc2626', fontWeight: 700, letterSpacing: '0.04em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>ABSENT TODAY</div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: '#b91c1c', marginTop: '2px' }}>{todaySummary?.absent ?? 6}</div>
             </div>
-            <div style={{ background: 'rgba(245, 158, 11, 0.12)', padding: '10px', borderRadius: '10px', border: '1px solid rgba(245, 158, 11, 0.25)', minWidth: 0, boxSizing: 'border-box' }}>
+            <div style={{ background: 'rgba(245, 158, 11, 0.12)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(245, 158, 11, 0.25)', minWidth: 0, boxSizing: 'border-box' }}>
               <div style={{ fontSize: '10px', color: '#d97706', fontWeight: 700, letterSpacing: '0.04em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>ATTENDANCE RATE</div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: '#b45309', marginTop: '2px' }}>{todaySummary?.attendancePercentage ?? 87.5}%</div>
             </div>
@@ -607,7 +607,7 @@ export default function WhatsAppNotificationSettingsView() {
       </div>
 
       {/* Recipient Management Section */}
-      <div className="glass" style={{ background: 'var(--bg-glass)', padding: isMobile ? '14px' : '20px', borderRadius: '14px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', marginBottom: '16px', boxSizing: 'border-box' }}>
+      <div className="glass" style={{ background: 'var(--bg-glass)', padding: isMobile ? '14px' : '20px', borderRadius: '12px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', marginBottom: '16px', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
           <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>👥</span> Notification Recipients Configurator
@@ -623,8 +623,8 @@ export default function WhatsAppNotificationSettingsView() {
             onChange={(e) => setNewRecipientType(e.target.value)}
             style={{ padding: '8px 10px', border: '1px solid var(--border-glass)', borderRadius: '8px', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none', flex: isMobile ? '1 1 100%' : '1 1 170px', fontSize: '13px' }}
           >
-            <option value="ROLE" style={{ background: '#1a1a1c', color: '#f9fafb' }}>By Role (Manager / HR / Account)</option>
-            <option value="CUSTOM_NUMBER" style={{ background: '#1a1a1c', color: '#f9fafb' }}>Custom Phone Number</option>
+            <option value="ROLE">By Role (Manager / HR / Account)</option>
+            <option value="CUSTOM_NUMBER">Custom Phone Number</option>
           </select>
 
           {newRecipientType === 'ROLE' ? (
@@ -633,9 +633,9 @@ export default function WhatsAppNotificationSettingsView() {
               onChange={(e) => setNewTargetRole(e.target.value)}
               style={{ padding: '8px 10px', border: '1px solid var(--border-glass)', borderRadius: '8px', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none', flex: isMobile ? '1 1 100%' : '1 1 130px', fontSize: '13px' }}
             >
-              <option value="MANAGER" style={{ background: '#1a1a1c', color: '#f9fafb' }}>MANAGER</option>
-              <option value="HR" style={{ background: '#1a1a1c', color: '#f9fafb' }}>HR</option>
-              <option value="ACCOUNT" style={{ background: '#1a1a1c', color: '#f9fafb' }}>ACCOUNT</option>
+              <option value="MANAGER">MANAGER</option>
+              <option value="HR">HR</option>
+              <option value="ACCOUNT">ACCOUNT</option>
             </select>
           ) : (
             <input
@@ -693,7 +693,7 @@ export default function WhatsAppNotificationSettingsView() {
                     alignItems: 'center',
                     padding: '10px 12px',
                     background: 'var(--input-bg)',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border-glass)',
                     gap: '10px'
                   }}
@@ -802,7 +802,7 @@ export default function WhatsAppNotificationSettingsView() {
         style={{ 
           background: 'var(--bg-glass)', 
           padding: isMobile ? '14px' : '20px', 
-          borderRadius: '14px', 
+          borderRadius: '12px', 
           border: '1px solid var(--border-glass)', 
           boxShadow: 'var(--shadow-sm)',
           boxSizing: 'border-box'
@@ -879,7 +879,7 @@ export default function WhatsAppNotificationSettingsView() {
 
         {/* Empty State */}
         {logs.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)', background: 'var(--input-bg)', borderRadius: '10px', border: '1px dashed var(--border-glass)' }}>
+          <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)', background: 'var(--input-bg)', borderRadius: '8px', border: '1px dashed var(--border-glass)' }}>
             <div style={{ fontSize: '32px', marginBottom: '8px' }}>📬</div>
             <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-primary)' }}>No Delivery History Yet</div>
             <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -920,7 +920,7 @@ export default function WhatsAppNotificationSettingsView() {
                     scrollSnapStop: 'always',
                     boxSizing: 'border-box',
                     padding: '16px',
-                    borderRadius: '14px',
+                    borderRadius: '12px',
                     background: 'var(--input-bg)',
                     border: '1px solid var(--border-glass)',
                     display: 'flex',

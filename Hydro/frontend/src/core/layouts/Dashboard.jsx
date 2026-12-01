@@ -56,20 +56,20 @@ export default function Dashboard() {
             <header className="platform-header glass">
                 <div className="header-left">
                     <div className="platform-logo-emblem">
-                        <i className="fa-solid fa-bolt" style={{ color: '#ffffff', fontSize: '18px' }}></i>
+                        <i className="fa-solid fa-bolt" style={{ color: '#ffffff', fontSize: '15px' }}></i>
                     </div>
                     <div>
-                        <span className="platform-title" style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.4px', lineHeight: 1.1 }}>Hydro Hub</span>
-                        <span style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginTop: '2px' }}>Platform Workspace</span>
+                        <span className="platform-title" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.3px', lineHeight: 1.15 }}>Hydro Hub</span>
+                        <span style={{ display: 'block', fontSize: '10.5px', fontWeight: 600, color: 'var(--text-muted)', marginTop: '1px' }}>Platform Workspace</span>
                     </div>
                 </div>
                 <div className="header-right desktop-header-actions">
                     <div className="user-profile-badge">
                         <span className="user-avatar-initial">{user.name?.charAt(0) || 'A'}</span>
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span className="user-badge" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{user.name}</span>
-                            <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
+                            <span className="user-badge" style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-primary)' }}>{user.name}</span>
+                            <span style={{ fontSize: '10.5px', color: 'var(--success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--success)', display: 'inline-block' }}></span>
                                 Active Admin
                             </span>
                         </div>
@@ -108,8 +108,8 @@ export default function Dashboard() {
                                 </div>
                                 <div>
                                     <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>{user.name}</span>
-                                    <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
+                                    <span style={{ fontSize: '11px', color: 'var(--success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--success)', display: 'inline-block' }}></span>
                                         Active Admin
                                     </span>
                                 </div>
@@ -131,7 +131,7 @@ export default function Dashboard() {
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
                                     padding: '10px 14px',
-                                    borderRadius: '10px',
+                                    borderRadius: '8px',
                                     border: '1px solid var(--border-subtle)',
                                     background: 'var(--bg-tertiary)',
                                     color: 'var(--text-primary)',
@@ -152,7 +152,7 @@ export default function Dashboard() {
                                     justifyContent: 'center',
                                     gap: '8px',
                                     padding: '12px',
-                                    borderRadius: '10px',
+                                    borderRadius: '8px',
                                     border: '1px solid rgba(239, 68, 68, 0.2)',
                                     background: 'rgba(239, 68, 68, 0.08)',
                                     color: '#ef4444',
@@ -240,7 +240,7 @@ export default function Dashboard() {
                         padding: isPrivacyHovered ? '12px 20px 12px 16px' : '12px',
                         background: 'var(--card-bg)',
                         border: '1px solid var(--border-subtle)',
-                        borderRadius: '30px',
+                        borderRadius: '9999px',
                         boxShadow: isPrivacyHovered 
                             ? '0 12px 30px rgba(37, 99, 235, 0.2), 0 0 0 2px #2563eb' 
                             : '0 4px 16px rgba(0, 0, 0, 0.08)',
@@ -322,7 +322,7 @@ export default function Dashboard() {
                     <div 
                         style={{
                             background: '#ffffff',
-                            borderRadius: '24px',
+                            borderRadius: '12px',
                             maxWidth: '720px',
                             width: '100%',
                             maxHeight: '85vh',
@@ -358,7 +358,7 @@ export default function Dashboard() {
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 800, color: '#111827', letterSpacing: '-0.4px' }}>Privacy & Data Protection Policy</h3>
+                                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#111827', letterSpacing: '-0.3px' }}>Privacy & Data Protection Policy</h3>
                                     <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 600 }}>Hydro Platform Enterprise Data & Employee Privacy Disclosure</span>
                                 </div>
                             </div>
@@ -387,7 +387,7 @@ export default function Dashboard() {
                         <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
                             
                             {/* Section 1: Data Controller & Scope of Employer Authority */}
-                            <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
                                 <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '6px', fontSize: '12px' }}>1</span>
                                     Data Controller & Scope of Employer Authority
@@ -402,7 +402,7 @@ export default function Dashboard() {
                             </div>
 
                             {/* Section 2: Comprehensive Categories of Data Processed */}
-                            <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
                                 <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '6px', fontSize: '12px' }}>2</span>
                                     Categories of Personal & Telemetric Data Processed
@@ -416,7 +416,7 @@ export default function Dashboard() {
                             </div>
 
                             {/* Section 3: Geolocation Tracking Protocols & Off-Duty Guarantee */}
-                            <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
                                 <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '6px', fontSize: '12px' }}>3</span>
                                     Geolocation Tracking Protocols & Off-Duty Exclusion Guarantee
@@ -430,7 +430,7 @@ export default function Dashboard() {
                             </div>
 
                             {/* Section 4: Data Processing & Algorithmic Audit Mechanisms */}
-                            <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
                                 <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '6px', fontSize: '12px' }}>4</span>
                                     Data Processing & Automated Audit Mechanisms
@@ -443,7 +443,7 @@ export default function Dashboard() {
                             </div>
 
                             {/* Section 5: Data Retention, Archival & Purge Schedule */}
-                            <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
                                 <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '6px', fontSize: '12px' }}>5</span>
                                     Data Retention, Archival & Automatic Purge Schedule
@@ -456,7 +456,7 @@ export default function Dashboard() {
                             </div>
 
                             {/* Section 6: Technical & Organizational Security Measures (TOMs) */}
-                            <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
                                 <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '6px', fontSize: '12px' }}>6</span>
                                     Technical & Organizational Security Measures (TOMs)

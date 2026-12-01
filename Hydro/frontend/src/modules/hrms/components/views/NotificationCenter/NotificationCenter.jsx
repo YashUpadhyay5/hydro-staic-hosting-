@@ -277,7 +277,7 @@ const NotificationCenter = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
         
         {/* Success Rate SVG Gauge */}
-        <div className="glass" style={{ padding: '24px', borderRadius: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+        <div className="glass" style={{ padding: '24px', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
           <h4 style={{ margin: 0, width: '100%', fontSize: '16px', fontWeight: '700' }}>Delivery Success Rate</h4>
           <div style={{ position: 'relative', width: '150px', height: '150px' }}>
             <svg width="150" height="150" viewBox="0 0 150 150">
@@ -297,7 +297,7 @@ const NotificationCenter = () => {
         </div>
 
         {/* Custom Sparkline Chart */}
-        <div className="glass" style={{ padding: '24px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+        <div className="glass" style={{ padding: '24px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
           <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '700' }}>Delivery Volume</h4>
           <div style={{ flex: 1, display: 'flex', alignItems: 'flex-end', height: '100px', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '5px' }}>
             {history.slice(0, 7).reverse().map((item, idx) => {
@@ -329,7 +329,7 @@ const NotificationCenter = () => {
       </div>
 
       {/* Main Tabs and Grid Panel */}
-      <div className="glass" style={{ borderRadius: '16px', overflow: 'hidden', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div className="glass" style={{ borderRadius: '12px', overflow: 'hidden', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         
         {/* Tab Headers & Action Button */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--border-color)', padding: '6px 20px 0', flexShrink: 0 }}>
@@ -369,19 +369,19 @@ const NotificationCenter = () => {
           <button 
             onClick={() => setTestPanelOpen(true)}
             style={{
-              background: 'linear-gradient(135deg, #4f46e5, #3730a3)',
+              background: 'var(--primary-color, #2563EB)',
               color: '#ffffff',
               border: 'none',
               borderRadius: '8px',
               padding: '8px 16px',
-              fontWeight: '700',
+              fontWeight: '600',
               fontSize: '0.85rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
               marginBottom: '6px',
-              boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
+              boxShadow: '0 2px 6px rgba(37, 99, 235, 0.22)',
               transition: 'all 0.2s ease'
             }}
           >
@@ -493,7 +493,7 @@ const NotificationCenter = () => {
                           <div>{item.title}</div>
                           {item.recipient?.name && (
                             <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginTop: '2px' }}>
-                              Target: <span style={{ color: '#4f46e5' }}>{item.recipient.name}</span>
+                              Target: <span style={{ color: 'var(--primary-color, #2563EB)' }}>{item.recipient.name}</span>
                             </div>
                           )}
                         </td>
@@ -520,16 +520,16 @@ const NotificationCenter = () => {
                             return (
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <i className="fa-solid fa-user" style={{ fontSize: '11px', color: '#6366f1' }}></i>
+                                  <i className="fa-solid fa-user" style={{ fontSize: '11px', color: 'var(--primary-color, #2563EB)' }}></i>
                                   <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{recLabel}</span>
                                 </div>
                                 {item.breachDetails && (
-                                  <div style={{ fontSize: '11px', color: '#f59e0b', fontWeight: 600 }}>
+                                  <div style={{ fontSize: '11px', color: '#D97706', fontWeight: 600 }}>
                                     📍 {item.breachDetails.distanceMeters ? `${(item.breachDetails.distanceMeters / 1000).toFixed(1)} km outside ` : 'Outside '}{item.breachDetails.nearestGeofence}
                                   </div>
                                 )}
                                 <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                  Delivery: <span style={{ color: '#10b981', fontWeight: 700 }}>{item.successCount || 0}</span> / <span style={{ color: '#ef4444', fontWeight: 700 }}>{item.failureCount || 0}</span> ({item.recipientCount || 0})
+                                  Delivery: <span style={{ color: '#16A34A', fontWeight: 700 }}>{item.successCount || 0}</span> / <span style={{ color: '#DC2626', fontWeight: 700 }}>{item.failureCount || 0}</span> ({item.recipientCount || 0})
                                 </div>
                               </div>
                             );
@@ -766,7 +766,7 @@ const NotificationCenter = () => {
       {/* Developer Test Panel Modal */}
       {testPanelOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="glass" style={{ width: '90%', maxWidth: '500px', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border-color)', animation: 'scaleUp 0.3s ease-out' }}>
+          <div className="glass" style={{ width: '90%', maxWidth: '500px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-color)', animation: 'scaleUp 0.3s ease-out' }}>
             
             {/* Modal Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', borderBottom: '1px solid var(--border-color)' }}>
@@ -787,10 +787,10 @@ const NotificationCenter = () => {
                 <select 
                   value={testData.employeeId}
                   onChange={e => setTestData({...testData, employeeId: e.target.value})}
-                  style={{ width: '100%', padding: '10px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-primary)', outline: 'none' }}
+                  style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-primary)', outline: 'none' }}
                 >
                   <option value="">-- Choose Target Employee --</option>
-                  <option value="ALL_EMPLOYEES" style={{ fontWeight: 'bold', color: '#4f46e5' }}>📢 Send to All Employees (Broadcast)</option>
+                  <option value="ALL_EMPLOYEES" style={{ fontWeight: 'bold', color: 'var(--primary-color, #2563EB)' }}>📢 Send to All Employees (Broadcast)</option>
                   {employees.map(emp => (
                     <option key={emp.id} value={emp.id}>{emp.name} ({emp.empCode || emp.id})</option>
                   ))}
@@ -804,7 +804,7 @@ const NotificationCenter = () => {
                   value={testData.title}
                   onChange={e => setTestData({...testData, title: e.target.value})}
                   placeholder="e.g. Attendance Check"
-                  style={{ width: '100%', padding: '10px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-primary)', outline: 'none' }}
+                  style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-primary)', outline: 'none' }}
                 />
               </div>
 

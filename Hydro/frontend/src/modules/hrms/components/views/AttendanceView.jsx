@@ -276,7 +276,7 @@ const MultiSelectEmployeeDropdown = ({ employees = [], selectedIds = [], onChang
                     maxWidth: '240px',
                     display: 'flex',
                     alignItems: 'center',
-                    justify: 'space-between',
+                    justifyContent: 'space-between',
                     gap: '8px',
                     textAlign: 'left'
                 }}
@@ -1573,10 +1573,23 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                 if (activeSubView === 'logs' && fromDate && !rangeActive) {
                     // Logs with only a From date: that single day
                     attendanceQueries = [{ date: fromDate }];
+                } else if (activeSubView === 'logs' && !fromDate && toDate) {
+                    const toD = parseIsoDate(toDate);
+                    if (toD) {
+                        const prevStart = new Date(toD.getFullYear(), toD.getMonth() - 1, 1);
+                        attendanceQueries = monthsBetween(prevStart, toD).reverse().map(month => ({ month }));
+                    } else {
+                        attendanceQueries = [{ date: toDate }];
+                    }
+                } else if (activeSubView === 'logs' && !fromDate && !toDate) {
+                    // Default Logs view: fetch current + previous month so early-month days (e.g. 1st of month) still show recent pages
+                    const now = new Date();
+                    const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    attendanceQueries = monthsBetween(prevStart, now).reverse().map(month => ({ month }));
                 } else {
                     // Every month the shown period touches (report month, or the whole From–To range)
                     const { startDate, endDate } = getReportDates();
-                    attendanceQueries = monthsBetween(startDate, endDate).map(month => ({ month }));
+                    attendanceQueries = monthsBetween(startDate, endDate).reverse().map(month => ({ month }));
                 }
 
                 const responses = await Promise.all(attendanceQueries.map(q => api.getAttendance(q, { signal: abortController.signal })));
@@ -2010,8 +2023,9 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
 
     // 3. Paginate
     const totalItems = filteredData.length;
-    const totalPages = Math.ceil(totalItems / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
+    const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+    const safePage = Math.min(Math.max(1, currentPage), totalPages);
+    const startIndex = (safePage - 1) * itemsPerPage;
     const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
     const paginatedData = filteredData.slice(startIndex, endIndex);
 
@@ -2632,7 +2646,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     ref={summaryTableRef}
                     onScroll={handleSummaryTableScroll}
                     className="table-container glass custom-scrollbar" 
-                    style={{ padding: '0', flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '16px' }}
+                    style={{ padding: '0', flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '12px' }}
                 >
                     <table style={{ minWidth: '100%', borderCollapse: 'collapse', fontSize: '0.825rem' }}>
                         <thead>
@@ -3649,7 +3663,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     ref={recordTableRef}
                     onScroll={handleRecordTableScroll}
                     className="table-container glass custom-scrollbar" 
-                    style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '16px' }}
+                    style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '12px' }}
                 >
                     <table style={{ minWidth: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                         <thead style={{ position: 'sticky', top: 0, zIndex: 20, background: '#f8fafc' }}>
@@ -4181,7 +4195,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     ref={abnormalTableRef}
                     onScroll={handleAbnormalTableScroll}
                     className="table-container glass custom-scrollbar" 
-                    style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '16px' }}
+                    style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '12px' }}
                 >
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', minWidth: '1500px' }}>
                         <thead>
@@ -4508,7 +4522,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     </div>
                 </div>
 
-                <div id="attendance-cards-container" className="custom-scrollbar" style={{ padding: '15px', flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: '20px', background: 'white', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+                <div id="attendance-cards-container" className="custom-scrollbar" style={{ padding: '15px', flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: '20px', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
                     {reportCards.map(card => (
                         <div key={card.empId} style={{ minWidth: '540px', flex: '1 1 540px', border: '1px solid #000', backgroundColor: 'white', color: 'black', fontFamily: 'sans-serif', fontSize: '0.75rem' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
@@ -4731,7 +4745,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                     width: 'max-content',
                                     backgroundColor: '#ffffff',
                                     border: '1px solid #e2e8f0',
-                                    borderRadius: '10px',
+                                    borderRadius: '8px',
                                     boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
                                     padding: '8px 0',
                                     backdropFilter: 'blur(16px)'
@@ -4776,7 +4790,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
                                             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                         >
-                                            <i className={`fa-solid ${opt.icon}`} style={{ color: '#4f46e5', width: '18px', textAlign: 'center', flexShrink: 0, fontSize: '0.95rem' }}></i>
+                                            <i className={`fa-solid ${opt.icon}`} style={{ color: '#2563EB', width: '18px', textAlign: 'center', flexShrink: 0, fontSize: '0.95rem' }}></i>
                                             <span style={{ whiteSpace: 'nowrap', flex: 1 }}>{opt.label}</span>
                                         </button>
                                     ))}
@@ -4841,7 +4855,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                 ref={logsTableRef}
                 onScroll={handleLogsTableScroll}
                 className="table-container glass custom-scrollbar" 
-                style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '16px' }}
+                style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '12px' }}
             >
                 <div className="desktop-table-view">
                 <table id="attendance-table">
@@ -5072,7 +5086,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                             )}
                                                         </span>
                                                         {isFieldCalculationApplicable(record) ? (
-                                                            <span style={{ fontSize: '0.68rem', color: '#6366f1', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                                            <span style={{ fontSize: '0.68rem', color: '#2563EB', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                                                                 🚗 Field Travel & Sites <i className="fa-solid fa-circle-info" style={{ fontSize: '9px' }}></i>
                                                             </span>
                                                         ) : (
@@ -5085,7 +5099,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                                         <span style={{ color: '#f59e0b', fontSize: '0.9rem' }}>In Progress</span>
                                                         {isFieldCalculationApplicable(record) && (
-                                                            <span style={{ fontSize: '0.68rem', color: '#6366f1', fontWeight: 600 }}>
+                                                            <span style={{ fontSize: '0.68rem', color: '#2563EB', fontWeight: 600 }}>
                                                                 🚗 Calc so far: {record.fieldWorkingHours}
                                                             </span>
                                                         )}
@@ -5104,8 +5118,8 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                     }}
                                                     style={{ 
                                                         fontWeight: 600, 
-                                                        color: '#4f46e5', 
-                                                        background: '#e0e7ff', 
+                                                        color: '#2563EB', 
+                                                        background: 'rgba(37, 99, 235, 0.12)', 
                                                         padding: '4px 10px', 
                                                         borderRadius: '8px',
                                                         fontSize: '0.85rem',
@@ -5113,17 +5127,17 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                         display: 'inline-flex',
                                                         alignItems: 'center',
                                                         gap: '5px',
-                                                        boxShadow: '0 1px 3px rgba(79, 70, 229, 0.15)',
+                                                        boxShadow: '0 1px 3px rgba(37, 99, 235, 0.15)',
                                                         transition: 'all 0.2s ease'
                                                     }}
                                                     title="Click to view detailed punch session history"
                                                     onMouseEnter={(e) => {
-                                                        e.currentTarget.style.background = '#4f46e5';
+                                                        e.currentTarget.style.background = '#2563EB';
                                                         e.currentTarget.style.color = '#ffffff';
                                                     }}
                                                     onMouseLeave={(e) => {
-                                                        e.currentTarget.style.background = '#e0e7ff';
-                                                        e.currentTarget.style.color = '#4f46e5';
+                                                        e.currentTarget.style.background = 'rgba(37, 99, 235, 0.12)';
+                                                        e.currentTarget.style.color = '#2563EB';
                                                     }}
                                                 >
                                                     {record.punchCount || 1} { (record.punchCount || 1) === 1 ? 'time' : 'times' }
@@ -5182,7 +5196,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                                     color: isOffActive ? '#ef4444' : '#64748b', 
                                                                     background: isOffActive ? '#fee2e2' : '#f1f5f9', 
                                                                     padding: '3px 8px', 
-                                                                    borderRadius: '10px', 
+                                                                    borderRadius: '8px', 
                                                                     fontSize: '0.75rem', 
                                                                     fontWeight: 600 
                                                                 }}>
@@ -5312,7 +5326,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
 
                                     {/* Timings Grid */}
                                     {statusFilter !== 'not-clocked-in' && (
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', background: 'var(--input-bg, #f8fafc)', padding: '10px', borderRadius: '10px', fontSize: '0.8rem' }}>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', background: 'var(--input-bg, #f8fafc)', padding: '10px', borderRadius: '8px', fontSize: '0.8rem' }}>
                                             <div>
                                                 <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Date</span>
                                                 <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>📅 {formatDate(record.date)}</span>
@@ -5334,7 +5348,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                     {record.checkIn ? formatDate(record.checkIn, true) : '-'}
                                                 </span>
                                                 {record.isHomeClockIn && record.appCheckIn && (
-                                                    <span style={{ fontSize: '0.68rem', color: '#6366f1', display: 'block', fontWeight: 500 }}>
+                                                    <span style={{ fontSize: '0.68rem', color: '#2563EB', display: 'block', fontWeight: 500 }}>
                                                         App: {formatDate(record.appCheckIn, true)}
                                                     </span>
                                                 )}
@@ -5389,7 +5403,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                             <button 
                                                 type="button" 
                                                 onClick={(e) => { e.stopPropagation(); setSelectedPunchHistory(record); }} 
-                                                style={{ border: 'none', background: '#e0e7ff', color: '#4f46e5', padding: '3px 8px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                                style={{ border: 'none', background: 'rgba(37, 99, 235, 0.12)', color: '#2563EB', padding: '3px 8px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                                             >
                                                 {record.punchCount || 1} {(record.punchCount || 1) === 1 ? 'punch' : 'punches'} <i className="fa-solid fa-clock-rotate-left"></i>
                                             </button>
@@ -5408,60 +5422,87 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                         })
                     )}
                 </div>
-
-                {/* Gmail-style Pagination Footer */}
-                {totalItems > 0 && (
-                    <div 
-                        className="attendance-pagination-footer"
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'flex-end',
-                            padding: '14px 24px',
-                            borderTop: '1px solid #e5e7eb',
-                            gap: '20px',
-                            fontSize: '0.875rem',
-                            color: '#4b5563'
-                        }}
-                    >
-                        <span>
-                            {startIndex + 1} - {endIndex} of {totalItems}
-                        </span>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                            <button 
-                                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                                disabled={currentPage === 1}
-                                style={{
-                                    border: '1px solid #e5e7eb',
-                                    background: 'white',
-                                    borderRadius: '6px',
-                                    padding: '6px 12px',
-                                    cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-                                    opacity: currentPage === 1 ? 0.5 : 1,
-                                    fontWeight: 'bold'
-                                }}
-                            >
-                                &lt;
-                            </button>
-                            <button 
-                                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                                disabled={currentPage === totalPages}
-                                style={{
-                                    border: '1px solid #e5e7eb',
-                                    background: 'white',
-                                    borderRadius: '6px',
-                                    padding: '6px 12px',
-                                    cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-                                    opacity: currentPage === totalPages ? 0.5 : 1,
-                                    fontWeight: 'bold'
-                                }}
-                            >
-                                &gt;
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
+
+            {/* Docked Pagination Footer (Always visible below table in Light & Dark Mode) */}
+            {totalItems > 0 && (
+                <div 
+                    className="attendance-pagination-footer glass"
+                    style={{
+                        flexShrink: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        padding: '10px 18px',
+                        background: 'var(--bg-glass)',
+                        border: '1px solid var(--border-glass)',
+                        borderRadius: '12px',
+                        gap: '12px',
+                        fontSize: '0.84rem',
+                        color: 'var(--text-secondary)',
+                        position: 'relative',
+                        zIndex: 5
+                    }}
+                >
+                    <span style={{ fontWeight: 500 }}>
+                        Showing <strong style={{ color: 'var(--text-primary)' }}>{startIndex + 1} - {endIndex}</strong> of <strong style={{ color: 'var(--text-primary)' }}>{totalItems}</strong>
+                        <span style={{ marginLeft: '10px', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                            (Page {safePage} of {totalPages})
+                        </span>
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <button 
+                            type="button"
+                            aria-label="Previous page"
+                            title="Previous page"
+                            onClick={() => {
+                                setCurrentPage(prev => Math.max(1, Math.min(prev, totalPages) - 1));
+                                logsTableRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            disabled={safePage <= 1}
+                            style={{
+                                border: '1px solid var(--border-glass)',
+                                background: 'var(--input-bg)',
+                                color: 'var(--text-primary)',
+                                borderRadius: '8px',
+                                padding: '6px 12px',
+                                minWidth: '36px',
+                                cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
+                                opacity: safePage <= 1 ? 0.45 : 1,
+                                fontWeight: 700,
+                                transition: 'all 0.15s ease'
+                            }}
+                        >
+                            &lt;
+                        </button>
+                        <button 
+                            type="button"
+                            aria-label="Next page"
+                            title="Next page"
+                            onClick={() => {
+                                setCurrentPage(prev => Math.min(totalPages, prev + 1));
+                                logsTableRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            disabled={safePage >= totalPages}
+                            style={{
+                                border: '1px solid var(--border-glass)',
+                                background: 'var(--input-bg)',
+                                color: 'var(--text-primary)',
+                                borderRadius: '8px',
+                                padding: '6px 12px',
+                                minWidth: '36px',
+                                cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
+                                opacity: safePage >= totalPages ? 0.45 : 1,
+                                fontWeight: 700,
+                                transition: 'all 0.15s ease'
+                            }}
+                        >
+                            &gt;
+                        </button>
+                    </div>
+                </div>
+            )}
 
             
             
@@ -5488,7 +5529,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     <div 
                         style={{
                             backgroundColor: 'var(--card-bg, #ffffff)',
-                            borderRadius: '16px',
+                            borderRadius: '12px',
                             maxWidth: '740px',
                             width: '100%',
                             maxHeight: '90vh',
@@ -5515,8 +5556,8 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                         width: '28px',
                                         height: '28px',
                                         borderRadius: '8px',
-                                        background: 'rgba(79, 70, 229, 0.12)',
-                                        color: '#4f46e5',
+                                        background: 'rgba(37, 99, 235, 0.12)',
+                                        color: '#2563EB',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -5601,15 +5642,15 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                             <div style={{
                                                 padding: '16px 20px',
                                                 borderRadius: '12px',
-                                                background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
-                                                border: '1px solid rgba(79, 70, 229, 0.2)',
+                                                background: 'linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
+                                                border: '1px solid rgba(37, 99, 235, 0.2)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 gap: '12px'
                                             }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                                                     <div>
-                                                        <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                                        <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                             {hasFieldBreakdown ? 'Total Field Working Hours' : 'Shift Working Duration'}
                                                         </div>
                                                         <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#10b981', lineHeight: 1.1, marginTop: '2px' }}>
@@ -5621,7 +5662,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                             </div>
                                                         )}
                                                     </div>
-                                                    <div style={{ display: 'flex', gap: '14px', fontSize: '0.8rem', background: 'var(--card-bg, #ffffff)', padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(79, 70, 229, 0.15)' }}>
+                                                    <div style={{ display: 'flex', gap: '14px', fontSize: '0.8rem', background: 'var(--card-bg, #ffffff)', padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(37, 99, 235, 0.15)' }}>
                                                         <div>
                                                             <div style={{ color: '#64748b', fontSize: '0.7rem' }}>Duty Started</div>
                                                             <div style={{ fontWeight: 600, color: 'var(--text-primary, #1e293b)' }}>{formatCheckInDisplay(dutyStarted)}</div>
@@ -5636,7 +5677,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
 
                                                 {/* Visited Site Chips */}
                                                 {visitsList.length > 0 && (
-                                                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', paddingTop: '8px', borderTop: '1px dashed rgba(79, 70, 229, 0.2)' }}>
+                                                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', paddingTop: '8px', borderTop: '1px dashed rgba(37, 99, 235, 0.2)' }}>
                                                         <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600, marginRight: '4px' }}>
                                                             Visited Sites ({visitsCount}):
                                                         </span>
@@ -5666,7 +5707,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                             {!hasFieldBreakdown ? (
                                                 <div style={{
                                                     padding: '14px 16px',
-                                                    borderRadius: '10px',
+                                                    borderRadius: '8px',
                                                     background: 'var(--panel-bg, #f8fafc)',
                                                     border: '1px solid var(--border-glass, #e2e8f0)',
                                                     fontSize: '0.82rem',
@@ -5824,7 +5865,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                     }}
                                                 >
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#4f46e5' }}>
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#2563EB' }}>
                                                             <i className="fa-solid fa-business-time"></i> Total Working Hours
                                                         </span>
                                                         <span style={{ fontSize: '0.7rem', color: visitsCount > 0 ? '#10b981' : '#64748b', background: visitsCount > 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(100, 116, 139, 0.1)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
@@ -5837,7 +5878,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                     <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
                                                         Geofence + Travel + Lunch
                                                     </div>
-                                                    <div style={{ fontSize: '0.74rem', color: '#4f46e5', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
+                                                    <div style={{ fontSize: '0.74rem', color: '#2563EB', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
                                                         Open Total Summary <i className="fa-solid fa-chevron-right" style={{ fontSize: '9px' }}></i>
                                                     </div>
                                                 </div>
@@ -6102,7 +6143,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                     alignItems: 'center',
                                                     background: 'var(--card-bg, #ffffff)',
                                                     padding: '16px 20px',
-                                                    borderRadius: '10px',
+                                                    borderRadius: '8px',
                                                     border: '1px solid var(--border-glass, #e2e8f0)'
                                                 }}>
                                                     <div>
@@ -6136,7 +6177,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                 gap: '12px'
                                             }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#4f46e5', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#2563EB', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                         <i className="fa-solid fa-business-time"></i> Total Working Hours Breakdown
                                                     </div>
                                                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10b981', background: 'rgba(16, 185, 129, 0.1)', padding: '4px 10px', borderRadius: '6px' }}>
@@ -6150,7 +6191,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                                             <tr style={{ background: 'var(--card-bg, #ffffff)', borderBottom: '1px solid var(--border-glass, #e2e8f0)' }}>
                                                                 <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Duty Component</th>
                                                                 <th style={{ padding: '9px 12px', fontWeight: 600, color: '#64748b' }}>Details</th>
-                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#4f46e5' }}>Duration</th>
+                                                                <th style={{ padding: '9px 12px', fontWeight: 600, color: '#2563EB' }}>Duration</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -6223,13 +6264,13 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                 style={{
                                     padding: '8px 22px',
                                     borderRadius: '8px',
-                                    background: '#4f46e5',
+                                    background: '#2563EB',
                                     color: 'white',
                                     border: 'none',
                                     fontWeight: 600,
                                     fontSize: '0.85rem',
                                     cursor: 'pointer',
-                                    boxShadow: '0 2px 4px rgba(79,70,229,0.2)'
+                                    boxShadow: '0 2px 4px rgba(37, 99, 235,0.2)'
                                 }}
                             >
                                 Close
@@ -6262,7 +6303,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                         style={{
                             background: 'var(--panel-bg, #ffffff)',
                             color: 'var(--text-primary, #1e293b)',
-                            borderRadius: '16px',
+                            borderRadius: '12px',
                             width: '100%',
                             maxWidth: '560px',
                             boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1)',
@@ -6278,15 +6319,15 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            background: 'linear-gradient(135deg, rgba(79,70,229,0.06) 0%, rgba(99,102,241,0.02) 100%)'
+                            background: 'linear-gradient(135deg, rgba(37, 99, 235,0.06) 0%, rgba(37, 99, 235,0.02) 100%)'
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                 <div style={{
                                     width: '42px',
                                     height: '42px',
                                     borderRadius: '12px',
-                                    background: '#e0e7ff',
-                                    color: '#4f46e5',
+                                    background: 'rgba(37, 99, 235, 0.12)',
+                                    color: '#2563EB',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -6306,10 +6347,10 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                 <span style={{
                                     fontWeight: 700,
-                                    color: '#4f46e5',
-                                    background: '#e0e7ff',
+                                    color: '#2563EB',
+                                    background: 'rgba(37, 99, 235, 0.12)',
                                     padding: '4px 12px',
-                                    borderRadius: '20px',
+                                    borderRadius: '9999px',
                                     fontSize: '0.8rem'
                                 }}>
                                     {selectedPunchHistory.punches ? selectedPunchHistory.punches.length : 1} { (selectedPunchHistory.punches ? selectedPunchHistory.punches.length : 1) === 1 ? 'Session' : 'Sessions' }
@@ -6353,7 +6394,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                         }}
                                     >
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                            <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                            <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                 Session #{idx + 1}
                                             </span>
                                             {sessionWorkingHours && sessionWorkingHours !== '-' ? (
@@ -6369,7 +6410,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
 
                                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                                             {/* Check In Block */}
-                                            <div style={{ background: 'var(--card-bg, #ffffff)', padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--border-glass, #e2e8f0)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                            <div style={{ background: 'var(--card-bg, #ffffff)', padding: '12px 14px', borderRadius: '8px', border: '1px solid var(--border-glass, #e2e8f0)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#10b981', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase' }}>
                                                         <i className="fa-solid fa-right-to-bracket"></i> CHECK IN
@@ -6436,7 +6477,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                             </div>
 
                                             {/* Check Out Block */}
-                                            <div style={{ background: 'var(--card-bg, #ffffff)', padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--border-glass, #e2e8f0)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                            <div style={{ background: 'var(--card-bg, #ffffff)', padding: '12px 14px', borderRadius: '8px', border: '1px solid var(--border-glass, #e2e8f0)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ef4444', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase' }}>
                                                         <i className="fa-solid fa-right-from-bracket"></i> CHECK OUT
@@ -6465,7 +6506,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                             borderTop: '1px solid var(--border-glass, #e2e8f0)',
                             background: 'var(--panel-bg, #f8fafc)',
                             display: 'flex',
-                            justify: 'space-between',
+                            justifyContent: 'space-between',
                             alignItems: 'center'
                         }}>
                             <div>
@@ -6479,13 +6520,13 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                 style={{
                                     padding: '8px 18px',
                                     borderRadius: '8px',
-                                    background: '#4f46e5',
+                                    background: '#2563EB',
                                     color: 'white',
                                     border: 'none',
                                     fontWeight: 600,
                                     fontSize: '0.85rem',
                                     cursor: 'pointer',
-                                    boxShadow: '0 2px 4px rgba(79,70,229,0.2)'
+                                    boxShadow: '0 2px 4px rgba(37, 99, 235,0.2)'
                                 }}
                             >
                                 Close

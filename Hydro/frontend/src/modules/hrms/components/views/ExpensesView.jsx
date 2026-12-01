@@ -229,7 +229,7 @@ export default function ExpensesView({ employees = [] }) {
             toast.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
             toast.style.color = '#ffffff';
             toast.style.padding = '14px 24px';
-            toast.style.borderRadius = '10px';
+            toast.style.borderRadius = '8px';
             toast.style.fontWeight = '600';
             toast.style.fontSize = '14px';
             toast.style.boxShadow = '0 10px 25px rgba(16, 185, 129, 0.4)';
@@ -605,19 +605,19 @@ window.URL.revokeObjectURL(downloadUrl);
                                 <i className="fa-solid fa-arrow-left"></i> Back to Expenses
                             </button>
                             <div>
-                                <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#1e293b', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-primary, #0F172A)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px' }}>
                                     Expense Verification & Edit
                                     <span className={`badge-status badge-${String(editStatus || selectedExpense.status || '').toLowerCase()}`}>
                                         {String(editStatus || selectedExpense.status || '').toUpperCase()}
                                     </span>
                                     {selectedExpense.actionBy && String(editStatus || selectedExpense.status || '').toLowerCase() !== 'pending' && (
-                                        <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>
-                                            by <strong style={{ color: '#4f46e5' }}>{selectedExpense.actionBy}</strong>
+                                        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted, #64748B)', fontWeight: 600 }}>
+                                            by <strong style={{ color: 'var(--accent-primary, #2563EB)' }}>{selectedExpense.actionBy}</strong>
                                         </span>
                                     )}
                                 </h3>
-                                <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#64748b' }}>
-                                    Submitted by <strong style={{ color: '#334155' }}>{getEmployeeDisplayInfo(selectedExpense).empName}</strong> <span style={{ background: '#e0e7ff', color: '#3730a3', padding: '1px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 600, marginLeft: '4px' }}>{getEmployeeDisplayInfo(selectedExpense).empCode}</span> {selectedExpense.createdAt ? `on ${formatDate(selectedExpense.createdAt)}` : ''}
+                                <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: 'var(--text-muted, #64748B)' }}>
+                                    Submitted by <strong style={{ color: 'var(--text-secondary, #475569)' }}>{getEmployeeDisplayInfo(selectedExpense).empName}</strong> <span style={{ background: 'rgba(37, 99, 235, 0.10)', color: 'var(--accent-primary, #2563EB)', padding: '1px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 600, marginLeft: '4px' }}>{getEmployeeDisplayInfo(selectedExpense).empCode}</span> {selectedExpense.createdAt ? `on ${formatDate(selectedExpense.createdAt)}` : ''}
                                 </p>
                             </div>
                         </div>
@@ -655,7 +655,7 @@ window.URL.revokeObjectURL(downloadUrl);
                     <div className="expense-split-container">
                         
                         {/* LEFT 50%: Document / Receipt Image Viewer */}
-                        <div className="glass expense-split-col" style={{ display: 'flex', flexDirection: 'column', borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)' }}>
+                        <div className="glass expense-split-col" style={{ display: 'flex', flexDirection: 'column', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)' }}>
                             {/* Viewer Toolbar */}
                             <div style={{ padding: '10px 16px', background: 'var(--table-header)', borderBottom: '1px solid var(--border-glass)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -830,7 +830,7 @@ window.URL.revokeObjectURL(downloadUrl);
                         </div>
 
                         {/* RIGHT 50%: Editable Form */}
-                        <div className="glass expense-split-col" style={{ display: 'flex', flexDirection: 'column', borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)' }}>
+                        <div className="glass expense-split-col" style={{ display: 'flex', flexDirection: 'column', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)' }}>
                             <div style={{ padding: '10px 16px', background: 'var(--table-header)', borderBottom: '1px solid var(--border-glass)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <i className="fa-solid fa-pen-to-square" style={{ color: '#60a5fa' }}></i> Edit Expense Details
@@ -1008,11 +1008,11 @@ window.URL.revokeObjectURL(downloadUrl);
                                             padding: '8px 22px', 
                                             fontSize: '0.88rem', 
                                             fontWeight: 700, 
-                                            backgroundColor: '#4f46e5', 
+                                            backgroundColor: 'var(--accent-primary, #2563EB)', 
                                             color: 'white', 
                                             border: 'none', 
                                             borderRadius: '8px', 
-                                            boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)', 
+                                            boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)', 
                                             cursor: saveLoading ? 'not-allowed' : 'pointer' 
                                         }}
                                     >
@@ -1037,7 +1037,7 @@ window.URL.revokeObjectURL(downloadUrl);
                 /* ============================================================ */
                 <>
                     {/* Top Toolbar: Tabs, Date Selectors & Search (Clean Designer UI/UX) */}
-                    <div className="glass expenses-toolbar-wrap" style={{ padding: '6px 12px', display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, borderRadius: '10px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', margin: '0 0 10px 0' }}>
+                    <div className="glass expenses-toolbar-wrap" style={{ padding: '6px 12px', display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, borderRadius: '8px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', margin: '0 0 10px 0' }}>
                         {/* Left: Unified Status Tab Group */}
                         <div className="tab-btn-group expenses-tab-group pill-tabs-scroll" style={{ margin: 0, display: 'inline-flex', gap: '3px', background: 'var(--input-bg)', padding: '3px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                             <button 
@@ -1240,7 +1240,7 @@ window.URL.revokeObjectURL(downloadUrl);
                         </div>
                     </div>
 
-                    <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '10px' }}>
+                    <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '8px' }}>
                         <div className="desktop-table-view">
                         <table id="expenses-table">
                             <thead>
@@ -1274,11 +1274,11 @@ window.URL.revokeObjectURL(downloadUrl);
                                             >
                                                 <td>{formatDate(exp.createdAt)}</td>
                                                 <td>
-                                                    <strong style={{ color: '#4f46e5', display: 'block' }}>{empName}</strong>
-                                                    <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>{empCode}</span>
+                                                    <strong style={{ color: 'var(--accent-primary, #2563EB)', display: 'block' }}>{empName}</strong>
+                                                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted, #64748B)', fontWeight: 600 }}>{empCode}</span>
                                                 </td>
                                                 <td>{exp.category}</td>
-                                                <td><strong style={{ color: '#1e293b' }}>₹{Number(exp.amount || 0).toFixed(2)}</strong></td>
+                                                <td><strong style={{ color: 'var(--text-primary, #0F172A)' }}>₹{Number(exp.amount || 0).toFixed(2)}</strong></td>
                                                 <td>{exp.description || '-'}</td>
                                             <td onClick={(e) => e.stopPropagation()}>
                                                 {exp.invoiceUrl || exp.cloudinaryUrl ? (
@@ -1312,8 +1312,8 @@ window.URL.revokeObjectURL(downloadUrl);
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-start' }}>
                                                     <span className={`badge-status badge-${String(exp.status || '').toLowerCase()}`}>{String(exp.status || '').toUpperCase()}</span>
                                                     {exp.actionBy && String(exp.status || '').toLowerCase() !== 'pending' && (
-                                                        <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
-                                                            by <strong style={{ color: '#4f46e5' }}>{exp.actionBy}</strong>
+                                                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted, #64748B)', fontWeight: 600 }}>
+                                                            by <strong style={{ color: 'var(--accent-primary, #2563EB)' }}>{exp.actionBy}</strong>
                                                         </span>
                                                     )}
                                                 </div>
@@ -1341,7 +1341,7 @@ window.URL.revokeObjectURL(downloadUrl);
                             {loading ? (
                                 <LoadingSpinner message="Loading Expense Claims & Invoices..." minHeight="180px" />
                             ) : error ? (
-                                <div className="glass" style={{ textAlign: 'center', padding: '32px 18px', borderRadius: '16px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', background: 'var(--bg-glass)' }}>
+                                <div className="glass" style={{ textAlign: 'center', padding: '32px 18px', borderRadius: '12px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', background: 'var(--bg-glass)' }}>
                                     <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#fee2e2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
                                         <i className="fa-solid fa-receipt"></i>
                                     </div>
@@ -1361,7 +1361,7 @@ window.URL.revokeObjectURL(downloadUrl);
                                     </div>
                                 </div>
                             ) : paginatedExpenses.length === 0 ? (
-                                <div className="glass" style={{ textAlign: 'center', padding: '36px 18px', borderRadius: '16px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', background: 'var(--bg-glass)' }}>
+                                <div className="glass" style={{ textAlign: 'center', padding: '36px 18px', borderRadius: '12px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', background: 'var(--bg-glass)' }}>
                                     <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
                                         <i className="fa-solid fa-receipt"></i>
                                     </div>
@@ -1475,7 +1475,7 @@ window.URL.revokeObjectURL(downloadUrl);
             {/* Add Expense Modal */}
             {showAddExpenseModal && (
                 <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
-                    <div className="modal-content glass" style={{ width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', padding: '25px', borderRadius: '14px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-lg)', position: 'relative' }}>
+                    <div className="modal-content glass" style={{ width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', padding: '25px', borderRadius: '12px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-lg)', position: 'relative' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px' }}>
                             <h3 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-primary)' }}>Add New Expense</h3>
                             <button 

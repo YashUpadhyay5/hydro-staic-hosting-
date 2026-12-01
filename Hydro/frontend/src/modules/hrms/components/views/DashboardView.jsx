@@ -3,8 +3,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import { api } from '../../services/api';
 import { getFullUrl } from '../../utils/helpers';
 import HolidayCalendarModal from './HolidayCalendarModal';
-import RegularizationPanel from './RegularizationPanel';
-import RegularizationCreditsModal from './RegularizationCreditsModal';
 
 export default function DashboardView({ employees: propEmployees = [], totalEmployees, onViewChange }) {
     const adminUser = (() => {
@@ -102,9 +100,6 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
     // Holiday Calendar Modal state
     const [showHolidayModal, setShowHolidayModal] = useState(false);
 
-    // Regularization (Registered Attendance) Modal state
-    const [showRegularizationModal, setShowRegularizationModal] = useState(false);
-
     // Fullscreen Image Lightbox Preview State
     const [previewImage, setPreviewImage] = useState(null); // { url, title, subtitle }
 
@@ -158,18 +153,18 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
             // Refresh highlights feed to show new celebration post
             fetchAnnouncements();
 
-            // Modern glassmorphism UI Toast feedback
+            // Modern enterprise UI Toast feedback
             const toast = document.createElement('div');
             toast.style.position = 'fixed';
             toast.style.bottom = '24px';
             toast.style.right = '24px';
-            toast.style.background = 'linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)';
+            toast.style.background = '#2563EB';
             toast.style.color = '#ffffff';
-            toast.style.padding = '14px 22px';
-            toast.style.borderRadius = '12px';
-            toast.style.fontSize = '14px';
-            toast.style.fontWeight = '700';
-            toast.style.boxShadow = '0 10px 25px rgba(236, 72, 153, 0.4)';
+            toast.style.padding = '12px 18px';
+            toast.style.borderRadius = '8px';
+            toast.style.fontSize = '13.5px';
+            toast.style.fontWeight = '600';
+            toast.style.boxShadow = '0 8px 24px rgba(37, 99, 235, 0.28)';
             toast.style.zIndex = '99999';
             toast.style.display = 'flex';
             toast.style.alignItems = 'center';
@@ -776,25 +771,20 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
 
     const getBadgeStyle = (cat) => {
         const catUpper = (cat || '').toUpperCase();
-        if (catUpper.includes('OVERDUE')) {
-            return { color: '#ef4444', bg: 'rgba(239, 68, 68, 0.08)', border: 'rgba(239, 68, 68, 0.25)', icon: '⚠️' };
+        // Semantic Organization Highlights mapping with subtle, restrained tints & consistent weights
+        if (catUpper.includes('OVERDUE') || catUpper.includes('URGENT')) {
+            return { color: '#DC2626', bg: 'rgba(220, 38, 38, 0.06)', border: 'rgba(220, 38, 38, 0.22)', pillBg: 'rgba(220, 38, 38, 0.12)', icon: '🚨' };
         }
-        if (catUpper.includes('EXTENDED')) {
-            return { color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.08)', border: 'rgba(245, 158, 11, 0.25)', icon: '⏳' };
+        if (catUpper.includes('IMPORTANT') || catUpper.includes('OUTSIDE_GEOFENCE') || catUpper.includes('GEOFENCE') || catUpper.includes('EXTENDED') || catUpper.includes('WARN') || catUpper.includes('ALERT')) {
+            return { color: '#D97706', bg: 'rgba(217, 119, 6, 0.06)', border: 'rgba(217, 119, 6, 0.22)', pillBg: 'rgba(217, 119, 6, 0.12)', icon: '⚠️' };
         }
-        if (catUpper.includes('OUTSIDE_GEOFENCE') || catUpper.includes('GEOFENCE')) {
-            return { color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.08)', border: 'rgba(245, 158, 11, 0.25)', icon: '⚠️' };
+        if (catUpper.includes('HOLIDAY')) {
+            return { color: '#0D9488', bg: 'rgba(13, 148, 136, 0.06)', border: 'rgba(13, 148, 136, 0.22)', pillBg: 'rgba(13, 148, 136, 0.12)', icon: '🌴' };
         }
         if (catUpper.includes('FCM') || catUpper.includes('SYSTEM')) {
-            return { color: '#10b981', bg: 'rgba(16, 185, 129, 0.08)', border: 'rgba(16, 185, 129, 0.2)', icon: '🟢' };
+            return { color: '#0284C7', bg: 'rgba(2, 132, 199, 0.06)', border: 'rgba(2, 132, 199, 0.22)', pillBg: 'rgba(2, 132, 199, 0.12)', icon: '💠' };
         }
-        if (catUpper.includes('HOLIDAY') || catUpper.includes('ALERT') || catUpper.includes('WARN')) {
-            return { color: '#d97706', bg: 'rgba(245, 158, 11, 0.08)', border: 'rgba(245, 158, 11, 0.2)', icon: '⚠️' };
-        }
-        if (catUpper.includes('URGENT') || catUpper.includes('IMPORTANT')) {
-            return { color: '#ef4444', bg: 'rgba(239, 68, 68, 0.08)', border: 'rgba(239, 68, 68, 0.2)', icon: '🚨' };
-        }
-        return { color: '#6366f1', bg: 'rgba(99, 102, 241, 0.08)', border: 'rgba(99, 102, 241, 0.2)', icon: '📢' };
+        return { color: '#2563EB', bg: 'rgba(37, 99, 235, 0.06)', border: 'rgba(37, 99, 235, 0.22)', pillBg: 'rgba(37, 99, 235, 0.12)', icon: '📢' };
     };
 
     // Filter dynamic combined feeds
@@ -814,162 +804,149 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
 
     const currentFeedItems = getFilteredFeed();
 
+    const statCards = [
+        {
+            key: 'workforce',
+            label: 'Total Workforce',
+            value: workforceCount > 0 ? workforceCount : ((totalEmployees && totalEmployees > 0) ? totalEmployees : '--'),
+            icon: 'fa-users',
+            accent: '#2563EB',
+            iconBg: 'rgba(37, 99, 235, 0.10)',
+            iconBorder: 'rgba(37, 99, 235, 0.22)',
+            onClick: () => onViewChange('employees-view')
+        },
+        {
+            key: 'present',
+            label: 'Present Today',
+            value: todayCount,
+            icon: 'fa-clock',
+            accent: '#16A34A',
+            iconBg: 'rgba(22, 163, 74, 0.10)',
+            iconBorder: 'rgba(22, 163, 74, 0.22)',
+            title: 'Click to view all employees present today',
+            onClick: () => {
+                setShowPresentModal(true);
+                if (todayAttendance.length === 0) fetchDetailedAttendance();
+            }
+        },
+        {
+            key: 'leaves',
+            label: 'Pending Leaves',
+            value: pendingLeavesCount,
+            icon: 'fa-file-signature',
+            accent: '#D97706',
+            iconBg: 'rgba(217, 119, 6, 0.10)',
+            iconBorder: 'rgba(217, 119, 6, 0.22)',
+            onClick: () => onViewChange('leaves-view')
+        },
+        {
+            key: 'holidays',
+            label: 'Holidays',
+            value: holidays.length,
+            icon: 'fa-calendar-days',
+            accent: '#7C3AED',
+            iconBg: 'rgba(124, 58, 237, 0.10)',
+            iconBorder: 'rgba(124, 58, 237, 0.22)',
+            title: 'Click to view & manage Location Holiday Calendars',
+            onClick: () => setShowHolidayModal(true)
+        },
+        {
+            key: 'regularization',
+            label: 'Regularization',
+            value: regularizationCount,
+            icon: 'fa-sliders',
+            accent: '#0284C7',
+            iconBg: 'rgba(2, 132, 199, 0.10)',
+            iconBorder: 'rgba(2, 132, 199, 0.22)',
+            title: 'Click to view & edit non-1.0 registered attendance records',
+            onClick: () => onViewChange('regularization-view')
+        }
+    ];
+
     return (
         <div id="dashboard-view" className="view active" style={{ display: 'flex', flexDirection: 'column', gap: '16px', animation: 'fadeIn 0.5s ease-out' }}>
             
-            {/* Welcome & Stats Section */}
+            {/* Stats Section */}
             <div>
-                {/* Header Section */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <h2 style={{ fontSize: '24px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>
-                        Welcome Back, Admin
-                    </h2>
-                </div>
-
             {/* Stats Overview Grid */}
-            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(205px, 1fr))', gap: '16px' }}>
-                <div className="stat-card glass" onClick={() => onViewChange('employees-view')} style={{ cursor: 'pointer', padding: '22px 24px', display: 'flex', alignItems: 'center', gap: '20px', borderRadius: '20px', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)', boxShadow: 'var(--shadow-md)', transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-                    <div className="stat-icon" style={{ background: '#2563eb', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.25)' }}>
-                        <i className="fa-solid fa-users"></i>
+            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(168px, 1fr))', gap: '12px' }}>
+                {statCards.map((card) => (
+                    <div
+                        key={card.key}
+                        className="stat-card glass"
+                        onClick={card.onClick}
+                        title={card.title}
+                        style={{
+                            cursor: 'pointer',
+                            padding: '14px 16px',
+                            minHeight: '72px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '12px',
+                            borderRadius: '12px',
+                            border: '1px solid var(--border-glass)',
+                            background: 'var(--bg-glass)',
+                            boxShadow: 'var(--shadow-sm)',
+                            transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                        }}
+                    >
+                        <div
+                            className="stat-icon"
+                            style={{
+                                background: card.iconBg,
+                                border: `1px solid ${card.iconBorder}`,
+                                color: card.accent,
+                                width: '38px',
+                                height: '38px',
+                                borderRadius: '8px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '15px',
+                                flexShrink: 0
+                            }}
+                        >
+                            <i className={`fa-solid ${card.icon}`}></i>
+                        </div>
+                        <div className="stat-details" style={{ minWidth: 0 }}>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '3px', lineHeight: 1.2 }}>
+                                {card.label}
+                            </p>
+                            <h3 style={{ fontSize: '21px', fontWeight: '700', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.3px', lineHeight: 1.15 }}>
+                                {card.value}
+                            </h3>
+                        </div>
                     </div>
-                    <div className="stat-details">
-                        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Total Workforce</p>
-                        <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{workforceCount > 0 ? workforceCount : ((totalEmployees && totalEmployees > 0) ? totalEmployees : '--')}</h3>
-                    </div>
-                </div>
-
-                <div 
-                    className="stat-card glass" 
-                    onClick={() => { 
-                        setShowPresentModal(true); 
-                        if (todayAttendance.length === 0) fetchDetailedAttendance(); 
-                    }} 
-                    style={{ 
-                        cursor: 'pointer', 
-                        padding: '22px 24px', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '20px', 
-                        borderRadius: '20px', 
-                        border: '1px solid var(--border-glass)', 
-                        background: 'var(--bg-glass)', 
-                        boxShadow: 'var(--shadow-md)', 
-                        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' 
-                    }}
-                    title="Click to view all employees present today"
-                >
-                    <div className="stat-icon" style={{ background: '#10b981', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)' }}>
-                        <i className="fa-solid fa-clock"></i>
-                    </div>
-                    <div className="stat-details">
-                        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Present Today</p>
-                        <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{todayCount}</h3>
-                    </div>
-                </div>
-
-                <div className="stat-card glass" onClick={() => onViewChange('leaves-view')} style={{ cursor: 'pointer', padding: '22px 24px', display: 'flex', alignItems: 'center', gap: '20px', borderRadius: '20px', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)', boxShadow: 'var(--shadow-md)', transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-                    <div className="stat-icon" style={{ background: '#f59e0b', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(245, 158, 11, 0.25)' }}>
-                        <i className="fa-solid fa-file-signature"></i>
-                    </div>
-                    <div className="stat-details">
-                        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Pending Leaves</p>
-                        <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{pendingLeavesCount}</h3>
-                    </div>
-                </div>
-
-                <div className="stat-card glass" onClick={() => onViewChange('expenses-view')} style={{ cursor: 'pointer', padding: '22px 24px', display: 'flex', alignItems: 'center', gap: '20px', borderRadius: '20px', border: '1px solid var(--border-glass)', background: 'var(--bg-glass)', boxShadow: 'var(--shadow-md)', transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-                    <div className="stat-icon" style={{ background: '#ef4444', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.25)' }}>
-                        <i className="fa-solid fa-receipt"></i>
-                    </div>
-                    <div className="stat-details">
-                        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Pending Expenses</p>
-                        <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{pendingExpensesCount}</h3>
-                    </div>
-                </div>
-
-                {/* 5th Stat Card: Holidays */}
-                <div 
-                    className="stat-card glass" 
-                    onClick={() => setShowHolidayModal(true)} 
-                    style={{ 
-                        cursor: 'pointer', 
-                        padding: '22px 24px', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '20px', 
-                        borderRadius: '20px', 
-                        border: '1px solid var(--border-glass)', 
-                        background: 'var(--bg-glass)', 
-                        boxShadow: 'var(--shadow-md)', 
-                        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' 
-                    }}
-                    title="Click to view & manage Location Holiday Calendars"
-                >
-                    <div className="stat-icon" style={{ background: 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(139, 92, 246, 0.25)' }}>
-                        <i className="fa-solid fa-calendar-days"></i>
-                    </div>
-                    <div className="stat-details">
-                        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Holidays</p>
-                        <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{holidays.length}</h3>
-                    </div>
-                </div>
-
-                {/* 6th Stat Card: Regularization (Non-1.0 Registered Attendance) */}
-                <div 
-                    className="stat-card glass" 
-                    onClick={() => setShowRegularizationModal(true)} 
-                    style={{ 
-                        cursor: 'pointer', 
-                        padding: '22px 24px', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '20px', 
-                        borderRadius: '20px', 
-                        border: '1px solid var(--border-glass)', 
-                        background: 'var(--bg-glass)', 
-                        boxShadow: 'var(--shadow-md)', 
-                        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)' 
-                    }}
-                    title="Click to view & edit non-1.0 registered attendance records"
-                >
-                    <div className="stat-icon" style={{ background: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', color: '#fff', width: '56px', height: '56px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(14, 165, 233, 0.25)' }}>
-                        <i className="fa-solid fa-sliders"></i>
-                    </div>
-                    <div className="stat-details">
-                        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>Regularization</p>
-                        <h3 style={{ fontSize: '30px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px' }}>{regularizationCount}</h3>
-                    </div>
-                </div>
+                ))}
             </div>
             </div>
 
             {/* Quick Actions & Activity Layout */}
-            <div className="responsive-split-grid dashboard-split-container">
+            <div className="dashboard-split-container" style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                 
-                {/* Left Column: Organization Highlights & Feeds (Announcements, Birthdays, Holidays) */}
-                <div className="glass dashboard-highlights-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', borderRadius: '20px', boxShadow: 'var(--shadow-md)' }}>
+                {/* Organization Highlights & Feeds (Announcements, Birthdays, Holidays) */}
+                <div className="glass dashboard-highlights-card" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', borderRadius: '12px', boxShadow: 'var(--shadow-md)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                        <h3 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <i className="fa-solid fa-bullhorn" style={{ color: '#2563eb' }}></i> Organization Highlights
+                        <h3 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <i className="fa-solid fa-bullhorn" style={{ color: 'var(--accent-primary, #2563EB)' }}></i> Organization Highlights
                         </h3>
                         
                         {!isTrackingManager && (
                             <button
                                 onClick={() => setShowModal(true)}
+                                className="btn btn-primary"
                                 style={{
-                                    padding: '10px 18px',
-                                    borderRadius: '12px',
-                                    background: '#2563eb',
-                                    color: 'white',
+                                    padding: '8px 16px',
+                                    borderRadius: '8px',
+                                    background: 'var(--accent-primary, #2563EB)',
+                                    color: '#ffffff',
                                     border: 'none',
                                     fontSize: '13px',
-                                    fontWeight: '700',
+                                    fontWeight: '600',
                                     cursor: 'pointer',
                                     display: 'flex',
                                     alignItems: 'center',
-                                    gap: '6px',
-                                    boxShadow: '0 4px 14px rgba(37, 99, 235, 0.25)',
-                                    transition: 'all 0.2s ease'
+                                    gap: '6px'
                                 }}
                             >
                                 <i className="fa-solid fa-plus"></i> Post Announcement
@@ -979,70 +956,33 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
 
                     {/* Filter Tabs / Pills */}
                     <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px', overflowX: 'auto' }}>
-                        <button
-                            onClick={() => setActiveTab('ALL')}
-                            style={{
-                                padding: '7px 16px',
-                                borderRadius: '20px',
-                                border: '1px solid ' + (activeTab === 'ALL' ? '#2563eb' : 'var(--border-glass)'),
-                                fontSize: '12px',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                background: activeTab === 'ALL' ? '#2563eb' : 'var(--bg-glass)',
-                                color: activeTab === 'ALL' ? 'white' : 'var(--text-secondary)',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            🌟 All Highlights
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('ANNOUNCEMENTS')}
-                            style={{
-                                padding: '7px 16px',
-                                borderRadius: '20px',
-                                border: '1px solid ' + (activeTab === 'ANNOUNCEMENTS' ? '#2563eb' : 'var(--border-glass)'),
-                                fontSize: '12px',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                background: activeTab === 'ANNOUNCEMENTS' ? '#2563eb' : 'var(--bg-glass)',
-                                color: activeTab === 'ANNOUNCEMENTS' ? 'white' : 'var(--text-secondary)',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            📢 Announcements ({announcements.length})
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('BIRTHDAYS')}
-                            style={{
-                                padding: '7px 16px',
-                                borderRadius: '20px',
-                                border: '1px solid ' + (activeTab === 'BIRTHDAYS' ? '#2563eb' : 'var(--border-glass)'),
-                                fontSize: '12px',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                background: activeTab === 'BIRTHDAYS' ? '#2563eb' : 'var(--bg-glass)',
-                                color: activeTab === 'BIRTHDAYS' ? 'white' : 'var(--text-secondary)',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            🎂 Birthdays ({birthdays.length})
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('HOLIDAYS')}
-                            style={{
-                                padding: '7px 16px',
-                                borderRadius: '20px',
-                                border: '1px solid ' + (activeTab === 'HOLIDAYS' ? '#2563eb' : 'var(--border-glass)'),
-                                fontSize: '12px',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                background: activeTab === 'HOLIDAYS' ? '#2563eb' : 'var(--bg-glass)',
-                                color: activeTab === 'HOLIDAYS' ? 'white' : 'var(--text-secondary)',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            🌴 Holidays ({holidays.length})
-                        </button>
+                        {[
+                            { key: 'ALL', label: '🌟 All Highlights' },
+                            { key: 'ANNOUNCEMENTS', label: `📢 Announcements (${announcements.length})` },
+                            { key: 'BIRTHDAYS', label: `🎂 Birthdays (${birthdays.length})` },
+                            { key: 'HOLIDAYS', label: `🌴 Holidays (${holidays.length})` }
+                        ].map((tab) => {
+                            const isActive = activeTab === tab.key;
+                            return (
+                                <button
+                                    key={tab.key}
+                                    onClick={() => setActiveTab(tab.key)}
+                                    style={{
+                                        padding: '7px 14px',
+                                        borderRadius: '9999px',
+                                        border: '1px solid ' + (isActive ? 'var(--accent-primary, #2563EB)' : 'var(--border-glass)'),
+                                        fontSize: '12px',
+                                        fontWeight: '600',
+                                        cursor: 'pointer',
+                                        background: isActive ? 'var(--accent-primary, #2563EB)' : 'var(--bg-glass)',
+                                        color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                                        transition: 'all 0.15s ease'
+                                    }}
+                                >
+                                    {tab.label}
+                                </button>
+                            );
+                        })}
                     </div>
 
                     {/* Date Selector Filter Bar for Full-Day Notifications */}
@@ -1053,14 +993,14 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                         flexWrap: 'wrap',
                         gap: '10px',
                         padding: '8px 14px',
-                        borderRadius: '12px',
-                        background: 'var(--bg-glass, rgba(255,255,255,0.03))',
-                        border: '1px solid var(--border-glass, #334155)',
+                        borderRadius: '8px',
+                        background: 'var(--input-bg)',
+                        border: '1px solid var(--border-glass)',
                         fontSize: '12px'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            <span style={{ fontWeight: 700, color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <i className="fa-regular fa-calendar-days" style={{ color: '#2563eb' }}></i> Filter by Date:
+                            <span style={{ fontWeight: 600, color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <i className="fa-regular fa-calendar-days" style={{ color: 'var(--accent-primary, #2563EB)' }}></i> Filter by Date:
                             </span>
                             
                             {/* Quick Filter: Today (Full Day) */}
@@ -1070,13 +1010,13 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                 style={{
                                     padding: '4px 12px',
                                     borderRadius: '8px',
-                                    border: '1px solid ' + (notifDate === getTodayDateStr() ? '#2563eb' : 'var(--border-glass)'),
-                                    background: notifDate === getTodayDateStr() ? '#2563eb' : 'transparent',
+                                    border: '1px solid ' + (notifDate === getTodayDateStr() ? 'var(--accent-primary, #2563EB)' : 'var(--border-glass)'),
+                                    background: notifDate === getTodayDateStr() ? 'var(--accent-primary, #2563EB)' : 'transparent',
                                     color: notifDate === getTodayDateStr() ? '#ffffff' : 'var(--text-primary)',
-                                    fontWeight: 700,
-                                    fontSize: '11px',
+                                    fontWeight: 600,
+                                    fontSize: '11.5px',
                                     cursor: 'pointer',
-                                    transition: 'all 0.2s'
+                                    transition: 'all 0.15s ease'
                                 }}
                             >
                                 Today (Full Day)
@@ -1089,13 +1029,13 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                 style={{
                                     padding: '4px 12px',
                                     borderRadius: '8px',
-                                    border: '1px solid ' + (notifDate === getYesterdayDateStr() ? '#2563eb' : 'var(--border-glass)'),
-                                    background: notifDate === getYesterdayDateStr() ? '#2563eb' : 'transparent',
+                                    border: '1px solid ' + (notifDate === getYesterdayDateStr() ? 'var(--accent-primary, #2563EB)' : 'var(--border-glass)'),
+                                    background: notifDate === getYesterdayDateStr() ? 'var(--accent-primary, #2563EB)' : 'transparent',
                                     color: notifDate === getYesterdayDateStr() ? '#ffffff' : 'var(--text-primary)',
-                                    fontWeight: 700,
-                                    fontSize: '11px',
+                                    fontWeight: 600,
+                                    fontSize: '11.5px',
                                     cursor: 'pointer',
-                                    transition: 'all 0.2s'
+                                    transition: 'all 0.15s ease'
                                 }}
                             >
                                 Yesterday
@@ -1114,10 +1054,10 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                         padding: '4px 10px',
                                         borderRadius: '8px',
                                         border: '1px solid var(--border-glass)',
-                                        background: 'var(--input-bg)',
+                                        background: 'var(--bg-glass)',
                                         color: 'var(--text-primary)',
-                                        fontSize: '11px',
-                                        fontWeight: 700,
+                                        fontSize: '11.5px',
+                                        fontWeight: 600,
                                         outline: 'none',
                                         cursor: 'pointer'
                                     }}
@@ -1128,18 +1068,18 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                         {/* Day Stream Summary Badge */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <span style={{
-                                background: 'rgba(16, 185, 129, 0.12)',
-                                color: '#10b981',
+                                background: 'rgba(37, 99, 235, 0.10)',
+                                color: 'var(--accent-primary, #2563EB)',
                                 padding: '3px 10px',
-                                borderRadius: '12px',
-                                fontWeight: 800,
+                                borderRadius: '9999px',
+                                fontWeight: 600,
                                 fontSize: '11px',
-                                border: '1px solid rgba(16, 185, 129, 0.25)',
+                                border: '1px solid rgba(37, 99, 235, 0.22)',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '5px'
                             }}>
-                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent-primary, #2563EB)' }}></span>
                                 {announcements.length} Notification{announcements.length !== 1 ? 's' : ''}
                             </span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -1149,7 +1089,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                     </div>
                     
                     {/* Feed Cards Scroll Area */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '440px', overflowY: 'auto', paddingRight: '4px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '440px', overflowY: 'auto', paddingRight: '4px' }}>
                         {loadingHighlights ? (
                             <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
                                 <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '20px', marginBottom: '8px' }}></i>
@@ -1165,33 +1105,33 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                 const feedType = item.feedType || (item.type && item.type.includes('Holiday') ? 'HOLIDAY' : item.category ? 'ANNOUNCEMENT' : 'BIRTHDAY');
 
                                 // -------------------------------------------------------------
-                                // 1. BIRTHDAY FEED CARD
+                                // 1. BIRTHDAY FEED CARD (Violet: 0.06 bg, 0.22 border, 0.12 tint)
                                 // -------------------------------------------------------------
                                 if (feedType === 'BIRTHDAY') {
                                     return (
                                         <div key={`bday-${item.id}-${idx}`} style={{
-                                            padding: '16px',
-                                            borderRadius: '14px',
-                                            background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%)',
-                                            border: '1px solid rgba(236, 72, 153, 0.2)',
+                                            padding: '14px 16px',
+                                            borderRadius: '12px',
+                                            background: 'rgba(124, 58, 237, 0.06)',
+                                            border: '1px solid rgba(124, 58, 237, 0.22)',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            justify: 'space-between',
+                                            justifyContent: 'space-between',
                                             gap: '14px'
                                         }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                                                 <div style={{
-                                                    width: '46px',
-                                                    height: '46px',
+                                                    width: '40px',
+                                                    height: '40px',
                                                     borderRadius: '50%',
-                                                    background: 'linear-gradient(135deg, #ec4899 0%, #a855f7 100%)',
-                                                    color: 'white',
+                                                    background: 'rgba(124, 58, 237, 0.12)',
+                                                    border: '1px solid rgba(124, 58, 237, 0.24)',
+                                                    color: '#7C3AED',
                                                     display: 'flex',
                                                     alignItems: 'center',
-                                                    justify: 'center',
-                                                    fontWeight: '800',
-                                                    fontSize: '18px',
-                                                    boxShadow: '0 4px 10px rgba(236, 72, 153, 0.3)'
+                                                    justifyContent: 'center',
+                                                    fontWeight: '700',
+                                                    fontSize: '16px'
                                                 }}>
                                                     {item.avatar && getFullUrl(item.avatar) ? (
                                                         <img 
@@ -1207,7 +1147,6 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                                     e.currentTarget.nextSibling.style.display = 'inline';
                                                                 }
                                                             }}
-                                                            style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} 
                                                         />
                                                     ) : null}
                                                     <span style={{ display: (item.avatar && getFullUrl(item.avatar)) ? 'none' : 'inline' }}>
@@ -1216,10 +1155,10 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                 </div>
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                        <span style={{ fontSize: '11px', fontWeight: '800', color: '#ec4899', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                                            🎂 UPCOMING BIRTHDAY
+                                                        <span style={{ fontSize: '11px', fontWeight: '700', color: '#7C3AED', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                                            🎂 Upcoming Birthday
                                                         </span>
-                                                        <span style={{ background: '#ec4899', color: 'white', padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '800' }}>
+                                                        <span style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', border: '1px solid rgba(124, 58, 237, 0.24)', padding: '2px 8px', borderRadius: '9999px', fontSize: '10px', fontWeight: '700' }}>
                                                             {item.timeLabel}
                                                         </span>
                                                     </div>
@@ -1232,19 +1171,18 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                 onClick={() => handleWishBirthday(item)}
                                                 disabled={wishingEmpId === (item.id || item.name)}
                                                 style={{
-                                                    padding: '8px 14px',
+                                                    padding: '7px 14px',
                                                     borderRadius: '8px',
-                                                    background: 'linear-gradient(135deg, #ec4899 0%, #a855f7 100%)',
-                                                    color: 'white',
-                                                    border: 'none',
+                                                    background: 'rgba(124, 58, 237, 0.12)',
+                                                    color: '#7C3AED',
+                                                    border: '1px solid rgba(124, 58, 237, 0.26)',
                                                     fontSize: '12px',
-                                                    fontWeight: '700',
+                                                    fontWeight: '600',
                                                     cursor: wishingEmpId === (item.id || item.name) ? 'not-allowed' : 'pointer',
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     gap: '6px',
                                                     whiteSpace: 'nowrap',
-                                                    boxShadow: '0 4px 12px rgba(236, 72, 153, 0.3)',
                                                     transition: 'all 0.2s ease',
                                                     opacity: wishingEmpId === (item.id || item.name) ? 0.7 : 1
                                                 }}
@@ -1260,38 +1198,38 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                 }
 
                                 // -------------------------------------------------------------
-                                // 2. HOLIDAY / FESTIVAL FEED CARD
+                                // 2. HOLIDAY / FESTIVAL FEED CARD (Teal: 0.06 bg, 0.22 border, 0.12 tint)
                                 // -------------------------------------------------------------
                                 if (feedType === 'HOLIDAY') {
                                     return (
                                         <div key={`hol-${item.id}-${idx}`} style={{
-                                            padding: '16px',
-                                            borderRadius: '14px',
-                                            background: item.bg || 'rgba(249, 115, 22, 0.08)',
-                                            border: `1px solid ${item.color || '#f97316'}33`,
+                                            padding: '14px 16px',
+                                            borderRadius: '12px',
+                                            background: 'rgba(13, 148, 136, 0.06)',
+                                            border: '1px solid rgba(13, 148, 136, 0.22)',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            justify: 'space-between',
+                                            justifyContent: 'space-between',
                                             gap: '14px'
                                         }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                                                 <div style={{
-                                                    width: '46px',
-                                                    height: '46px',
-                                                    borderRadius: '12px',
-                                                    background: item.color || '#f97316',
-                                                    color: 'white',
+                                                    width: '40px',
+                                                    height: '40px',
+                                                    borderRadius: '8px',
+                                                    background: 'rgba(13, 148, 136, 0.12)',
+                                                    border: '1px solid rgba(13, 148, 136, 0.24)',
+                                                    color: '#0D9488',
                                                     display: 'flex',
                                                     alignItems: 'center',
-                                                    justify: 'center',
-                                                    fontSize: '22px',
-                                                    boxShadow: '0 4px 10px rgba(0,0,0,0.15)'
+                                                    justifyContent: 'center',
+                                                    fontSize: '18px'
                                                 }}>
                                                     🏖️
                                                 </div>
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                        <span style={{ fontSize: '11px', fontWeight: '800', color: item.color || '#f97316', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                                        <span style={{ fontSize: '11px', fontWeight: '700', color: '#0D9488', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                             {item.type || 'HOLIDAY'}
                                                         </span>
                                                     </div>
@@ -1301,12 +1239,13 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                             </div>
 
                                             <span style={{
-                                                padding: '6px 12px',
-                                                borderRadius: '20px',
-                                                background: item.color || '#f97316',
-                                                color: 'white',
+                                                padding: '4px 12px',
+                                                borderRadius: '9999px',
+                                                background: 'rgba(13, 148, 136, 0.12)',
+                                                border: '1px solid rgba(13, 148, 136, 0.24)',
+                                                color: '#0D9488',
                                                 fontSize: '11px',
-                                                fontWeight: '800',
+                                                fontWeight: '700',
                                                 whiteSpace: 'nowrap'
                                             }}>
                                                 {item.countdown}
@@ -1322,8 +1261,8 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                 const isGeofenceAlert = item.category === 'OUTSIDE_GEOFENCE' || (item.title && item.title.includes('Geofence'));
                                 return (
                                     <div key={`ann-${item.id}-${idx}`} style={{
-                                        padding: '16px',
-                                        borderRadius: '14px',
+                                        padding: '14px 16px',
+                                        borderRadius: '12px',
                                         background: styleInfo.bg,
                                         border: `1px solid ${styleInfo.border}`,
                                         display: 'flex',
@@ -1332,18 +1271,18 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                     }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                                <span style={{ fontSize: '11px', fontWeight: '800', color: styleInfo.color, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                                <span style={{ fontSize: '11px', fontWeight: '700', color: styleInfo.color, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                     {styleInfo.icon} {item.category}
                                                 </span>
                                                 {item.recipient && (
                                                     <span style={{ 
                                                         fontSize: '11px', 
                                                         fontWeight: '700', 
-                                                        background: 'rgba(99, 102, 241, 0.15)', 
-                                                        color: '#818cf8', 
+                                                        background: styleInfo.pillBg, 
+                                                        color: styleInfo.color, 
                                                         padding: '2px 8px', 
-                                                        borderRadius: '12px', 
-                                                        border: '1px solid rgba(99, 102, 241, 0.3)',
+                                                        borderRadius: '9999px', 
+                                                        border: `1px solid ${styleInfo.border}`,
                                                         display: 'inline-flex',
                                                         alignItems: 'center',
                                                         gap: '4px'
@@ -1355,7 +1294,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                             <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>{item.time}</span>
                                         </div>
                                         {item.breach && (
-                                            <div style={{ fontSize: '11px', color: '#f59e0b', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                            <div style={{ fontSize: '11px', color: styleInfo.color, fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                 <i className="fa-solid fa-location-dot"></i> Breached Boundary: <b>{item.breach}</b>
                                             </div>
                                         )}
@@ -1369,11 +1308,6 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                             })
                         )}
                     </div>
-                </div>
-
-                {/* Right Column: attendance regularization requests */}
-                <div className="dashboard-regularization-wrapper">
-                    <RegularizationPanel />
                 </div>
 
             </div>
@@ -1390,17 +1324,17 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                     backdropFilter: 'blur(5px)',
                     display: 'flex',
                     alignItems: 'center',
-                    justify: 'center',
+                    justifyContent: 'center',
                     zIndex: 99999
                 }}>
                     <div style={{
-                        background: 'var(--bg-panel, #1e293b)',
-                        border: '1px solid var(--border-glass, #334155)',
-                        borderRadius: '16px',
-                        padding: '28px',
+                        background: 'var(--panel-bg, #ffffff)',
+                        border: '1px solid var(--border-glass)',
+                        borderRadius: '12px',
+                        padding: '24px',
                         width: '450px',
                         maxWidth: '90%',
-                        boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
+                        boxShadow: 'var(--shadow-lg)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '20px'
@@ -1497,7 +1431,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                     <div 
                         style={{
                             background: 'var(--bg-glass)',
-                            borderRadius: '24px',
+                            borderRadius: '12px',
                             maxWidth: '680px',
                             width: '100%',
                             maxHeight: '85vh',
@@ -1510,17 +1444,17 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Modal Header */}
-                        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--table-header)' }}>
+                        <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--table-header)' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#ecfdf5', border: '1px solid rgba(16, 185, 129, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', fontSize: '20px' }}>
+                                <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(22, 163, 74, 0.10)', border: '1px solid rgba(22, 163, 74, 0.22)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#16A34A', fontSize: '18px' }}>
                                     <i className="fa-solid fa-user-check"></i>
                                 </div>
                                 <div>
-                                    <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.2px' }}>
                                         Present Employees Today
                                     </h3>
                                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>
-                                        {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })} • <b style={{ color: '#10b981' }}>{todayAttendance.length || todayCount} Staff Present</b>
+                                        {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })} • <b style={{ color: '#16A34A' }}>{todayAttendance.length || todayCount} Staff Present</b>
                                     </span>
                                 </div>
                             </div>
@@ -1532,9 +1466,9 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                         height: '32px', 
                                         padding: '0 12px', 
                                         borderRadius: '8px', 
-                                        background: 'rgba(37, 99, 235, 0.1)', 
-                                        border: '1px solid rgba(37, 99, 235, 0.25)', 
-                                        color: '#2563eb', 
+                                        background: 'rgba(37, 99, 235, 0.10)', 
+                                        border: '1px solid rgba(37, 99, 235, 0.24)', 
+                                        color: 'var(--accent-primary, #2563EB)', 
                                         display: 'flex', 
                                         alignItems: 'center', 
                                         gap: '6px', 
@@ -1563,7 +1497,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                     placeholder="Search present employee by name or designation..."
                                     value={presentSearchTerm}
                                     onChange={(e) => setPresentSearchTerm(e.target.value)}
-                                    style={{ width: '100%', padding: '10px 14px 10px 38px', borderRadius: '10px', border: '1px solid var(--border-glass)', background: 'var(--bg-dark)', fontSize: '13.5px', color: 'var(--text-primary)', outline: 'none' }}
+                                    style={{ width: '100%', padding: '10px 14px 10px 38px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--bg-dark)', fontSize: '13.5px', color: 'var(--text-primary)', outline: 'none' }}
                                 />
                             </div>
                         </div>
@@ -1623,7 +1557,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                             key={item.id || item.userId || `present-${index}`}
                                             style={{
                                                 padding: '14px 18px',
-                                                borderRadius: '14px',
+                                                borderRadius: '12px',
                                                 border: '1px solid var(--border-glass)',
                                                 background: 'var(--input-bg)',
                                                 display: 'flex',
@@ -1640,7 +1574,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                         alt={empName}
                                                         onClick={() => setPreviewImage({ url: photoUrl, title: empName, subtitle: empCode ? `${empCode} • ${jobTitleText}` : jobTitleText })}
                                                         title="Click to view full photo in same tab"
-                                                        style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #2563eb', flexShrink: 0, cursor: 'pointer' }}
+                                                        style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--accent-primary, #2563EB)', flexShrink: 0, cursor: 'pointer' }}
                                                         onError={(e) => {
                                                             e.currentTarget.onerror = null;
                                                             e.currentTarget.style.display = 'none';
@@ -1648,17 +1582,16 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                                 e.currentTarget.nextSibling.style.display = 'flex';
                                                             }
                                                         }}
-                                                        style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #2563eb', flexShrink: 0 }}
                                                     />
                                                 ) : null}
-                                                <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#2563eb', color: '#ffffff', display: photoUrl ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '15px', flexShrink: 0 }}>
+                                                <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#2563EB', color: '#ffffff', display: photoUrl ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '15px', flexShrink: 0 }}>
                                                     {empName.charAt(0).toUpperCase()}
                                                 </div>
                                                 <div>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                        <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>{empName}</h4>
+                                                        <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 700, color: 'var(--text-primary)' }}>{empName}</h4>
                                                         {empCode && (
-                                                            <span style={{ fontSize: '11px', color: '#2563eb', fontWeight: 600, background: 'rgba(37, 99, 235, 0.1)', padding: '1px 6px', borderRadius: '4px', border: '1px solid rgba(37, 99, 235, 0.2)' }}>
+                                                            <span style={{ fontSize: '11px', color: 'var(--accent-primary, #2563EB)', fontWeight: 600, background: 'rgba(37, 99, 235, 0.1)', padding: '1px 6px', borderRadius: '4px', border: '1px solid rgba(37, 99, 235, 0.22)' }}>
                                                                 {empCode}
                                                             </span>
                                                         )}
@@ -1672,12 +1605,12 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                 <span 
                                                     style={{
                                                         padding: '4px 10px',
-                                                        borderRadius: '20px',
+                                                        borderRadius: '9999px',
                                                         fontSize: '11px',
-                                                        fontWeight: 700,
-                                                        background: isFieldWorker ? 'rgba(245, 158, 11, 0.1)' : 'rgba(37, 99, 235, 0.1)',
-                                                        color: isFieldWorker ? '#d97706' : '#2563eb',
-                                                        border: isFieldWorker ? '1px solid rgba(245, 158, 11, 0.2)' : '1px solid rgba(37, 99, 235, 0.2)'
+                                                        fontWeight: 600,
+                                                        background: isFieldWorker ? 'rgba(217, 119, 6, 0.10)' : 'rgba(37, 99, 235, 0.10)',
+                                                        color: isFieldWorker ? '#D97706' : 'var(--accent-primary, #2563EB)',
+                                                        border: isFieldWorker ? '1px solid rgba(217, 119, 6, 0.22)' : '1px solid rgba(37, 99, 235, 0.22)'
                                                     }}
                                                 >
                                                     {isFieldWorker ? '🚗 Field Duty' : '🏢 Office'}
@@ -1690,7 +1623,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                         if (hasCheckedOut) {
                                                             return (
                                                                 <>
-                                                                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#f59e0b', display: 'block' }}>
+                                                                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#D97706', display: 'block' }}>
                                                                         🔴 {item.checkOut}
                                                                     </span>
                                                                     <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>Clocked Out (In: {checkInTime})</span>
@@ -1699,7 +1632,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                                         }
                                                         return (
                                                             <>
-                                                                <span style={{ fontSize: '12px', fontWeight: 700, color: '#10b981', display: 'block' }}>
+                                                                <span style={{ fontSize: '12px', fontWeight: 700, color: '#16A34A', display: 'block' }}>
                                                                     🟢 {checkInTime}
                                                                 </span>
                                                                 <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>Clocked In</span>
@@ -1725,15 +1658,15 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                     if (onViewChange) onViewChange('attendance-view');
                                 }}
                                 style={{
-                                    padding: '9px 18px',
-                                    borderRadius: '10px',
-                                    background: '#10b981',
+                                    padding: '8px 16px',
+                                    borderRadius: '8px',
+                                    background: '#16A34A',
                                     color: '#ffffff',
                                     border: 'none',
                                     fontSize: '13px',
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     cursor: 'pointer',
-                                    boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
+                                    boxShadow: '0 2px 8px rgba(22, 163, 74, 0.22)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '6px'
@@ -1753,13 +1686,6 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                 onHolidaysUpdated={(hols) => loadHolidays(hols)}
             />
 
-            {/* Regularization Registered Attendance Modal */}
-            <RegularizationCreditsModal
-                isOpen={showRegularizationModal}
-                onClose={() => setShowRegularizationModal(false)}
-                onSaved={() => fetchSummaryCounts(true)}
-            />
-
             {/* Fullscreen Image Preview Lightbox Modal (Same Tab, Cut / Close Option) */}
             {previewImage && (
                 <div 
@@ -1776,7 +1702,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        justify: 'center',
+                        justifyContent: 'center',
                         padding: '24px',
                         animation: 'fadeIn 0.2s ease-out'
                     }}
@@ -1793,7 +1719,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                             gap: '16px',
                             background: 'rgba(30, 41, 59, 0.95)',
                             border: '1px solid rgba(255, 255, 255, 0.2)',
-                            borderRadius: '20px',
+                            borderRadius: '12px',
                             padding: '28px 36px',
                             boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)'
                         }}
@@ -1835,7 +1761,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                             style={{
                                 maxHeight: '60vh',
                                 maxWidth: '75vw',
-                                borderRadius: '14px',
+                                borderRadius: '12px',
                                 objectFit: 'contain',
                                 border: '3px solid rgba(255, 255, 255, 0.3)',
                                 boxShadow: '0 15px 30px rgba(0,0,0,0.4)'

@@ -204,7 +204,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
       lowestDeptVal = val;
       lowestDeptName = dept;
     }
-    const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#3b82f6', '#ef4444'];
+    const colors = ['#2563EB', '#16A34A', '#D97706', '#0284C7', '#7C3AED', '#0D9488', '#DC2626'];
     const percentage = totalDeptCompensation > 0 ? Math.round((val / totalDeptCompensation) * 100) : 0;
     return {
       name: dept,
@@ -241,7 +241,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
       lowestLocVal = val;
       lowestLocName = loc;
     }
-    const colors = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#4f46e5', '#ec4899'];
+    const colors = ['#2563EB', '#16A34A', '#7C3AED', '#D97706', '#DC2626', '#0284C7', '#0D9488'];
     const percentage = totalLocCompensation > 0 ? Math.round((val / totalLocCompensation) * 100) : 0;
     return {
       name: loc,
@@ -376,7 +376,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
         <div className="stat-card glass payroll-stat-card" style={{ padding: '20px', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'stretch', minHeight: '120px', width: '100%', boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
             <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 600 }}>Last Salary Processed</span>
-            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '10px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--accent-primary)', fontWeight: 600 }}>{lastSalaryMonth}</span>
+            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--accent-primary)', fontWeight: 600 }}>{lastSalaryMonth}</span>
           </div>
           <h3 style={{ fontSize: '1.75rem', fontWeight: 700, margin: '12px 0 0 0', color: 'var(--text-primary)', textAlign: 'left' }}>₹{lastSalary.toLocaleString()}</h3>
         </div>
@@ -385,7 +385,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
         <div className="stat-card glass payroll-stat-card" style={{ padding: '20px', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'stretch', minHeight: '120px', width: '100%', boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
             <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 600 }}>Upcoming Salary</span>
-            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontWeight: 600 }}>{upcomingSalaryMonth}</span>
+            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontWeight: 600 }}>{upcomingSalaryMonth}</span>
           </div>
           <h3 style={{ fontSize: '1.75rem', fontWeight: 700, margin: '12px 0 0 0', color: 'var(--text-primary)', textAlign: 'left' }}>₹{upcomingSalary.toLocaleString()}</h3>
         </div>
@@ -407,7 +407,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '12px', width: '100%' }}>
             <h3 style={{ fontSize: '1.75rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)', textAlign: 'left' }}>{upcomingRevisionEmployees.length}</h3>
-            <span style={{ fontSize: '0.75rem', color: '#8b5cf6', background: 'rgba(139, 92, 246, 0.1)', padding: '2px 8px', borderRadius: '10px', fontWeight: 700 }}>3 MONTHS</span>
+            <span style={{ fontSize: '0.75rem', color: '#8b5cf6', background: 'rgba(139, 92, 246, 0.1)', padding: '2px 8px', borderRadius: '8px', fontWeight: 700 }}>3 MONTHS</span>
           </div>
         </div>
 
@@ -431,7 +431,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
               <h3 style={{ fontSize: '1.75rem', fontWeight: 800, margin: 0, color: '#f59e0b', textAlign: 'left' }}>{unprocessedEmployees.length}</h3>
               <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>₹{totalUnprocessedAmount.toLocaleString()} pending</span>
             </div>
-            <span style={{ fontSize: '0.7rem', color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '2px 8px', borderRadius: '10px', fontWeight: 700 }}>
+            <span style={{ fontSize: '0.7rem', color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '2px 8px', borderRadius: '8px', fontWeight: 700 }}>
               {totalExitedSkippedCount} Exited | {totalHeldCount} Hold
             </span>
           </div>
@@ -454,7 +454,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '12px', width: '100%' }}>
             <h3 style={{ fontSize: '1.75rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)', textAlign: 'left' }}>{pendingRevisionEmployees.length}</h3>
-            <span style={{ fontSize: '0.75rem', color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '2px 8px', borderRadius: '10px', fontWeight: 700 }}>OVERDUE</span>
+            <span style={{ fontSize: '0.75rem', color: '#ef4444', background: 'rgba(239, 68, 68, 0.1)', padding: '2px 8px', borderRadius: '8px', fontWeight: 700 }}>OVERDUE</span>
           </div>
         </div>
 
@@ -666,10 +666,10 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
                           style={{
                             height: `${plannedPct}%`,
                             width: '20px',
-                            background: 'linear-gradient(180deg, #818cf8 0%, #4f46e5 100%)',
+                            background: 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)',
                             borderRadius: '6px 6px 0 0',
                             position: 'relative',
-                            boxShadow: '0 2px 6px rgba(79, 70, 229, 0.3)',
+                            boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)',
                             transition: 'all 0.3s ease',
                             cursor: 'pointer'
                           }}
@@ -681,10 +681,10 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
                           style={{
                             height: `${actualPct}%`,
                             width: '20px',
-                            background: 'linear-gradient(180deg, #34d399 0%, #059669 100%)',
+                            background: 'linear-gradient(180deg, #4ADE80 0%, #16A34A 100%)',
                             borderRadius: '6px 6px 0 0',
                             position: 'relative',
-                            boxShadow: '0 2px 6px rgba(16, 185, 129, 0.3)',
+                            boxShadow: '0 2px 6px rgba(22, 163, 74, 0.25)',
                             transition: 'all 0.3s ease',
                             cursor: 'pointer'
                           }}
@@ -701,11 +701,11 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
 
             <div style={{ display: 'flex', gap: '24px', justifyContent: 'center', marginTop: '16px', fontSize: '0.8rem', color: 'var(--text-secondary)', borderTop: '1px solid var(--border-glass)', paddingTop: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ width: '14px', height: '14px', background: 'linear-gradient(180deg, #818cf8 0%, #4f46e5 100%)', borderRadius: '4px' }}></span>
+                <span style={{ width: '14px', height: '14px', background: 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)', borderRadius: '4px' }}></span>
                 Planned Compensation
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ width: '14px', height: '14px', background: 'linear-gradient(180deg, #34d399 0%, #059669 100%)', borderRadius: '4px' }}></span>
+                <span style={{ width: '14px', height: '14px', background: 'linear-gradient(180deg, #4ADE80 0%, #16A34A 100%)', borderRadius: '4px' }}></span>
                 Actual Compensation
               </div>
             </div>
@@ -731,7 +731,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
         }}>
           <div className="payroll-modal-content" style={{
             background: '#ffffff',
-            borderRadius: '16px',
+            borderRadius: '12px',
             width: '100%',
             maxWidth: '920px',
             maxHeight: '85vh',
@@ -897,7 +897,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
               padding: '14px 24px',
               borderTop: '1px solid #e2e8f0',
               display: 'flex',
-              justify: 'flex-end',
+              justifyContent: 'flex-end',
               background: '#f8fafc'
             }}>
               <button
@@ -938,7 +938,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
         }}>
           <div className="payroll-modal-content" style={{
             background: '#ffffff',
-            borderRadius: '16px',
+            borderRadius: '12px',
             width: '100%',
             maxWidth: '920px',
             maxHeight: '85vh',
@@ -1181,7 +1181,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
         }}>
           <div className="payroll-modal-content" style={{
             background: '#ffffff',
-            borderRadius: '16px',
+            borderRadius: '12px',
             width: '100%',
             maxWidth: '920px',
             maxHeight: '85vh',
@@ -1196,7 +1196,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
               padding: '20px 24px',
               borderBottom: '1px solid #e2e8f0',
               display: 'flex',
-              justify: 'space-between',
+              justifyContent: 'space-between',
               alignItems: 'center',
               background: '#fef2f2'
             }}>
@@ -1365,7 +1365,7 @@ export default function DashboardTab({ dashboardData, employees = [], onTabChang
               padding: '14px 24px',
               borderTop: '1px solid #e2e8f0',
               display: 'flex',
-              justify: 'flex-end',
+              justifyContent: 'flex-end',
               background: '#f8fafc'
             }}>
               <button

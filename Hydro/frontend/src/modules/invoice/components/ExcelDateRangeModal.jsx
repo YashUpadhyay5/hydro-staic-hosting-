@@ -105,7 +105,7 @@ export default function ExcelDateRangeModal({ isOpen, onClose, showToast }) {
         style={{
           background: "var(--bg-panel, #1e293b)",
           border: "1px solid var(--border-color, #334155)",
-          borderRadius: "16px",
+          borderRadius: "12px",
           width: "100%",
           maxWidth: "480px",
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
@@ -268,7 +268,7 @@ export default function ExcelDateRangeModal({ isOpen, onClose, showToast }) {
           <div
             style={{
               padding: "12px 14px",
-              borderRadius: "10px",
+              borderRadius: "8px",
               background: "rgba(16, 185, 129, 0.08)",
               border: "1px solid rgba(16, 185, 129, 0.2)",
               fontSize: "12px",

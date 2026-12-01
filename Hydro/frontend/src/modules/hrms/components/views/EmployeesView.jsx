@@ -1593,19 +1593,19 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                         width: '32px',
                                         height: '32px',
                                         borderRadius: '50%',
-                                        backgroundColor: isCompleted ? '#10b981' : isActive ? '#4f46e5' : '#f1f5f9',
+                                        backgroundColor: isCompleted ? '#10b981' : isActive ? '#2563EB' : '#f1f5f9',
                                         color: isCompleted || isActive ? 'white' : '#64748b',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         fontWeight: 600,
                                         fontSize: '0.85rem',
-                                        border: isActive ? '3px solid #e0e7ff' : 'none',
+                                        border: isActive ? '3px solid rgba(37, 99, 235, 0.12)' : 'none',
                                         transition: 'all 0.3s ease'
                                     }}>
                                         {isCompleted ? '✓' : step}
                                     </div>
-                                    <span style={{ fontSize: '0.72rem', fontWeight: isActive ? 600 : 500, color: isActive ? '#4f46e5' : '#64748b', marginTop: '6px', textAlign: 'center' }}>
+                                    <span style={{ fontSize: '0.72rem', fontWeight: isActive ? 600 : 500, color: isActive ? '#2563EB' : '#64748b', marginTop: '6px', textAlign: 'center' }}>
                                         {labels[step - 1]}
                                     </span>
                                 </div>
@@ -1625,7 +1625,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         {/* STEP 1: PERSONAL DETAILS */}
                         {formStep === 1 && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <h4 style={{ margin: 0, color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 1: Personal Details</h4>
+                                <h4 style={{ margin: 0, color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 1: Personal Details</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Full Name *</label>
@@ -1747,7 +1747,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                 </div>
 
                                 <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '14px', marginTop: '4px' }}>
-                                    <h5 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', fontWeight: 700, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Highest Qualification</h5>
+                                    <h5 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', fontWeight: 700, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Highest Qualification</h5>
                                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                                         <div className="form-group" style={{ flex: 1, minWidth: '200px', margin: 0 }}>
                                             <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Qualification / Degree</label>
@@ -1818,7 +1818,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         {/* STEP 2: JOB DETAILS */}
                         {formStep === 2 && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <h4 style={{ margin: 0, color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 2: Job Details</h4>
+                                <h4 style={{ margin: 0, color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 2: Job Details</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Joining Date *</label>
@@ -2003,7 +2003,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         {/* STEP 3: EMPLOYMENT TERMS */}
                         {formStep === 3 && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <h4 style={{ margin: 0, color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 3: Employment Terms</h4>
+                                <h4 style={{ margin: 0, color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 3: Employment Terms</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Probation Policy</label>
@@ -2042,7 +2042,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         {/* STEP 4: WORK DETAILS */}
                         {formStep === 4 && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <h4 style={{ margin: 0, color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 4: Work Details</h4>
+                                <h4 style={{ margin: 0, color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 4: Work Details</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0, position: 'relative' }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Leave Setting</label>
@@ -2196,7 +2196,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         {/* STEP 5: BANK DETAILS */}
                         {formStep === 5 && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <h4 style={{ margin: 0, color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 5: Bank & Statutory Details</h4>
+                                <h4 style={{ margin: 0, color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 5: Bank & Statutory Details</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Bank Name</label>
@@ -2245,7 +2245,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         {/* STEP 6: EXPENSE & COMPENSATION SETTINGS */}
                         {formStep === 6 && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <h4 style={{ margin: 0, color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 6: Expense & Compensation Settings</h4>
+                                <h4 style={{ margin: 0, color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>Step 6: Expense & Compensation Settings</h4>
                                 
                                 <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
                                     {/* Left Column: Form Settings */}
@@ -2567,7 +2567,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                 <button 
                                     type="button" 
                                     className="btn btn-outline" 
-                                    style={{ padding: '6px 12px', fontSize: '0.78rem', border: '1px solid #4f46e5', color: '#4f46e5', background: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}
+                                    style={{ padding: '6px 12px', fontSize: '0.78rem', border: '1px solid #2563EB', color: '#2563EB', background: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}
                                     onClick={() => {
                                         const label = prompt("Enter Custom Field Label/Name (e.g., Blood Group, Secondary Phone):");
                                         if (label && label.trim()) {
@@ -2653,7 +2653,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                     
                     {/* Consolidated Compact SaaS Profile Banner & Header */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
-                        <div style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)', borderRadius: '10px', padding: '10px 16px', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)', flexShrink: 0 }}>
+                        <div style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)', borderRadius: '8px', padding: '10px 16px', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)', flexShrink: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                                 {/* Left Group: Back Button + Avatar + Identity */}
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -2692,7 +2692,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                      width: '42px', 
                                                      height: '42px', 
                                                      borderRadius: '50%', 
-                                                     background: '#4338ca', 
+                                                     background: '#1D4ED8', 
                                                      color: '#ffffff', 
                                                      display: photoUrl ? 'none' : 'flex', 
                                                      alignItems: 'center', 
@@ -2711,14 +2711,14 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                          position: 'absolute',
                                                          bottom: '-2px',
                                                          right: '-2px',
-                                                         background: '#4f46e5',
+                                                         background: '#2563EB',
                                                          color: '#ffffff',
                                                          borderRadius: '50%',
                                                          width: '18px',
                                                          height: '18px',
                                                          display: 'flex',
                                                          alignItems: 'center',
-                                                         justify: 'center',
+                                                         justifyContent: 'center',
                                                          cursor: 'pointer',
                                                          fontSize: '9px',
                                                          border: '1.5px solid #ffffff',
@@ -2796,7 +2796,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                         </div>
 
                                         {/* Compact Metadata Strip */}
-                                        <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '3px', fontSize: '0.74rem', color: '#e0e7ff', fontWeight: 500 }}>
+                                        <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '3px', fontSize: '0.74rem', color: 'rgba(37, 99, 235, 0.12)', fontWeight: 500 }}>
                                             <span>✉️ <strong style={{ color: '#ffffff' }}>{viewingEmployee.email}</strong></span>
                                             <span>📞 <strong style={{ color: '#ffffff' }}>{viewingEmployee.phoneNo || '-'}</strong></span>
                                             <span>📍 <strong style={{ color: '#ffffff' }}>{viewingEmployee.location || 'Headquarters'}</strong></span>
@@ -2822,7 +2822,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                     <button 
                                         type="button"
                                         onClick={() => setIsEditing(!isEditing)}
-                                        style={{ background: '#4f46e5', color: '#ffffff', border: '1px solid rgba(255,255,255,0.3)', padding: '6px 14px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.2)' }}
+                                        style={{ background: '#2563EB', color: '#ffffff', border: '1px solid rgba(255,255,255,0.3)', padding: '6px 14px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.2)' }}
                                     >
                                         {isEditing ? 'Cancel Edit' : '✏️ Edit Profile'}
                                     </button>
@@ -2860,7 +2860,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                             color: profileTab === t.id ? '#ffffff' : 'var(--text-muted)',
                                             fontWeight: profileTab === t.id ? 700 : 600,
                                             fontSize: '0.78rem',
-                                            boxShadow: profileTab === t.id ? '0 2px 8px rgba(79, 70, 229, 0.35)' : 'none',
+                                            boxShadow: profileTab === t.id ? '0 2px 8px rgba(37, 99, 235, 0.35)' : 'none',
                                             cursor: 'pointer',
                                             transition: 'all 0.15s ease'
                                         }}
@@ -2919,7 +2919,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                 <div id="section-profile" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px', width: '100%' }}>
                                         {/* Personal Details Card */}
-                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)', minWidth: 0 }}>
+                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)', minWidth: 0 }}>
                                             <h4 style={{ margin: '0 0 12px 0', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent-primary)', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                 👤 Personal Information
                                             </h4>
@@ -2960,7 +2960,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                         </div>
 
                                         {/* Address & Emergency Contacts Card */}
-                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)', minWidth: 0 }}>
+                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)', minWidth: 0 }}>
                                             <h4 style={{ margin: '0 0 12px 0', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent-primary)', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                 🏠 Address & Emergency Contacts
                                             </h4>
@@ -2988,7 +2988,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                             }
                                             hqView = hqView || viewingEmployee.customFields?.highestQualification || {};
                                             return (
-                                                <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)', minWidth: 0 }}>
+                                                <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)', minWidth: 0 }}>
                                                     <h4 style={{ margin: '0 0 12px 0', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent-primary)', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                         🎓 Highest Educational Qualification
                                                     </h4>
@@ -3026,7 +3026,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                 <div id="section-job" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '12px', width: '100%' }}>
                                         {/* Employment Information */}
-                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                             <h4 style={{ margin: '0 0 12px 0', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent-primary)', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                 💼 Job & Workplace Details
                                             </h4>
@@ -3069,7 +3069,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                             {profileTab === 'POLICIES' && (
                                 <div id="section-policies" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '12px', width: '100%' }}>
-                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                             <h4 style={{ margin: '0 0 12px 0', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent-primary)', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                 📋 Company Terms & Policies
                                             </h4>
@@ -3098,7 +3098,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                         </div>
 
                                         {/* Leave Balances Card */}
-                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                        <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                                                 <h4 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid #10b981', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                     🏖️ Earned Leave Balance & Quotas
@@ -3110,7 +3110,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                         setShowLeaveAdjustmentModal(true);
                                                     }}
                                                     style={{
-                                                        background: '#4f46e5',
+                                                        background: '#2563EB',
                                                         color: '#ffffff',
                                                         border: 'none',
                                                         borderRadius: '6px',
@@ -3129,8 +3129,8 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                     <div style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.95rem', marginTop: '2px' }}>{viewingEmployee.leaveBalance ? Math.round((viewingEmployee.leaveBalance.credited - viewingEmployee.leaveBalance.opening) * 100) / 100 : (viewingEmployee.allowedLeaves || 0)} d</div>
                                                 </div>
                                                 <div style={{ background: 'var(--input-bg)', border: '1px solid var(--border-glass)', padding: '8px 12px', borderRadius: '6px', textAlign: 'center' }}>
-                                                    <span style={{ display: 'block', color: '#4f46e5', fontWeight: 700, fontSize: '0.65rem', textTransform: 'uppercase' }}>Opening / Migrated</span>
-                                                    <div style={{ color: '#4f46e5', fontWeight: 700, fontSize: '0.95rem', marginTop: '2px' }}>{viewingEmployee.leaveBalance ? viewingEmployee.leaveBalance.opening : (viewingEmployee.openingLeaveBalance || viewingEmployee.earnedLeaves || 0)} d</div>
+                                                    <span style={{ display: 'block', color: '#2563EB', fontWeight: 700, fontSize: '0.65rem', textTransform: 'uppercase' }}>Opening / Migrated</span>
+                                                    <div style={{ color: '#2563EB', fontWeight: 700, fontSize: '0.95rem', marginTop: '2px' }}>{viewingEmployee.leaveBalance ? viewingEmployee.leaveBalance.opening : (viewingEmployee.openingLeaveBalance || viewingEmployee.earnedLeaves || 0)} d</div>
                                                 </div>
                                                 <div style={{ background: 'var(--input-bg)', border: '1px solid var(--border-glass)', padding: '8px 12px', borderRadius: '6px', textAlign: 'center' }}>
                                                     <span style={{ display: 'block', color: '#ef4444', fontWeight: 700, fontSize: '0.65rem', textTransform: 'uppercase' }}>Consumed</span>
@@ -3156,7 +3156,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                     {financeSubTab === 'SALARY' ? (
                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '12px', width: '100%' }}>
                                             {/* Bank Details Card */}
-                                            <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                            <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                                 <h4 style={{ margin: '0 0 12px 0', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent-primary)', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                     🏦 Bank Information
                                                 </h4>
@@ -3235,7 +3235,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                 const viewAnnualNet = viewSalary - viewTotalDeductionsAnnual;
 
                                                 return (
-                                                    <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                                    <div style={{ border: '1px solid var(--border-glass)', padding: '14px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                                         <h4 style={{ margin: '0 0 12px 0', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', borderLeft: '3px solid var(--accent-primary)', paddingLeft: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                             💵 Compensation & CTC Breakdown
                                                         </h4>
@@ -3263,7 +3263,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                     <td style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--text-primary)' }}>INR {formatCurrency(viewMonthlyOther)}</td>
                                                                     <td style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--text-primary)' }}>INR {formatCurrency(viewAnnualOther)}</td>
                                                                 </tr>
-                                                                <tr style={{ borderBottom: '1px solid var(--border-glass)', backgroundColor: 'rgba(79, 70, 229, 0.12)', fontWeight: 700 }}>
+                                                                <tr style={{ borderBottom: '1px solid var(--border-glass)', backgroundColor: 'rgba(37, 99, 235, 0.12)', fontWeight: 700 }}>
                                                                     <td style={{ padding: '8px 10px', color: 'var(--accent-primary)' }}>TOTAL GROSS</td>
                                                                     <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--accent-primary)' }}>INR {formatCurrency(viewMonthlyGross)}</td>
                                                                     <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--accent-primary)' }}>INR {formatCurrency(viewSalary)}</td>
@@ -3279,7 +3279,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                     <td style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--text-primary)' }}>{viewAnnualPf > 0 ? `INR ${formatCurrency(viewAnnualPf)}` : '-'}</td>
                                                                 </tr>
                                                                 {viewingEmployee.vpfEligible && viewMonthlyVpf > 0 && (
-                                                                    <tr style={{ borderBottom: '1px solid var(--border-glass)', backgroundColor: 'rgba(79, 70, 229, 0.08)' }}>
+                                                                    <tr style={{ borderBottom: '1px solid var(--border-glass)', backgroundColor: 'rgba(37, 99, 235, 0.08)' }}>
                                                                         <td style={{ padding: '6px 10px', color: 'var(--accent-primary)', fontWeight: 500 }}>VPF Employee</td>
                                                                         <td style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--accent-primary)', fontWeight: 600 }}>INR {formatCurrency(viewMonthlyVpf)}</td>
                                                                         <td style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--accent-primary)', fontWeight: 600 }}>INR {formatCurrency(viewAnnualVpf)}</td>
@@ -3325,7 +3325,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                 justifyContent: 'space-between',
                                                 alignItems: 'center',
                                                 padding: '12px 16px',
-                                                borderRadius: '10px',
+                                                borderRadius: '8px',
                                                 backgroundColor: 'var(--bg-glass)',
                                                 border: '1px solid var(--border-glass)',
                                                 boxShadow: 'var(--shadow-sm)',
@@ -3366,7 +3366,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                             </div>
 
                                             {loadingSalaryHistory ? (
-                                                <div style={{ padding: '36px', textAlign: 'center', backgroundColor: 'var(--bg-glass)', borderRadius: '10px', border: '1px solid var(--border-glass)' }}>
+                                                <div style={{ padding: '36px', textAlign: 'center', backgroundColor: 'var(--bg-glass)', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                                                     <div style={{ fontSize: '1.2rem', marginBottom: '8px' }}>⏳</div>
                                                     <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Loading salary revision history...</div>
                                                 </div>
@@ -3387,7 +3387,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                         {summary?.hasUpcomingRevision && summary?.upcomingRevision && (
                                                             <div style={{
                                                                 padding: '14px 18px',
-                                                                borderRadius: '10px',
+                                                                borderRadius: '8px',
                                                                 backgroundColor: 'rgba(59, 130, 246, 0.07)',
                                                                 border: '1.5px solid rgba(59, 130, 246, 0.35)',
                                                                 display: 'flex',
@@ -3402,7 +3402,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                     <div>
                                                                         <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#1e40af', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                                             <span>Upcoming Salary Revision Scheduled for Next Month</span>
-                                                                            <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '10px', backgroundColor: '#3b82f6', color: '#ffffff' }}>
+                                                                            <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '8px', backgroundColor: '#3b82f6', color: '#ffffff' }}>
                                                                                 EFFECTIVE {summary.upcomingRevision.effectiveDate}
                                                                             </span>
                                                                         </div>
@@ -3419,7 +3419,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
 
                                                         {/* Executive KPI Summary Row */}
                                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-                                                            <div style={{ padding: '12px 14px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                                            <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                                                 <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Current Active Annual CTC</span>
                                                                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-primary)', marginTop: '4px' }}>
                                                                     INR {formatCurrency(currentCtcVal)}
@@ -3427,7 +3427,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Monthly Gross: INR {formatCurrency(Math.round(currentCtcVal / 12))}</span>
                                                             </div>
 
-                                                            <div style={{ padding: '12px 14px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                                            <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                                                 <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Starting / Initial CTC</span>
                                                                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '4px' }}>
                                                                     INR {formatCurrency(initialCtcVal)}
@@ -3435,7 +3435,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Effective from joining</span>
                                                             </div>
 
-                                                            <div style={{ padding: '12px 14px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                                            <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                                                 <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Career Growth</span>
                                                                 <div style={{
                                                                     fontSize: '1.15rem',
@@ -3461,7 +3461,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Cumulative increment delta</span>
                                                             </div>
 
-                                                            <div style={{ padding: '12px 14px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
+                                                            <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)' }}>
                                                                 <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Total Revisions</span>
                                                                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '4px' }}>
                                                                     {history.length > 0 ? history.length : (summary?.totalRevisions || 1)}
@@ -3474,7 +3474,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
 
                                                         {/* Timeline & Revisions Breakdown */}
                                                         {history.length === 0 ? (
-                                                            <div style={{ border: '1px solid var(--border-glass)', padding: '24px', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', textAlign: 'center' }}>
+                                                            <div style={{ border: '1px solid var(--border-glass)', padding: '24px', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', textAlign: 'center' }}>
                                                                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
                                                                     No historical revisions recorded yet. When this employee's salary is revised via Edit Employee, versions and increment percentages will appear here automatically.
                                                                 </p>
@@ -3503,9 +3503,9 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                                 key={rev.id || idx}
                                                                                 style={{
                                                                                     border: isScheduled ? '1.5px dashed #3b82f6' : isActive ? '1.5px solid var(--accent-primary)' : '1px solid var(--border-glass)',
-                                                                                    borderRadius: '10px',
+                                                                                    borderRadius: '8px',
                                                                                     padding: '14px 18px',
-                                                                                    backgroundColor: isScheduled ? 'rgba(59, 130, 246, 0.04)' : isActive ? 'rgba(99, 102, 241, 0.04)' : 'var(--bg-glass)',
+                                                                                    backgroundColor: isScheduled ? 'rgba(59, 130, 246, 0.04)' : isActive ? 'rgba(37, 99, 235, 0.04)' : 'var(--bg-glass)',
                                                                                     boxShadow: 'var(--shadow-sm)',
                                                                                     position: 'relative'
                                                                                 }}
@@ -3613,7 +3613,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                 </div>
 
                                                                 {/* Comparison Table */}
-                                                                <div style={{ border: '1px solid var(--border-glass)', borderRadius: '10px', backgroundColor: 'var(--bg-glass)', overflow: 'hidden' }}>
+                                                                <div style={{ border: '1px solid var(--border-glass)', borderRadius: '8px', backgroundColor: 'var(--bg-glass)', overflow: 'hidden' }}>
                                                                     <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-glass)', fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)' }}>
                                                                         📊 Detailed Revision Audit Log
                                                                     </div>
@@ -3678,7 +3678,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                                                 <span style={{
                                                                                                     display: 'inline-block',
                                                                                                     padding: '2px 8px',
-                                                                                                    borderRadius: '10px',
+                                                                                                    borderRadius: '8px',
                                                                                                     fontSize: '0.68rem',
                                                                                                     fontWeight: 700,
                                                                                                     backgroundColor: isScheduled ? 'rgba(59, 130, 246, 0.15)' : isActive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(156, 163, 175, 0.15)',
@@ -3749,7 +3749,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                             cursor: 'pointer',
                                                             background: docFilterTab === 'EMPLOYEE' ? 'var(--accent-primary)' : 'var(--input-bg)',
                                                             color: docFilterTab === 'EMPLOYEE' ? '#ffffff' : 'var(--text-muted)',
-                                                            boxShadow: docFilterTab === 'EMPLOYEE' ? '0 2px 8px rgba(79, 70, 229, 0.35)' : 'none',
+                                                            boxShadow: docFilterTab === 'EMPLOYEE' ? '0 2px 8px rgba(37, 99, 235, 0.35)' : 'none',
                                                             transition: 'all 0.15s ease'
                                                         }}
                                                     >
@@ -3782,7 +3782,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                             cursor: 'pointer',
                                                             background: docFilterTab === 'ADMIN' ? 'var(--accent-primary)' : 'var(--input-bg)',
                                                             color: docFilterTab === 'ADMIN' ? '#ffffff' : 'var(--text-muted)',
-                                                            boxShadow: docFilterTab === 'ADMIN' ? '0 2px 8px rgba(79, 70, 229, 0.35)' : 'none',
+                                                            boxShadow: docFilterTab === 'ADMIN' ? '0 2px 8px rgba(37, 99, 235, 0.35)' : 'none',
                                                             transition: 'all 0.15s ease'
                                                         }}
                                                     >
@@ -3871,8 +3871,8 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                                         <div style={{ 
                                                                             width: '44px', 
                                                                             height: '44px', 
-                                                                            borderRadius: '10px', 
-                                                                            backgroundColor: isPdf ? 'rgba(239, 68, 68, 0.15)' : 'rgba(79, 70, 229, 0.15)', 
+                                                                            borderRadius: '8px', 
+                                                                            backgroundColor: isPdf ? 'rgba(239, 68, 68, 0.15)' : 'rgba(37, 99, 235, 0.15)', 
                                                                             color: isPdf ? '#f87171' : 'var(--accent-primary)', 
                                                                             display: 'flex', 
                                                                             alignItems: 'center', 
@@ -3973,7 +3973,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         <form id="profile-scroll-container" onSubmit={handleUpdateEmployee} onScroll={handleFormScroll} className="custom-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '10px', paddingRight: '6px', paddingBottom: '20px', scrollBehavior: 'smooth' }}>
 {/* Personal Details */}
                             <div id="section-profile" style={{ border: '1px solid #e2e8f0', padding: '16px', borderRadius: '8px' }}>
-                                <h4 style={{ margin: '0 0 15px 0', color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Personal Details</h4>
+                                <h4 style={{ margin: '0 0 15px 0', color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Personal Details</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Full Name *</label>
@@ -4074,7 +4074,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
 
                                 {/* Highest Qualification Subsection */}
                                 <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '14px', marginTop: '14px' }}>
-                                    <h5 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', fontWeight: 700, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <h5 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', fontWeight: 700, color: '#2563EB', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                         Highest Qualification Details
                                     </h5>
                                     <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
@@ -4145,7 +4145,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
 
                             {/* Job Details */}
                             <div id="section-job" style={{ border: '1px solid #e2e8f0', padding: '16px', borderRadius: '8px' }}>
-                                <h4 style={{ margin: '0 0 15px 0', color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Job & Workplace Settings</h4>
+                                <h4 style={{ margin: '0 0 15px 0', color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Job & Workplace Settings</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '200px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Track</label>
@@ -4230,7 +4230,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
 
                             {/* Terms & Work Details */}
                             <div id="section-policies" style={{ border: '1px solid #e2e8f0', padding: '16px', borderRadius: '8px' }}>
-                                <h4 style={{ margin: '0 0 15px 0', color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Policies & Terms</h4>
+                                <h4 style={{ margin: '0 0 15px 0', color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Policies & Terms</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Probation Policy</label>
@@ -4420,7 +4420,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
 
                             {/* Bank Details */}
                             <div id="section-finances" style={{ border: '1px solid #e2e8f0', padding: '16px', borderRadius: '8px' }}>
-                                <h4 style={{ margin: '0 0 15px 0', color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Bank & Statutory Details</h4>
+                                <h4 style={{ margin: '0 0 15px 0', color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Bank & Statutory Details</h4>
                                 <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                                     <div className="form-group" style={{ flex: 1, minWidth: '220px', margin: 0 }}>
                                         <label style={{ fontWeight: 600, fontSize: '0.82rem' }}>Bank Name</label>
@@ -4467,7 +4467,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
 
                             {/* Compensation & Statutory */}
                             <div style={{ border: '1px solid #e2e8f0', padding: '16px', borderRadius: '8px' }}>
-                                <h4 style={{ margin: '0 0 15px 0', color: '#4f46e5', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Compensation & Salary Details</h4>
+                                <h4 style={{ margin: '0 0 15px 0', color: '#2563EB', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>Edit Compensation & Salary Details</h4>
                                 <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
                                     <div style={{ flex: 1, minWidth: '250px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
                                         <div className="form-group" style={{ margin: 0 }}>
@@ -4475,7 +4475,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                             <input type="number" value={editCompensationGross} onChange={(e) => setEditCompensationGross(e.target.value)} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #d1d5db', outline: 'none', fontWeight: 600 }} />
                                         </div>
                                         {Number(editCompensationGross) !== Number(viewingEmployee?.compensationGross || 0) && (
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', background: 'rgba(79, 70, 229, 0.04)', border: '1px solid rgba(79, 70, 229, 0.25)', padding: '12px 14px', borderRadius: '8px' }}>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', background: 'rgba(37, 99, 235, 0.04)', border: '1px solid rgba(37, 99, 235, 0.25)', padding: '12px 14px', borderRadius: '8px' }}>
                                                 {/* Date Selector Header & Presets */}
                                                 <div>
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
@@ -4878,11 +4878,11 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                             {/* Custom Fields Edit */}
                             <div style={{ border: '1px solid #e2e8f0', padding: '16px', borderRadius: '8px' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                                    <h4 style={{ margin: 0, color: '#4f46e5' }}>Edit Dynamic Custom Fields</h4>
+                                    <h4 style={{ margin: 0, color: '#2563EB' }}>Edit Dynamic Custom Fields</h4>
                                     <button 
                                         type="button" 
                                         className="btn btn-outline" 
-                                        style={{ padding: '4px 10px', fontSize: '0.78rem', border: '1px solid #4f46e5', color: '#4f46e5', background: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                                        style={{ padding: '4px 10px', fontSize: '0.78rem', border: '1px solid #2563EB', color: '#2563EB', background: 'none', borderRadius: '6px', cursor: 'pointer' }}
                                         onClick={() => {
                                             const label = prompt("Enter Custom Field Label/Name (e.g. Blood Group):");
                                             if (label && label.trim()) {
@@ -4964,7 +4964,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
             {!viewingEmployee && !showAddForm && (
             <>
             {/* Unified Enterprise Single-Row Toolbar (Keka & Zoho People Benchmark) */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', padding: '6px 12px', borderRadius: '10px', boxShadow: 'var(--shadow-sm)', margin: '0 0 10px 0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', padding: '6px 12px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)', margin: '0 0 10px 0' }}>
                 {/* Left: Status Filter Pills */}
                 <div style={{ display: 'flex', background: 'var(--input-bg)', padding: '3px', borderRadius: '8px', gap: '3px', border: '1px solid var(--border-glass)' }}>
                     <button
@@ -4988,7 +4988,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         }}
                     >
                         <span>🟢 Active</span>
-                        <span style={{ fontSize: '0.7rem', background: activeStatusTab === 'ACTIVE' ? 'var(--accent-light)' : 'rgba(255,255,255,0.06)', color: activeStatusTab === 'ACTIVE' ? 'var(--accent-primary)' : 'var(--text-muted)', padding: '1px 6px', borderRadius: '10px', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.7rem', background: activeStatusTab === 'ACTIVE' ? 'var(--accent-light)' : 'rgba(255,255,255,0.06)', color: activeStatusTab === 'ACTIVE' ? 'var(--accent-primary)' : 'var(--text-muted)', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 }}>
                             {employees.filter(e => (e.status || 'ACTIVE') === 'ACTIVE').length}
                         </span>
                     </button>
@@ -5013,7 +5013,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         }}
                     >
                         <span>⚫ Past / Inactive</span>
-                        <span style={{ fontSize: '0.7rem', background: activeStatusTab === 'PAST' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255,255,255,0.06)', color: activeStatusTab === 'PAST' ? '#f87171' : 'var(--text-muted)', padding: '1px 6px', borderRadius: '10px', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.7rem', background: activeStatusTab === 'PAST' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255,255,255,0.06)', color: activeStatusTab === 'PAST' ? '#f87171' : 'var(--text-muted)', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 }}>
                             {employees.filter(e => e.status === 'PAST').length}
                         </span>
                     </button>
@@ -5127,7 +5127,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                 width: '32px', 
                                                 height: '32px', 
                                                 borderRadius: '50%', 
-                                                backgroundColor: '#6366f1', 
+                                                backgroundColor: '#2563EB', 
                                                 color: '#fff', 
                                                 display: ((emp.profilePhotoUrl || emp.avatar) && getFullUrl(emp.profilePhotoUrl || emp.avatar)) ? 'none' : 'flex', 
                                                 alignItems: 'center', 
@@ -5270,7 +5270,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                                                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                             />
                                         ) : (
-                                            <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#6366f1', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.9rem' }}>
+                                            <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#2563EB', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.9rem' }}>
                                                 {emp.name ? emp.name.charAt(0).toUpperCase() : '?'}
                                             </div>
                                         )}
@@ -5385,7 +5385,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                             height: '85vh',
                             backgroundColor: 'var(--bg-glass)',
                             border: '1px solid var(--border-glass)',
-                            borderRadius: '16px',
+                            borderRadius: '12px',
                             overflow: 'hidden',
                             display: 'flex',
                             flexDirection: 'column',
@@ -5462,7 +5462,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                     <div className="glass" style={{
                         backgroundColor: 'var(--bg-glass)',
                         border: '1px solid var(--border-glass)',
-                        borderRadius: '16px',
+                        borderRadius: '12px',
                         width: '90%',
                         maxWidth: '550px',
                         padding: '24px',
@@ -5680,7 +5680,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        justify: 'center',
+                        justifyContent: 'center',
                         padding: '24px',
                         animation: 'fadeIn 0.2s ease-out'
                     }}
@@ -5697,7 +5697,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                             gap: '16px',
                             background: 'rgba(30, 41, 59, 0.95)',
                             border: '1px solid rgba(255, 255, 255, 0.2)',
-                            borderRadius: '20px',
+                            borderRadius: '12px',
                             padding: '28px 36px',
                             boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)'
                         }}
@@ -5739,7 +5739,7 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                             style={{
                                 maxHeight: '60vh',
                                 maxWidth: '75vw',
-                                borderRadius: '14px',
+                                borderRadius: '12px',
                                 objectFit: 'contain',
                                 border: '3px solid rgba(255, 255, 255, 0.3)',
                                 boxShadow: '0 15px 30px rgba(0,0,0,0.4)'

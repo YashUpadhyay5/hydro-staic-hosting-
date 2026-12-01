@@ -325,7 +325,7 @@ export default function SettingsView() {
       {/* Status Indicators & Controls */}
       {isDirty && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', marginBottom: '16px' }}>
-          <div style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--sv-amber)', padding: '6px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: 700, border: '1px solid rgba(245, 158, 11, 0.3)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--sv-amber)', padding: '6px 14px', borderRadius: '9999px', fontSize: '13px', fontWeight: 700, border: '1px solid rgba(245, 158, 11, 0.3)', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#F59E0B' }}></span>
             <span>Unsaved Changes</span>
           </div>
@@ -336,10 +336,10 @@ export default function SettingsView() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '32px' }}>
         
         {/* Card 1: Attendance Policy */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Attendance Shift Policy</span>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.15)', color: 'var(--sv-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(37, 99, 235, 0.15)', color: 'var(--sv-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <i className="fa-regular fa-clock" style={{ fontSize: '18px' }}></i>
             </div>
           </div>
@@ -350,10 +350,10 @@ export default function SettingsView() {
         </div>
 
         {/* Card 2: Check-In Window */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Shift Thresholds</span>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.15)', color: 'var(--sv-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(37, 99, 235, 0.15)', color: 'var(--sv-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <i className="fa-solid fa-calendar-check" style={{ fontSize: '18px' }}></i>
             </div>
           </div>
@@ -364,10 +364,10 @@ export default function SettingsView() {
         </div>
 
         {/* Card 3: GPS Engine Protocol */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>GPS & Ratio Protocol</span>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', color: 'var(--sv-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.15)', color: 'var(--sv-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <i className="fa-solid fa-location-crosshairs" style={{ fontSize: '18px' }}></i>
             </div>
           </div>
@@ -380,10 +380,10 @@ export default function SettingsView() {
         </div>
 
         {/* Card 4: Legal Records */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '20px 24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Night Shift Protocol</span>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(168, 85, 247, 0.15)', color: 'var(--sv-purple)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(168, 85, 247, 0.15)', color: 'var(--sv-purple)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <i className="fa-solid fa-moon" style={{ fontSize: '18px' }}></i>
             </div>
           </div>
@@ -399,7 +399,7 @@ export default function SettingsView() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px', alignItems: 'stretch' }}>
         
         {/* LEFT COLUMN: SHIFT ENGINE & ATTENDANCE POLICY */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -423,7 +423,7 @@ export default function SettingsView() {
                   onClick={() => applyPreset('08:30', '10:00', '18:00')}
                   style={{
                     padding: '8px 14px',
-                    borderRadius: '20px',
+                    borderRadius: '9999px',
                     border: punchInStart === '08:30' ? '1px solid #2563EB' : '1px solid var(--border-glass)',
                     background: punchInStart === '08:30' ? '#2563EB' : 'var(--input-bg)',
                     color: punchInStart === '08:30' ? '#FFFFFF' : 'var(--text-secondary)',
@@ -439,7 +439,7 @@ export default function SettingsView() {
                   onClick={() => applyPreset('22:00', '23:30', '06:00')}
                   style={{
                     padding: '8px 14px',
-                    borderRadius: '20px',
+                    borderRadius: '9999px',
                     border: punchInStart === '22:00' ? '1px solid #2563EB' : '1px solid var(--border-glass)',
                     background: punchInStart === '22:00' ? '#2563EB' : 'var(--input-bg)',
                     color: punchInStart === '22:00' ? '#FFFFFF' : 'var(--text-secondary)',
@@ -465,7 +465,7 @@ export default function SettingsView() {
                     type="time"
                     value={punchInStart}
                     onChange={(e) => markDirty(setPunchInStart, e.target.value)}
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
@@ -476,7 +476,7 @@ export default function SettingsView() {
                     type="time"
                     value={punchOutTime}
                     onChange={(e) => markDirty(setPunchOutTime, e.target.value)}
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
@@ -538,7 +538,7 @@ export default function SettingsView() {
               </div>
 
               {/* Cross-Day Shift Toggle */}
-              <div style={{ padding: '12px 14px', background: 'var(--input-bg)', borderRadius: '10px', border: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ padding: '12px 14px', background: 'var(--input-bg)', borderRadius: '8px', border: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>Allow Cross-Day / Night Shifts</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Supports shifts crossing midnight (e.g. 10 PM to 6 AM)</div>
@@ -581,7 +581,7 @@ export default function SettingsView() {
         </div>
 
         {/* CENTER COLUMN: GPS & RATIO SETTINGS */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -615,7 +615,7 @@ export default function SettingsView() {
                         onClick={() => markDirty(setLocationProvider, p.val)}
                         style={{
                           padding: '10px 12px',
-                          borderRadius: '10px',
+                          borderRadius: '8px',
                           border: isSelected ? '2px solid #2563EB' : '1px solid var(--border-glass)',
                           background: isSelected ? 'rgba(37, 99, 235, 0.15)' : 'var(--input-bg)',
                           cursor: 'pointer',
@@ -650,7 +650,7 @@ export default function SettingsView() {
                 <div style={{ padding: '14px', background: 'var(--input-bg)', borderRadius: '12px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>Custom Ping Ratio Sequence</h4>
-                    <span style={{ fontSize: '11px', fontWeight: 700, background: 'rgba(37, 99, 235, 0.25)', color: 'var(--sv-blue)', padding: '2px 8px', borderRadius: '10px' }}>Active</span>
+                    <span style={{ fontSize: '11px', fontWeight: 700, background: 'rgba(37, 99, 235, 0.25)', color: 'var(--sv-blue)', padding: '2px 8px', borderRadius: '8px' }}>Active</span>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -692,7 +692,7 @@ export default function SettingsView() {
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
                   Location Update Interval
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px', background: 'var(--input-bg)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-glass)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px', background: 'var(--input-bg)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                   {[
                     { val: '10 Seconds', label: '10s', badge: 'Ultra' },
                     { val: '30 Seconds', label: '30s', badge: 'Realtime' },
@@ -740,7 +740,7 @@ export default function SettingsView() {
 
                 {/* Interactive Custom Input Box (Renders when Custom Mode is Active) */}
                 {isCustomMode && (
-                  <div style={{ marginTop: '12px', padding: '12px', background: 'var(--input-bg)', borderRadius: '10px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ marginTop: '12px', padding: '12px', background: 'var(--input-bg)', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
                         Enter Custom Interval (Seconds)
@@ -821,7 +821,7 @@ export default function SettingsView() {
         </div>
 
         {/* RIGHT COLUMN: LEGAL COMPLIANCE */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -847,7 +847,7 @@ export default function SettingsView() {
                     width: '100%',
                     height: '42px',
                     padding: '0 14px 0 38px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border-glass)',
                     fontSize: '13px',
                     background: 'var(--input-bg)',
@@ -897,7 +897,7 @@ export default function SettingsView() {
               ) : filteredAcknowledgments.length === 0 ? (
                 /* Enterprise Empty State */
                 <div style={{ padding: '36px 20px', textAlign: 'center' }}>
-                  <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'var(--bg-glass)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px auto' }}>
+                  <div style={{ width: '52px', height: '52px', borderRadius: '12px', background: 'var(--bg-glass)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px auto' }}>
                     <i className="fa-solid fa-file-signature" style={{ fontSize: '22px' }}></i>
                   </div>
                   <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>No Audit Records</h4>
@@ -918,7 +918,7 @@ export default function SettingsView() {
                     <div key={item.id} style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-primary)' }}>{item.employee_name}</span>
-                        <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: 'var(--sv-green)', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 700 }}>
+                        <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: 'var(--sv-green)', padding: '2px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
                           ✓ {item.status}
                         </span>
                       </div>
@@ -936,7 +936,7 @@ export default function SettingsView() {
         </div>
 
         {/* FOURTH COLUMN: EMAIL & SMTP DELIVERY ENGINE */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -959,7 +959,7 @@ export default function SettingsView() {
                   placeholder="e.g. hrms.notifications@gmail.com"
                   value={smtpUser}
                   onChange={(e) => markDirty(setSmtpUser, e.target.value)}
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                 />
               </div>
 
@@ -981,7 +981,7 @@ export default function SettingsView() {
                   placeholder="16-character Google App Password"
                   value={smtpPass}
                   onChange={(e) => markDirty(setSmtpPass, e.target.value)}
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                 />
               </div>
 
@@ -1092,7 +1092,7 @@ export default function SettingsView() {
           border: '1px solid var(--border-glass)',
           color: 'var(--text-primary)',
           padding: '14px 28px',
-          borderRadius: '16px',
+          borderRadius: '12px',
           boxShadow: '0 10px 35px rgba(0, 0, 0, 0.5)',
           display: 'flex',
           alignItems: 'center',

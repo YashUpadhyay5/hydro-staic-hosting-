@@ -356,7 +356,7 @@ export default function DocumentsView({ employees, adminUser }) {
                 </div>
             </div>
 
-            <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '16px' }}>
+            <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '12px' }}>
                 <div className="desktop-table-view">
                 <table id="documents-table">
                     <thead>

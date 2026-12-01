@@ -11,6 +11,7 @@ const prefetchViewChunk = (viewId) => {
             break;
         case 'expenses-view': import('./views/ExpensesView'); break;
         case 'payroll-view': import('./views/PayrollView/index.jsx'); break;
+        case 'operations-dashboard-view': import('./views/OperationsDashboardView'); break;
         case 'live-tracking-view': import('./views/LiveTrackingView'); break;
         case 'route-replay-view': import('./views/RouteReplayView'); break;
         case 'geofence-view': import('./views/GeofenceView'); break;
@@ -24,7 +25,7 @@ const prefetchViewChunk = (viewId) => {
     }
 };
 
-export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView, trackingOrigin, onViewChange, onLogout, isSidebarOpen, isCollapsed, onToggleCollapse, badgeCounts = {}, onClose }) {
+export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView, trackingOrigin, onViewChange, onLogout, theme = 'light', onToggleTheme, isSidebarOpen, isCollapsed, onToggleCollapse, badgeCounts = {}, onClose }) {
     const [isHovered, setIsHovered] = React.useState(false);
     const activeModule = getModuleConfig(moduleId);
 
@@ -43,11 +44,12 @@ export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView
 
     const isExpanded = isSidebarOpen || !isCollapsed || isHovered;
 
-    // Determine parent route if viewing employee-tracking-view
+    // Determine parent route if viewing sub-views
     const effectiveActiveView = currentView === 'employee-tracking-view'
         ? (trackingOrigin || 'attendance-view')
         : (currentView === 'leave-balances-view' || currentView === 'leave-balance-detail-view') ? 'leaves-view'
-            : currentView === 'weekend-shifts-view' ? 'attendance-view' : currentView;
+            : currentView === 'weekend-shifts-view' ? 'attendance-view'
+                : currentView === 'regularization-view' ? 'dashboard-view' : currentView;
 
     const filterItem = (item) => filterSidebarItemForRole(item, adminUser);
 
@@ -102,15 +104,15 @@ export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView
                         <polyline points="9 18 15 12 9 6" />
                     </svg>
                 </div>
-                <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: activeModule.headerBg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)', flexShrink: 0 }}>
-                    <i className={`fa-solid ${activeModule.headerIcon}`} style={{ fontSize: '15px', color: '#ffffff' }}></i>
+                <div style={{ width: '30px', height: '30px', borderRadius: '8px', background: activeModule.headerBg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(37, 99, 235, 0.22)', flexShrink: 0 }}>
+                    <i className={`fa-solid ${activeModule.headerIcon}`} style={{ fontSize: '13.5px', color: '#ffffff' }}></i>
                 </div>
                 {isExpanded && (
                     <div style={{ minWidth: 0, flex: 1 }}>
-                        <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <h2 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {activeModule.label}
                         </h2>
-                        <span style={{ fontSize: '9px', fontWeight: 700, color: activeModule.headerBg, letterSpacing: '0.8px', textTransform: 'uppercase', display: 'block', marginTop: '1px' }}>
+                        <span style={{ fontSize: '9.5px', fontWeight: 700, color: activeModule.headerBg, letterSpacing: '0.7px', textTransform: 'uppercase', display: 'block', marginTop: '1px' }}>
                             {activeModule.subtitle}
                         </span>
                     </div>
@@ -146,7 +148,7 @@ export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView
                     return (
                         <div key={sec.title} className="sidebar-section" style={{ marginBottom: '8px' }}>
                             {isExpanded ? (
-                                <div className="sidebar-section-title" style={{ fontSize: '9px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '4px 8px 2px 8px', margin: idx === 0 ? '0' : '4px 0 2px 0' }}>
+                                <div className="sidebar-section-title" style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '4px 8px 2px 8px', margin: idx === 0 ? '0' : '4px 0 2px 0' }}>
                                     {sec.title}
                                 </div>
                             ) : (
@@ -157,10 +159,10 @@ export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView
                                 const badgeCount = Number(badgeCounts[item.id] || 0);
                                 const hasBadge = badgeCount > 0;
                                 const badgeTheme = item.id === 'leaves-view'
-                                    ? { bg: 'linear-gradient(135deg, #f59e0b, #d97706)', shadow: 'rgba(245, 158, 11, 0.45)' }
+                                    ? { bg: '#D97706', shadow: 'rgba(217, 119, 6, 0.28)' }
                                     : item.id === 'expenses-view'
-                                    ? { bg: 'linear-gradient(135deg, #10b981, #059669)', shadow: 'rgba(16, 185, 129, 0.45)' }
-                                    : { bg: 'linear-gradient(135deg, #ef4444, #dc2626)', shadow: 'rgba(239, 68, 68, 0.45)' };
+                                    ? { bg: '#0284C7', shadow: 'rgba(2, 132, 199, 0.28)' }
+                                    : { bg: '#DC2626', shadow: 'rgba(220, 38, 38, 0.28)' };
 
                                 if (item.isExternal) {
                                     return (
@@ -305,37 +307,78 @@ export default function Sidebar({ adminUser, moduleId = 'core-hrms', currentView
                         </div>
                         {isExpanded && (
                             <div className="admin-info" style={{ minWidth: 0 }}>
-                                <span id="admin-name" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
+                                <span id="admin-name" style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
                                     {adminUser?.name || 'AA1'}
                                 </span>
-                                <span style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748b)', fontWeight: 600, display: 'block' }}>
+                                <span style={{ fontSize: '10px', color: 'var(--text-muted, #64748b)', fontWeight: 600, display: 'block' }}>
                                     Admin
                                 </span>
                             </div>
                         )}
                     </div>
                     {isExpanded && (
-                        <button 
-                            type="button"
-                            onClick={onLogout}
-                            title="Sign out of HRMS"
-                            style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: 'var(--text-muted, #64748b)',
-                                cursor: 'pointer',
-                                padding: '6px',
-                                borderRadius: '8px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                transition: 'color 0.15s ease'
-                            }}
-                            onMouseEnter={(e) => e.currentTarget.style.color = '#dc2626'}
-                            onMouseLeave={(e) => e.currentTarget.style.color = '#64748b'}
-                        >
-                            <i className="fa-solid fa-arrow-right-from-bracket" style={{ fontSize: '16px' }}></i>
-                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                            {onToggleTheme && (
+                                <button
+                                    type="button"
+                                    onClick={onToggleTheme}
+                                    title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                                    aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                                    style={{
+                                        background: 'transparent',
+                                        border: 'none',
+                                        color: 'var(--text-muted, #64748b)',
+                                        cursor: 'pointer',
+                                        width: '30px',
+                                        height: '30px',
+                                        borderRadius: '8px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        transition: 'color 0.15s ease, background 0.15s ease'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.color = 'var(--accent-primary, #2563EB)';
+                                        e.currentTarget.style.background = 'var(--hover-bg, #F1F5F9)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.color = 'var(--text-muted, #64748b)';
+                                        e.currentTarget.style.background = 'transparent';
+                                    }}
+                                >
+                                    <i className={`fa-solid ${theme === 'light' ? 'fa-moon' : 'fa-sun'}`} style={{ fontSize: '15px' }}></i>
+                                </button>
+                            )}
+                            <button 
+                                type="button"
+                                onClick={onLogout}
+                                title="Sign out of HRMS"
+                                aria-label="Sign out of HRMS"
+                                style={{
+                                    background: 'transparent',
+                                    border: 'none',
+                                    color: 'var(--text-muted, #64748b)',
+                                    cursor: 'pointer',
+                                    width: '30px',
+                                    height: '30px',
+                                    borderRadius: '8px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    transition: 'color 0.15s ease, background 0.15s ease'
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.color = '#DC2626';
+                                    e.currentTarget.style.background = 'rgba(220, 38, 38, 0.08)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.color = 'var(--text-muted, #64748b)';
+                                    e.currentTarget.style.background = 'transparent';
+                                }}
+                            >
+                                <i className="fa-solid fa-arrow-right-from-bracket" style={{ fontSize: '15px' }}></i>
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>

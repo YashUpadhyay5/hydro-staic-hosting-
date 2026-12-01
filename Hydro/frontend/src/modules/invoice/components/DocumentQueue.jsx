@@ -122,7 +122,7 @@ function DocumentQueue({ documents = [], selectedDocument, onSelect, verificatio
                 <div className="queue-item-footer" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   <span className="queue-item-time" style={{ marginRight: "auto" }}>{formatTime(doc.created_at)}</span>
                   {displayTime > 0 && (
-                    <span className="queue-item-timer" style={{ fontSize: "11px", color: isActive ? "#d97706" : "var(--text-secondary)", background: isActive ? "rgba(245, 158, 11, 0.1)" : "var(--bg-card-highlight)", border: isActive ? "1px solid rgba(245, 158, 11, 0.3)" : "1px solid var(--border-color)", padding: "1px 6px", borderRadius: "10px", display: "inline-flex", alignItems: "center", gap: "2px" }}>
+                    <span className="queue-item-timer" style={{ fontSize: "11px", color: isActive ? "#d97706" : "var(--text-secondary)", background: isActive ? "rgba(245, 158, 11, 0.1)" : "var(--bg-card-highlight)", border: isActive ? "1px solid rgba(245, 158, 11, 0.3)" : "1px solid var(--border-color)", padding: "1px 6px", borderRadius: "8px", display: "inline-flex", alignItems: "center", gap: "2px" }}>
                       ⏱️ {displayTime}s
                     </span>
                   )}

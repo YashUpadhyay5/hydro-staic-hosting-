@@ -200,7 +200,7 @@ function DocumentPreview({
               style={{
                 fontSize: "11px",
                 padding: "3px 8px",
-                borderRadius: "100px",
+                borderRadius: "9999px",
                 backgroundColor: "rgba(59, 130, 246, 0.12)",
                 color: "#2563eb",
                 border: "1px solid rgba(59, 130, 246, 0.25)",

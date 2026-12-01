@@ -23,7 +23,8 @@ export const HRMS_MODULES = [
             'weekend-shifts-view',
             'leave-balances-view',
             'leave-balance-detail-view',
-            'employee-tracking-view'
+            'employee-tracking-view',
+            'regularization-view'
         ]
     },
     {
@@ -31,10 +32,11 @@ export const HRMS_MODULES = [
         label: 'Operations',
         subtitle: 'FIELD & EXPENSES',
         basePath: '/operations',
-        defaultView: 'live-tracking-view',
+        defaultView: 'operations-dashboard-view',
         headerIcon: 'fa-location-dot',
         headerBg: '#0284c7',
         items: [
+            { id: 'operations-dashboard-view', label: 'Dashboard', icon: 'fa-chart-pie' },
             { id: 'live-tracking-view', label: 'Live Tracking', icon: 'fa-location-dot' },
             { id: 'route-replay-view', label: 'Route Replay', icon: 'fa-route' },
             { id: 'geofence-view', label: 'Geofence', icon: 'fa-draw-polygon' },
@@ -93,11 +95,13 @@ const EXACT_SUBPATH_TO_VIEW = {
     '/whatsapp-settings': 'whatsapp-settings-view',
     '/whatsapp': 'whatsapp-settings-view',
     '/site-info': 'site-info-view',
+    '/regularization': 'regularization-view',
     '/settings': 'settings-view'
 };
 
 const VIEW_TITLES = {
     'dashboard-view': 'Overview',
+    'operations-dashboard-view': 'Operations Overview',
     'employees-view': 'Employees',
     'add-employee-view': 'Employees',
     'attendance-view': 'Overview',
@@ -105,6 +109,7 @@ const VIEW_TITLES = {
     'leaves-view': 'Leave Management',
     'leave-balances-view': 'Leave Management',
     'leave-balance-detail-view': 'Leave Management',
+    'regularization-view': 'Regularization — Registered Attendance',
     'expenses-view': 'Expenses & Claims',
     'payroll-view': 'Payroll & Salary Management',
     'live-tracking-view': 'Live Employee Tracking',
@@ -121,6 +126,7 @@ const VIEW_TITLES = {
 
 const VIEW_TO_SUBPATH = {
     'dashboard-view': '',
+    'operations-dashboard-view': '',
     'add-employee-view': '/employees/addemp',
     'employees-view': '/employees',
     'weekend-shifts-view': '/attendance/weekend-shifts',
@@ -137,6 +143,7 @@ const VIEW_TO_SUBPATH = {
     'notifications-view': '/notifications',
     'whatsapp-settings-view': '/whatsapp-settings',
     'site-info-view': '/site-info',
+    'regularization-view': '/regularization',
     'settings-view': '/settings'
 };
 
@@ -172,11 +179,15 @@ export function getInitialViewForPath(pathname = '/') {
         return 'employee-tracking-view';
     }
 
+    const scope = getModuleScopeFromPath(clean);
+    if (scope === 'operations' && sub === '/dashboard') {
+        return 'operations-dashboard-view';
+    }
+
     if (EXACT_SUBPATH_TO_VIEW[sub]) {
         return EXACT_SUBPATH_TO_VIEW[sub];
     }
 
-    const scope = getModuleScopeFromPath(clean);
     return getModuleConfig(scope).defaultView;
 }
 

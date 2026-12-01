@@ -71,7 +71,7 @@ function EmployeeSelectDropdown({ employees, selectedEmpId, onSelect }) {
                     maxHeight: '340px',
                     background: 'var(--panel-bg, #1e293b)',
                     border: '1px solid var(--border-glass, rgba(255,255,255,0.15))',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     boxShadow: '0 12px 30px rgba(0,0,0,0.35)',
                     zIndex: 9999,
                     display: 'flex',
@@ -845,7 +845,7 @@ export default function RouteReplayView({ employees }) {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {/* Top Toolbar Selector Box */}
-            <div className="route-replay-header-card" style={{ background: 'var(--bg-glass)', padding: '20px', borderRadius: '16px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', boxSizing: 'border-box', width: '100%', maxWidth: '100%' }}>
+            <div className="route-replay-header-card" style={{ background: 'var(--bg-glass)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', boxSizing: 'border-box', width: '100%', maxWidth: '100%' }}>
                 <div className="route-replay-controls-wrap" style={{ display: 'flex', gap: '16px', alignItems: 'end', flexWrap: 'wrap' }}>
                     
                     {/* Work Mode Filter (Segmented Touch Pills - Zero Radio Overlap) */}
@@ -995,7 +995,7 @@ export default function RouteReplayView({ employees }) {
 
             {/* Replay Animation Controls Toolbar */}
             {replayData && (
-                <div style={{ background: 'var(--bg-glass)', padding: '14px 18px', borderRadius: '16px', border: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', boxShadow: 'var(--shadow-sm)' }}>
+                <div style={{ background: 'var(--bg-glass)', padding: '14px 18px', borderRadius: '12px', border: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', boxShadow: 'var(--shadow-sm)' }}>
                     <button
                         onClick={handleTogglePlay}
                         style={{ background: isPlaying ? '#ef4444' : '#10b981', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 800, fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', minWidth: '110px', justifyContent: 'center' }}
@@ -1047,7 +1047,7 @@ export default function RouteReplayView({ employees }) {
             {/* Split Screen Container */}
             <div className="route-replay-split-grid">
                 {/* Left Side Panel: Location Logs */}
-                <div id="route-replay-logs-container" className="route-replay-logs-panel" style={{ background: 'var(--bg-glass)', padding: '16px', borderRadius: '16px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', gap: '14px', minHeight: '280px', maxHeight: '620px' }}>
+                <div id="route-replay-logs-container" className="route-replay-logs-panel" style={{ background: 'var(--bg-glass)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', gap: '14px', minHeight: '280px', maxHeight: '620px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px' }}>
                         <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)' }}>Location & Route Logs</h3>
                         {replayData && (
@@ -1137,7 +1137,7 @@ export default function RouteReplayView({ employees }) {
                 </div>
 
                 {/* Leaflet Map Panel */}
-                <div className="route-replay-map-panel" style={{ background: 'var(--bg-glass)', padding: '16px', borderRadius: '16px', border: '1px solid var(--border-glass)', minHeight: '400px', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+                <div className="route-replay-map-panel" style={{ background: 'var(--bg-glass)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-glass)', minHeight: '400px', display: 'flex', flexDirection: 'column', position: 'relative' }}>
                     <div ref={mapRef} style={{ width: '100%', height: '588px', minHeight: '340px', borderRadius: '12px', zIndex: 0 }} />
 
                     {/* Floating Visual Map Legend matching EmployeeTrackingView */}
@@ -1149,7 +1149,7 @@ export default function RouteReplayView({ employees }) {
                         background: 'rgba(15, 23, 42, 0.88)',
                         backdropFilter: 'blur(8px)',
                         border: '1px solid rgba(255, 255, 255, 0.12)',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         padding: '7px 13px',
                         display: 'flex',
                         alignItems: 'center',
@@ -1191,7 +1191,7 @@ export default function RouteReplayView({ employees }) {
                     <div className="mobile-cards-only route-summary-card-mobile" style={{
                         background: 'var(--card-bg, #ffffff)',
                         border: '1px solid var(--border-glass, #e2e8f0)',
-                        borderRadius: '14px',
+                        borderRadius: '12px',
                         padding: '14px 18px',
                         boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                         marginTop: '12px',

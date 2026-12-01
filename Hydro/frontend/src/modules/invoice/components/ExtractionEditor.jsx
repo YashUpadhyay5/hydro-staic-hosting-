@@ -443,7 +443,7 @@ function ExtractionEditor({
                                           backgroundColor: "rgba(16, 185, 129, 0.15)",
                                           border: "1px solid rgba(16, 185, 129, 0.35)",
                                           padding: "1px 6px",
-                                          borderRadius: "100px",
+                                          borderRadius: "9999px",
                                           fontWeight: 700,
                                         }}
                                       >
@@ -459,7 +459,7 @@ function ExtractionEditor({
                                           backgroundColor: "rgba(37, 99, 235, 0.12)",
                                           border: "1px solid rgba(37, 99, 235, 0.35)",
                                           padding: "1px 6px",
-                                          borderRadius: "100px",
+                                          borderRadius: "9999px",
                                           fontWeight: 700,
                                         }}
                                       >

@@ -87,7 +87,7 @@ export default function MediaView({ employees = [] }) {
                     background: ${bg};
                     color: #ffffff;
                     padding: 4px 10px;
-                    border-radius: 20px;
+                    border-radius: 9999px;
                     font-size: 11px;
                     font-weight: 700;
                     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -103,7 +103,7 @@ export default function MediaView({ employees = [] }) {
                         <span style="
                             background: rgba(255, 255, 255, 0.3);
                             padding: 1px 6px;
-                            border-radius: 10px;
+                            border-radius: 9999px;
                             font-size: 10px;
                             font-weight: 800;
                             margin-left: 2px;
@@ -697,7 +697,7 @@ export default function MediaView({ employees = [] }) {
                                                                 <span style={{
                                                                     fontSize: '0.72rem',
                                                                     padding: '1px 6px',
-                                                                    borderRadius: '10px',
+                                                                    borderRadius: '8px',
                                                                     background: photoCount > 0 ? 'rgba(59, 130, 246, 0.18)' : 'rgba(148, 163, 184, 0.15)',
                                                                     color: photoCount > 0 ? '#3b82f6' : 'var(--text-muted)',
                                                                     fontWeight: 500
@@ -1145,7 +1145,7 @@ export default function MediaView({ employees = [] }) {
                         </form>
 
                         {/* Leaflet Map with Floating Banner (Matches GeofenceView) */}
-                        <div style={{ flex: 1, minHeight: '320px', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--border-glass)', position: 'relative' }}>
+                        <div style={{ flex: 1, minHeight: '320px', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--border-glass)', position: 'relative' }}>
                             <div ref={mapRef} style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }} />
                             
                             {/* Floating banner on map (Exact match to GeofenceView) */}

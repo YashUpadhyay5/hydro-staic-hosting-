@@ -35,8 +35,8 @@ export default function PayRunCycleSelector({ runs, selectedRun, onSelectRun, on
       statusBg = 'rgba(139, 92, 246, 0.15)';
     } else if (run.status === 'DRAFT') {
       statusLabel = 'CURRENT';
-      statusColor = 'var(--accent-primary, #4f46e5)';
-      statusBg = 'rgba(79, 70, 229, 0.12)';
+      statusColor = 'var(--accent-primary, #2563EB)';
+      statusBg = 'rgba(37, 99, 235, 0.12)';
     }
 
     const { title, period } = formatCycle(run.month);
@@ -69,12 +69,12 @@ export default function PayRunCycleSelector({ runs, selectedRun, onSelectRun, on
             style={{
               flex: '0 0 170px',
               padding: '14px 16px',
-              borderRadius: '10px',
-              background: isSelected ? 'rgba(79, 70, 229, 0.14)' : 'rgba(255,255,255,0.03)',
-              border: isSelected ? '2px solid var(--accent-primary, #4f46e5)' : '1px solid var(--border-glass)',
+              borderRadius: '8px',
+              background: isSelected ? 'rgba(37, 99, 235, 0.14)' : 'rgba(255,255,255,0.03)',
+              border: isSelected ? '2px solid var(--accent-primary, #2563EB)' : '1px solid var(--border-glass)',
               cursor: 'pointer',
               textAlign: 'center',
-              boxShadow: isSelected ? '0 4px 12px rgba(79, 70, 229, 0.18)' : 'none',
+              boxShadow: isSelected ? '0 4px 12px rgba(37, 99, 235, 0.18)' : 'none',
               transition: 'all 0.2s ease-in-out',
               position: 'relative'
             }}
@@ -112,7 +112,7 @@ export default function PayRunCycleSelector({ runs, selectedRun, onSelectRun, on
                 ×
               </button>
             )}
-            <div style={{ fontSize: '0.95rem', fontWeight: 800, color: isSelected ? 'var(--accent-primary, #4f46e5)' : 'var(--text-primary)', letterSpacing: '-0.2px' }}>
+            <div style={{ fontSize: '0.95rem', fontWeight: 800, color: isSelected ? 'var(--accent-primary, #2563EB)' : 'var(--text-primary)', letterSpacing: '-0.2px' }}>
               {cycle.title}
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', margin: '4px 0 10px 0', fontWeight: 500 }}>

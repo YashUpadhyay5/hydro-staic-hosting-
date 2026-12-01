@@ -313,13 +313,13 @@ export default function AnalyticsPage() {
   const maxState = topStates.length > 0 ? topStates[0][1] : 1;
   const maxBucket = Math.max(...Object.values(amountBuckets), 1);
 
-  const barColors = ["#4f46e5", "#7c3aed", "#2563eb", "#0891b2", "#059669", "#d97706"];
+  const barColors = ["#2563EB", "#0284C7", "#7C3AED", "#0D9488", "#16A34A", "#D97706"];
 
   const statusSegments = [
-    { label: "Archived", count: archived.length, color: "#10b981", filter: "ARCHIVED" },
-    { label: "Pending", count: pending.length, color: "#f59e0b", filter: "PENDING_VALIDATION" },
-    { label: "Processing", count: processing.length, color: "#4f46e5", filter: "PROCESSING" },
-    { label: "Failed", count: failed.length, color: "#ef4444", filter: "FAILED" },
+    { label: "Archived", count: archived.length, color: "#16A34A", filter: "ARCHIVED" },
+    { label: "Pending", count: pending.length, color: "#D97706", filter: "PENDING_VALIDATION" },
+    { label: "Processing", count: processing.length, color: "#2563EB", filter: "PROCESSING" },
+    { label: "Failed", count: failed.length, color: "#DC2626", filter: "FAILED" },
   ];
 
   /* ── Time range label ── */
@@ -378,7 +378,7 @@ export default function AnalyticsPage() {
           title="Total Processed"
           value={total}
           subtitle={`${archived.length} verified`}
-          color="#4f46e5"
+          color="#2563EB"
           trend={trend.totalTrend}
           animateValue={true}
           icon={<svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>}
@@ -387,7 +387,7 @@ export default function AnalyticsPage() {
           title="Success Rate"
           value={`${successRate}%`}
           subtitle={`${archived.length} of ${total} invoices`}
-          color="#10b981"
+          color="#16A34A"
           trend={trend.successTrend}
           icon={<svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>}
         />
@@ -498,7 +498,7 @@ export default function AnalyticsPage() {
         <div className="analytics-chart-card">
           <h3>Daily Processing (Last 7 Days)</h3>
           <div style={{ marginTop: "8px" }}>
-            <SparklineChart data={dailyTrend} color="#4f46e5" height={130} />
+            <SparklineChart data={dailyTrend} color="#2563EB" height={130} />
           </div>
           <div style={{ marginTop: "12px", fontSize: "12px", color: "var(--text-secondary)", textAlign: "center" }}>
             Total this week: <strong style={{ color: "var(--text-primary)" }}>{dailyTrend.reduce((s, d) => s + d.value, 0)}</strong> documents

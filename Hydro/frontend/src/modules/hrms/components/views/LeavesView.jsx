@@ -252,17 +252,17 @@ export default function LeavesView({ employees = [], activeEmployees, onOpenBala
                             style={{
                                 height: '38px',
                                 padding: '0 16px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '0.875rem',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '8px',
-                                background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
+                                background: 'var(--accent-primary, #2563EB)',
                                 color: '#ffffff',
                                 border: 'none',
                                 cursor: 'pointer',
                                 fontWeight: 600,
-                                boxShadow: '0 2px 4px rgba(79, 70, 229, 0.25)'
+                                boxShadow: '0 1px 4px rgba(37, 99, 235, 0.22)'
                             }}
                         >
                             <i className="fa-solid fa-plus-circle"></i>
@@ -344,7 +344,7 @@ export default function LeavesView({ employees = [], activeEmployees, onOpenBala
             </div>
 
             {/* Table Container */}
-            <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '16px' }}>
+            <div className="table-container glass custom-scrollbar" style={{ padding: 0, flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'auto', borderRadius: '12px' }}>
                 <div className="desktop-table-view">
                 <table id="leaves-table">
                     <thead>
@@ -371,8 +371,8 @@ export default function LeavesView({ employees = [], activeEmployees, onOpenBala
                                     <tr key={leave.id}>
                                         <td>{formatDate(leave.appliedAt)}</td>
                                         <td>
-                                            <strong style={{ color: '#4f46e5', display: 'block' }}>{empName}</strong>
-                                            <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>{empCode}</span>
+                                            <strong style={{ color: 'var(--accent-primary, #2563EB)', display: 'block' }}>{empName}</strong>
+                                            <span style={{ fontSize: '0.74rem', color: 'var(--text-muted, #64748B)', fontWeight: 600 }}>{empCode}</span>
                                         </td>
                                         <td>{formatDate(leave.startDate)} - {formatDate(leave.endDate)}</td>
                                         <td>{leave.reason}</td>
@@ -380,8 +380,8 @@ export default function LeavesView({ employees = [], activeEmployees, onOpenBala
                                             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-start' }}>
                                                 <span className={`badge-status badge-${String(leave.status || '').toLowerCase()}`}>{String(leave.status || '').toUpperCase()}</span>
                                                 {leave.actionBy && String(leave.status || '').toLowerCase() !== 'pending' && (
-                                                    <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
-                                                        by <strong style={{ color: '#4f46e5' }}>{leave.actionBy}</strong>
+                                                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted, #64748B)', fontWeight: 600 }}>
+                                                        by <strong style={{ color: 'var(--accent-primary, #2563EB)' }}>{leave.actionBy}</strong>
                                                     </span>
                                                 )}
                                             </div>

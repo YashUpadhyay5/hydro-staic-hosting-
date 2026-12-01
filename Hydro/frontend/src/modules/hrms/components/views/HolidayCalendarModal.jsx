@@ -275,7 +275,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
         width: '100%',
         maxWidth: currentView === 'HOME' ? '720px' : '980px',
         maxHeight: '90vh',
-        borderRadius: '24px',
+        borderRadius: '12px',
         boxShadow: 'var(--shadow-lg)',
         display: 'flex',
         flexDirection: 'column',
@@ -295,16 +295,16 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '14px',
-              background: 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)',
-              color: '#ffffff',
+              width: '40px',
+              height: '40px',
+              borderRadius: '8px',
+              background: 'rgba(124, 58, 237, 0.12)',
+              border: '1px solid rgba(124, 58, 237, 0.24)',
+              color: '#7C3AED',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '20px',
-              boxShadow: '0 6px 18px rgba(139, 92, 246, 0.3)'
+              fontSize: '18px'
             }}>
               <i className="fa-solid fa-calendar-days"></i>
             </div>
@@ -323,7 +323,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                     background: '#ede9fe',
                     color: '#6d28d9',
                     padding: '2px 8px',
-                    borderRadius: '20px'
+                    borderRadius: '9999px'
                   }}>
                     {activeCalendar?.year || 2026}
                   </span>
@@ -347,7 +347,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                   border: 'none',
                   color: '#475569',
                   padding: '7px 14px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -391,7 +391,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                 <div style={{
                   background: '#f8fafc',
                   border: '1px solid #e2e8f0',
-                  borderRadius: '16px',
+                  borderRadius: '12px',
                   padding: '16px 20px',
                   display: 'flex',
                   alignItems: 'center',
@@ -407,18 +407,17 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                   <button
                     onClick={() => setCurrentView('CALENDAR_DETAIL')}
                     style={{
-                      background: 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)',
+                      background: 'var(--accent-primary, #2563EB)',
                       color: '#ffffff',
                       border: 'none',
                       padding: '8px 18px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       fontSize: '12px',
-                      fontWeight: '700',
+                      fontWeight: '600',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '6px',
-                      boxShadow: '0 4px 12px rgba(139, 92, 246, 0.25)'
+                      gap: '6px'
                     }}
                   >
                     View Schedule <i className="fa-solid fa-chevron-right" style={{ fontSize: '10px' }}></i>
@@ -428,7 +427,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                 <div style={{
                   background: '#faf5ff',
                   border: '1px dashed #c084fc',
-                  borderRadius: '16px',
+                  borderRadius: '12px',
                   padding: '20px',
                   textAlign: 'center'
                 }}>
@@ -453,7 +452,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                   }}
                   style={{
                     border: '2px solid #e2e8f0',
-                    borderRadius: '18px',
+                    borderRadius: '12px',
                     padding: '24px',
                     cursor: 'pointer',
                     background: '#ffffff',
@@ -475,7 +474,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                   <div style={{
                     width: '48px',
                     height: '48px',
-                    borderRadius: '14px',
+                    borderRadius: '12px',
                     background: '#ede9fe',
                     color: '#7c3aed',
                     display: 'flex',
@@ -503,7 +502,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                   onClick={() => setCurrentView('ADD_CALENDAR')}
                   style={{
                     border: '2px solid #e2e8f0',
-                    borderRadius: '18px',
+                    borderRadius: '12px',
                     padding: '24px',
                     cursor: 'pointer',
                     background: '#ffffff',
@@ -525,7 +524,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                   <div style={{
                     width: '48px',
                     height: '48px',
-                    borderRadius: '14px',
+                    borderRadius: '12px',
                     background: '#d1fae5',
                     color: '#059669',
                     display: 'flex',
@@ -583,7 +582,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                   padding: '50px 20px',
                   textAlign: 'center',
                   background: '#f8fafc',
-                  borderRadius: '16px',
+                  borderRadius: '12px',
                   border: '1px dashed #cbd5e1'
                 }}>
                   <div style={{ fontSize: '32px', marginBottom: '10px' }}>🗓️</div>
@@ -598,7 +597,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                       color: '#ffffff',
                       border: 'none',
                       padding: '8px 20px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       fontSize: '13px',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -616,7 +615,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                       onClick={() => handleSelectCalendar(cal.id)}
                       style={{
                         border: activeCalId === cal.id ? '2px solid #8b5cf6' : '1px solid #e2e8f0',
-                        borderRadius: '16px',
+                        borderRadius: '12px',
                         padding: '20px',
                         cursor: 'pointer',
                         background: activeCalId === cal.id ? '#faf5ff' : '#ffffff',
@@ -684,7 +683,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                 gap: '12px',
                 background: '#f8fafc',
                 padding: '14px 18px',
-                borderRadius: '16px',
+                borderRadius: '12px',
                 border: '1px solid #e2e8f0'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: '260px' }}>
@@ -790,7 +789,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                 <div style={{
                   background: '#f1f5f9',
                   border: '2px dashed #8b5cf6',
-                  borderRadius: '16px',
+                  borderRadius: '12px',
                   padding: '20px',
                   animation: 'fadeIn 0.2s ease-out'
                 }}>
@@ -878,7 +877,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
               {/* Holiday List Table (Keka Style) */}
               <div style={{
                 border: '1px solid #e2e8f0',
-                borderRadius: '16px',
+                borderRadius: '12px',
                 overflow: 'hidden',
                 background: '#ffffff'
               }}>
@@ -1001,7 +1000,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
               <div style={{
                 background: '#f8fafc',
                 border: '1px solid #e2e8f0',
-                borderRadius: '18px',
+                borderRadius: '12px',
                 padding: '24px'
               }}>
                 <h4 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', color: '#0f172a' }}>
@@ -1019,7 +1018,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                       value={newCalName}
                       onChange={(e) => setNewCalName(e.target.value)}
                       required
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                     />
                   </div>
 
@@ -1034,7 +1033,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                         value={newCalLocation}
                         onChange={(e) => setNewCalLocation(e.target.value)}
                         required
-                        style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                       />
                     </div>
 
@@ -1047,7 +1046,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                         placeholder="e.g. Delhi"
                         value={newCalState}
                         onChange={(e) => setNewCalState(e.target.value)}
-                        style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                       />
                     </div>
                   </div>
@@ -1060,7 +1059,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                       <select
                         value={cloneFromId}
                         onChange={(e) => setCloneFromId(e.target.value)}
-                        style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                       >
                         <option value="">Start Empty (No pre-filled holidays)</option>
                         {calendars.map(c => (
@@ -1078,7 +1077,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                       onClick={() => setCurrentView('HOME')}
                       style={{
                         padding: '10px 20px',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         border: '1px solid #cbd5e1',
                         background: '#ffffff',
                         fontSize: '13px',
@@ -1092,7 +1091,7 @@ export default function HolidayCalendarModal({ isOpen, onClose, onHolidaysUpdate
                       type="submit"
                       style={{
                         padding: '10px 24px',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         border: 'none',
                         background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                         color: '#ffffff',

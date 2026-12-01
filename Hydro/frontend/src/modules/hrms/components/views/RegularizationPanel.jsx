@@ -27,8 +27,10 @@ const smallButton = {
     transition: 'all 0.15s ease'
 };
 
-export default function RegularizationPanel() {
+export default function RegularizationPanel({ embeddedSection = null, searchQuery = '', refreshKey = 0, onCountsChange = null, onUpdated = null } = {}) {
+    const isEmbedded = embeddedSection === 'overtime' || embeddedSection === 'missed';
     const [panelTab, setPanelTab] = useState('overtime'); // 'overtime' | 'missed'
+    const activeTab = isEmbedded ? embeddedSection : panelTab;
     
     // Overtime state
     const [overtimeRequests, setOvertimeRequests] = useState([]);
@@ -110,6 +112,21 @@ export default function RegularizationPanel() {
         return () => clearInterval(timer);
     }, [loadAll]);
 
+    useEffect(() => {
+        if (refreshKey > 0) loadAll();
+    }, [refreshKey, loadAll]);
+
+    useEffect(() => {
+        if (onCountsChange) {
+            onCountsChange({
+                overtimePending: overtimeCounts.pending,
+                overtimeApproved: overtimeCounts.approved,
+                overtimeRejected: overtimeCounts.rejected,
+                missedPending: missedCount
+            });
+        }
+    }, [overtimeCounts, missedCount, onCountsChange]);
+
     // Decide Missed Clock-in
     const decideMissed = async (request, action) => {
         setBusyId(request.id);
@@ -127,6 +144,8 @@ export default function RegularizationPanel() {
             setNote('');
             setOpenId(null);
             await loadMissed();
+            window.dispatchEvent(new Event('attendance-updated'));
+            if (onUpdated) onUpdated();
         } catch (err) {
             setMessage({ kind: 'error', text: err.message || 'Could not save the decision.' });
             if (err.status === 409) await loadMissed();
@@ -163,6 +182,8 @@ export default function RegularizationPanel() {
             setNote('');
             setOpenId(null);
             await loadOvertime();
+            window.dispatchEvent(new Event('attendance-updated'));
+            if (onUpdated) onUpdated();
         } catch (err) {
             setMessage({ kind: 'error', text: err.message || 'Could not process overtime decision.' });
         } finally {
@@ -170,104 +191,123 @@ export default function RegularizationPanel() {
         }
     };
 
+    const normalizedQuery = String(searchQuery || '').trim().toLowerCase();
+    const matchesSearch = (r) => {
+        if (!normalizedQuery) return true;
+        const hay = `${r.employeeName || ''} ${r.empCode || ''} ${r.employeeId || ''} ${r.userId || ''} ${r.date || ''} ${r.comment || ''}`.toLowerCase();
+        return hay.includes(normalizedQuery);
+    };
+
     // Strict Filter Guard: In this section, ONLY persons with actual extra working time should show, not all!
     const filteredOvertime = (overtimeRequests || []).filter(r => {
         const otM = Number(r.overtimeMinutes || 0);
         const otF = String(r.overtimeHoursFormatted || '').trim().toLowerCase();
-        return otM > 0 && otF !== '0m' && otF !== '0s' && otF !== '';
+        return otM > 0 && otF !== '0m' && otF !== '0s' && otF !== '' && matchesSearch(r);
     });
-    const totalActiveBadge = panelTab === 'overtime' ? filteredOvertime.filter(r => !r.overtimeStatus || r.overtimeStatus === 'PENDING').length : missedCount;
+    const filteredMissed = (missedRequests || []).filter(matchesSearch);
+    const totalActiveBadge = activeTab === 'overtime' ? filteredOvertime.filter(r => !r.overtimeStatus || r.overtimeStatus === 'PENDING').length : filteredMissed.length;
     const displayedOvertime = filteredOvertime.slice(0, visibleCount);
 
     return (
-        <div className="glass dashboard-regularization-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
-            {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h3 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-user-check" style={{ color: 'var(--primary-color)' }}></i> Regularization
-                </h3>
-                <span style={{ background: totalActiveBadge > 0 ? 'var(--primary-color)' : 'rgba(148, 163, 184, 0.2)', color: totalActiveBadge > 0 ? '#fff' : 'var(--text-muted)', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700' }}>
-                    {totalActiveBadge} {totalActiveBadge === 1 ? 'Pending' : 'Pending'}
-                </span>
-            </div>
-
-            {/* Sub-Tabs: Overtime (>8h) vs Missed Clock-in */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '14px', background: 'rgba(255, 255, 255, 0.04)', padding: '4px', borderRadius: '10px' }}>
-                <button
-                    type="button"
-                    onClick={() => { setPanelTab('overtime'); setOpenId(null); setMessage(null); }}
-                    style={{
-                        padding: '8px 12px',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '12px',
-                        fontWeight: '700',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                        background: panelTab === 'overtime' ? 'var(--primary-color)' : 'transparent',
-                        color: panelTab === 'overtime' ? '#fff' : 'var(--text-muted)',
-                        boxShadow: panelTab === 'overtime' ? '0 2px 6px rgba(0,0,0,0.2)' : 'none',
-                        transition: 'all 0.2s'
-                    }}
-                >
-                    <i className="fa-solid fa-business-time"></i>
-                    <span>Overtime (&gt;8h)</span>
-                    {overtimeCounts.pending > 0 && (
-                        <span style={{
-                            background: panelTab === 'overtime' ? 'rgba(255,255,255,0.25)' : 'var(--primary-color)',
-                            color: '#fff',
-                            fontSize: '10px',
-                            fontWeight: '800',
-                            padding: '1px 6px',
-                            borderRadius: '10px'
-                        }}>
-                            {overtimeCounts.pending}
+        <div
+            className={isEmbedded ? 'glass' : 'glass dashboard-regularization-card'}
+            style={
+                isEmbedded
+                    ? { padding: '16px 18px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, borderRadius: '12px' }
+                    : { padding: '24px', display: 'flex', flexDirection: 'column' }
+            }
+        >
+            {!isEmbedded && (
+                <>
+                    {/* Header */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                        <h3 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <i className="fa-solid fa-user-check" style={{ color: 'var(--primary-color)' }}></i> Regularization
+                        </h3>
+                        <span style={{ background: totalActiveBadge > 0 ? 'var(--primary-color)' : 'rgba(148, 163, 184, 0.2)', color: totalActiveBadge > 0 ? '#fff' : 'var(--text-muted)', padding: '4px 12px', borderRadius: '9999px', fontSize: '12px', fontWeight: '700' }}>
+                            {totalActiveBadge} Pending
                         </span>
-                    )}
-                </button>
+                    </div>
 
-                <button
-                    type="button"
-                    onClick={() => { setPanelTab('missed'); setOpenId(null); setMessage(null); }}
-                    style={{
-                        padding: '8px 12px',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '12px',
-                        fontWeight: '700',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                        background: panelTab === 'missed' ? 'var(--primary-color)' : 'transparent',
-                        color: panelTab === 'missed' ? '#fff' : 'var(--text-muted)',
-                        boxShadow: panelTab === 'missed' ? '0 2px 6px rgba(0,0,0,0.2)' : 'none',
-                        transition: 'all 0.2s'
-                    }}
-                >
-                    <i className="fa-solid fa-clock-rotate-left"></i>
-                    <span>Missed Clock-in</span>
-                    {missedCount > 0 && (
-                        <span style={{
-                            background: panelTab === 'missed' ? 'rgba(255,255,255,0.25)' : 'var(--primary-color)',
-                            color: '#fff',
-                            fontSize: '10px',
-                            fontWeight: '800',
-                            padding: '1px 6px',
-                            borderRadius: '10px'
-                        }}>
-                            {missedCount}
-                        </span>
-                    )}
-                </button>
-            </div>
+                    {/* Sub-Tabs: Overtime (>8h) vs Missed Clock-in */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '14px', background: 'rgba(255, 255, 255, 0.04)', padding: '4px', borderRadius: '8px' }}>
+                        <button
+                            type="button"
+                            onClick={() => { setPanelTab('overtime'); setOpenId(null); setMessage(null); }}
+                            style={{
+                                padding: '8px 12px',
+                                border: 'none',
+                                borderRadius: '8px',
+                                fontSize: '12px',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '6px',
+                                background: activeTab === 'overtime' ? 'var(--primary-color)' : 'transparent',
+                                color: activeTab === 'overtime' ? '#fff' : 'var(--text-muted)',
+                                boxShadow: activeTab === 'overtime' ? '0 2px 6px rgba(0,0,0,0.2)' : 'none',
+                                transition: 'all 0.2s'
+                            }}
+                        >
+                            <i className="fa-solid fa-business-time"></i>
+                            <span>Overtime (&gt;8h)</span>
+                            {overtimeCounts.pending > 0 && (
+                                <span style={{
+                                    background: activeTab === 'overtime' ? 'rgba(255,255,255,0.25)' : 'var(--primary-color)',
+                                    color: '#fff',
+                                    fontSize: '10px',
+                                    fontWeight: '800',
+                                    padding: '1px 6px',
+                                    borderRadius: '8px'
+                                }}>
+                                    {overtimeCounts.pending}
+                                </span>
+                            )}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => { setPanelTab('missed'); setOpenId(null); setMessage(null); }}
+                            style={{
+                                padding: '8px 12px',
+                                border: 'none',
+                                borderRadius: '8px',
+                                fontSize: '12px',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '6px',
+                                background: activeTab === 'missed' ? 'var(--primary-color)' : 'transparent',
+                                color: activeTab === 'missed' ? '#fff' : 'var(--text-muted)',
+                                boxShadow: activeTab === 'missed' ? '0 2px 6px rgba(0,0,0,0.2)' : 'none',
+                                transition: 'all 0.2s'
+                            }}
+                        >
+                            <i className="fa-solid fa-clock-rotate-left"></i>
+                            <span>Missed Clock-in</span>
+                            {missedCount > 0 && (
+                                <span style={{
+                                    background: activeTab === 'missed' ? 'rgba(255,255,255,0.25)' : 'var(--primary-color)',
+                                    color: '#fff',
+                                    fontSize: '10px',
+                                    fontWeight: '800',
+                                    padding: '1px 6px',
+                                    borderRadius: '8px'
+                                }}>
+                                    {missedCount}
+                                </span>
+                            )}
+                        </button>
+                    </div>
+                </>
+            )}
 
             {/* Overtime Filters Row */}
-            {panelTab === 'overtime' && (
+            {activeTab === 'overtime' && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
                     {/* Status Filter */}
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -335,8 +375,20 @@ export default function RegularizationPanel() {
             )}
 
             {/* List Content Container */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto', maxHeight: '430px', paddingRight: '6px' }}>
-                {status === 'loading' && (panelTab === 'overtime' ? overtimeRequests.length === 0 : missedRequests.length === 0) && (
+            <div
+                className="custom-scrollbar"
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    overflowY: 'auto',
+                    maxHeight: isEmbedded ? 'none' : '430px',
+                    flex: isEmbedded ? 1 : 'initial',
+                    minHeight: isEmbedded ? 0 : 'auto',
+                    paddingRight: '6px'
+                }}
+            >
+                {status === 'loading' && (activeTab === 'overtime' ? overtimeRequests.length === 0 : missedRequests.length === 0) && (
                     <p style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>Loading regularization data...</p>
                 )}
 
@@ -345,7 +397,7 @@ export default function RegularizationPanel() {
                 )}
 
                 {/* OVERTIME TAB CONTENT */}
-                {panelTab === 'overtime' && status === 'ready' && displayedOvertime.length === 0 && (
+                {activeTab === 'overtime' && status === 'ready' && displayedOvertime.length === 0 && (
                     <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                         <div style={{ fontSize: '36px', marginBottom: '12px', opacity: '0.6' }}>⏱️</div>
                         <p style={{ fontSize: '15px', fontWeight: '600', margin: '0 0 4px', color: 'var(--text-primary)' }}>No Overtime Records</p>
@@ -353,7 +405,7 @@ export default function RegularizationPanel() {
                     </div>
                 )}
 
-                {panelTab === 'overtime' && displayedOvertime.map((r) => {
+                {activeTab === 'overtime' && displayedOvertime.map((r) => {
                     const open = openId === r.id;
                     const rejecting = rejectingId === r.id;
                     const busy = busyId === r.id;
@@ -505,7 +557,7 @@ export default function RegularizationPanel() {
                                                     {r.checkIn || '-'} → {r.checkOut || '-'}
                                                 </div>
                                                 {r.isHomeClockIn && r.appCheckIn && (
-                                                    <div style={{ fontSize: '10px', color: '#6366f1', marginTop: '2px', fontWeight: 600 }}>
+                                                    <div style={{ fontSize: '10px', color: '#0284C7', marginTop: '2px', fontWeight: 600 }}>
                                                         App Punch: {r.appCheckIn} (Home)
                                                     </div>
                                                 )}
@@ -566,7 +618,7 @@ export default function RegularizationPanel() {
                 })}
 
                 {/* Load More Button for Overtime */}
-                {panelTab === 'overtime' && filteredOvertime.length > visibleCount && (
+                {activeTab === 'overtime' && filteredOvertime.length > visibleCount && (
                     <button
                         type="button"
                         onClick={() => setVisibleCount(c => c + 25)}
@@ -587,7 +639,7 @@ export default function RegularizationPanel() {
                 )}
 
                 {/* MISSED CLOCK-IN TAB CONTENT */}
-                {panelTab === 'missed' && status === 'ready' && missedRequests.length === 0 && (
+                {activeTab === 'missed' && status === 'ready' && filteredMissed.length === 0 && (
                     <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                         <div style={{ fontSize: '36px', marginBottom: '12px', opacity: '0.6' }}>🎉</div>
                         <p style={{ fontSize: '15px', fontWeight: '600', margin: '0 0 4px', color: 'var(--text-primary)' }}>All Caught Up!</p>
@@ -595,7 +647,7 @@ export default function RegularizationPanel() {
                     </div>
                 )}
 
-                {panelTab === 'missed' && missedRequests.map((r) => {
+                {activeTab === 'missed' && filteredMissed.map((r) => {
                     const open = openId === r.id;
                     const rejecting = rejectingId === r.id;
                     const busy = busyId === r.id;

@@ -54,7 +54,7 @@ export default function GeofenceView({ employees = [] }) {
                     background: ${bg};
                     color: #ffffff;
                     padding: 4px 9px;
-                    border-radius: 20px;
+                    border-radius: 9999px;
                     font-size: 11px;
                     font-weight: 700;
                     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -630,7 +630,7 @@ export default function GeofenceView({ employees = [] }) {
                         style={{
                             flex: 1,
                             padding: '10px 16px',
-                            borderRadius: '10px',
+                            borderRadius: '8px',
                             border: activeTab === 'SITES' ? '2px solid #2563eb' : '1px solid var(--border-glass)',
                             background: activeTab === 'SITES' ? 'rgba(37, 99, 235, 0.15)' : 'var(--bg-glass)',
                             color: activeTab === 'SITES' ? '#3b82f6' : 'var(--text-secondary)',
@@ -654,7 +654,7 @@ export default function GeofenceView({ employees = [] }) {
                         style={{
                             flex: 1,
                             padding: '10px 16px',
-                            borderRadius: '10px',
+                            borderRadius: '8px',
                             border: activeTab === 'HOUSES' ? '2px solid #8b5cf6' : '1px solid var(--border-glass)',
                             background: activeTab === 'HOUSES' ? 'rgba(139, 92, 246, 0.15)' : 'var(--bg-glass)',
                             color: activeTab === 'HOUSES' ? '#a78bfa' : 'var(--text-secondary)',
@@ -951,7 +951,7 @@ export default function GeofenceView({ employees = [] }) {
                         onClick={() => fileInputRef.current && fileInputRef.current.click()}
                         style={{
                             border: '2px dashed var(--border-glass, #334155)',
-                            borderRadius: '10px',
+                            borderRadius: '8px',
                             padding: '12px',
                             textAlign: 'center',
                             background: 'rgba(255,255,255,0.02)',
@@ -1122,7 +1122,7 @@ export default function GeofenceView({ employees = [] }) {
                         maxHeight: '85vh',
                         display: 'flex',
                         flexDirection: 'column',
-                        borderRadius: '16px',
+                        borderRadius: '12px',
                         overflow: 'hidden',
                         boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
                         background: 'var(--bg-panel, #0f172a)'

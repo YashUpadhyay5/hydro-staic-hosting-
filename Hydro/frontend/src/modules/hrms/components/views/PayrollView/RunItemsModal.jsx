@@ -46,7 +46,7 @@ export default function RunItemsModal({ show, onClose, selectedRun, runItems }) 
                   <td style={{ padding: '10px', fontWeight: 600, color: '#10b981' }}>₹{item.netSalary.toLocaleString()}</td>
                   <td style={{ padding: '10px' }}>
                     <span style={{
-                      padding: '2px 8px', borderRadius: '10px', fontSize: '0.7rem', fontWeight: 700,
+                      padding: '2px 8px', borderRadius: '8px', fontSize: '0.7rem', fontWeight: 700,
                       background: item.status === 'COMPLETED' ? 'rgba(16, 185, 129, 0.15)' : item.status === 'SKIPPED_EXIT' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
                       color: item.status === 'COMPLETED' ? '#10b981' : item.status === 'SKIPPED_EXIT' ? '#d97706' : '#ef4444'
                     }}>

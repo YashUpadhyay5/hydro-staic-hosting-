@@ -621,7 +621,7 @@ function LineItemsTable({
                                   ? "#f5f3ff" 
                                   : `${getConfidenceColor(score)}15`,
                               padding: "1px 4px",
-                              borderRadius: "3px",
+                              borderRadius: "4px",
                               border: isModifiedFromModel 
                                 ? "1px solid #c4b5fd" 
                                 : showFix 

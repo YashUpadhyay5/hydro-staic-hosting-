@@ -1697,7 +1697,7 @@ export default function PayRunWizardSteps({
       <style>{`
         @keyframes reactorGlowPulse {
           0% {
-            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9), 0 0 25px 6px rgba(79, 70, 229, 0.8);
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9), 0 0 25px 6px rgba(37, 99, 235, 0.8);
             border-color: #f59e0b !important;
             background-color: rgba(245, 158, 11, 0.25) !important;
             transform: scale(1.02);
@@ -1785,7 +1785,7 @@ export default function PayRunWizardSteps({
                   fontSize: '0.8rem',
                   fontWeight: 600,
                   transition: 'all 0.2s ease',
-                  boxShadow: isActive ? '0 0 10px rgba(79, 70, 229, 0.3)' : 'none'
+                  boxShadow: isActive ? '0 0 10px rgba(37, 99, 235, 0.3)' : 'none'
                 }}>
                   {isCompleted ? <i className="fa-solid fa-check" style={{ fontSize: '0.7rem' }}></i> : step.id}
                 </div>
@@ -1804,7 +1804,7 @@ export default function PayRunWizardSteps({
           
           {/* TOP LOCKED & RESTRICTED BANNER */}
           {isLocked && (
-            <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid #ef4444', color: '#b91c1c', padding: '14px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '12px', boxShadow: '0 2px 4px rgba(239,68,68,0.08)' }}>
+            <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid #ef4444', color: '#b91c1c', padding: '14px 20px', borderRadius: '8px', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '12px', boxShadow: '0 2px 4px rgba(239,68,68,0.08)' }}>
               <i className="fa-solid fa-lock" style={{ fontSize: '1.2rem', color: '#ef4444' }}></i>
               <div>
                 <strong>PAYROLL LOCKED & SALARIES FROZEN:</strong> This payroll cycle has been finalized and locked. Further editing has been set to <code>NULL</code> (disabled). All input fields, adjustments, overrides, and action controls across all wizard steps are set to READ-ONLY.
@@ -1823,7 +1823,7 @@ export default function PayRunWizardSteps({
               </div>
 
               {/* DYNAMIC ORGANIZATION LEAVE TYPES SELECTOR BAR */}
-              <div style={{ background: 'rgba(255,255,255,0.02)', padding: '14px 18px', borderRadius: '10px', border: '1px solid var(--border-glass)', marginBottom: '20px' }}>
+              <div style={{ background: 'rgba(255,255,255,0.02)', padding: '14px 18px', borderRadius: '8px', border: '1px solid var(--border-glass)', marginBottom: '20px' }}>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '10px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <i className="fa-solid fa-list-check" style={{ color: 'var(--accent-primary)' }}></i>
                   Toggle Active Organization Leave Columns in Payroll Register:
@@ -1834,7 +1834,7 @@ export default function PayRunWizardSteps({
                   {STANDARD_LEAVE_TYPES.map(leave => {
                     const isSelected = activeLeaveColumns.includes(leave.id);
                     return (
-                      <label key={leave.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: isSelected ? 'rgba(79, 70, 229, 0.15)' : 'rgba(255,255,255,0.03)', border: isSelected ? '1px solid var(--accent-primary)' : '1px solid var(--border-glass)', padding: '5px 12px', borderRadius: '20px', fontSize: '0.75rem', cursor: 'pointer', color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)', transition: 'all 0.2s ease' }}>
+                      <label key={leave.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: isSelected ? 'rgba(37, 99, 235, 0.15)' : 'rgba(255,255,255,0.03)', border: isSelected ? '1px solid var(--accent-primary)' : '1px solid var(--border-glass)', padding: '5px 12px', borderRadius: '9999px', fontSize: '0.75rem', cursor: 'pointer', color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)', transition: 'all 0.2s ease' }}>
                         <input 
                           type="checkbox" 
                           checked={isSelected} 
@@ -1850,7 +1850,7 @@ export default function PayRunWizardSteps({
                   {customLeaveTypes.map(customName => {
                     const isSelected = activeLeaveColumns.includes(customName);
                     return (
-                      <label key={customName} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: isSelected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255,255,255,0.03)', border: isSelected ? '1px solid #10b981' : '1px solid var(--border-glass)', padding: '5px 12px', borderRadius: '20px', fontSize: '0.75rem', cursor: 'pointer', color: '#10b981', transition: 'all 0.2s ease' }}>
+                      <label key={customName} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: isSelected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255,255,255,0.03)', border: isSelected ? '1px solid #10b981' : '1px solid var(--border-glass)', padding: '5px 12px', borderRadius: '9999px', fontSize: '0.75rem', cursor: 'pointer', color: '#10b981', transition: 'all 0.2s ease' }}>
                         <input 
                           type="checkbox" 
                           checked={isSelected} 
@@ -1864,7 +1864,7 @@ export default function PayRunWizardSteps({
 
                   {/* Add Custom Leave Input */}
                   {!showCustomInput ? (
-                    <button className="btn btn-outline" onClick={() => setShowCustomInput(true)} style={{ padding: '4px 12px', fontSize: '0.75rem', color: '#3b82f6', borderColor: 'rgba(59, 130, 246, 0.4)', borderRadius: '20px' }}>
+                    <button className="btn btn-outline" onClick={() => setShowCustomInput(true)} style={{ padding: '4px 12px', fontSize: '0.75rem', color: '#3b82f6', borderColor: 'rgba(59, 130, 246, 0.4)', borderRadius: '9999px' }}>
                       <i className="fa-solid fa-plus" style={{ marginRight: '4px' }}></i> Add Custom Leave Type
                     </button>
                   ) : (
@@ -2330,7 +2330,7 @@ export default function PayRunWizardSteps({
                         <span style={{
                           fontSize: '0.7rem',
                           padding: '3px 8px',
-                          borderRadius: '10px',
+                          borderRadius: '8px',
                           fontWeight: 600,
                           background: item.type === 'PAYMENT' ? 'rgba(16, 185, 129, 0.12)' : (item.type === 'DEDUCTION' ? 'rgba(245, 158, 11, 0.12)' : 'rgba(59, 130, 246, 0.12)'),
                           color: item.type === 'PAYMENT' ? '#10b981' : (item.type === 'DEDUCTION' ? '#f59e0b' : '#3b82f6')
@@ -2368,7 +2368,7 @@ export default function PayRunWizardSteps({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <h3 style={{ margin: 0, fontSize: '1rem' }}>Salary Hold / Exclude</h3>
                 {Object.keys(heldEmployees).length > 0 && (
-                  <span style={{ fontSize: '0.75rem', padding: '4px 12px', borderRadius: '20px', background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', fontWeight: 600 }}>
+                  <span style={{ fontSize: '0.75rem', padding: '4px 12px', borderRadius: '9999px', background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', fontWeight: 600 }}>
                     <i className="fa-solid fa-circle-pause" style={{ marginRight: '6px' }}></i>
                     {Object.keys(heldEmployees).length} employee{Object.keys(heldEmployees).length > 1 ? 's' : ''} on hold
                   </span>
@@ -2473,11 +2473,11 @@ export default function PayRunWizardSteps({
                         </td>
                         <td style={{ padding: '10px', textAlign: 'center' }}>
                           {isOnHold ? (
-                            <span style={{ fontSize: '0.72rem', padding: '3px 10px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', fontWeight: 600 }}>
+                            <span style={{ fontSize: '0.72rem', padding: '3px 10px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', fontWeight: 600 }}>
                               <i className="fa-solid fa-circle-pause" style={{ marginRight: '4px' }}></i> HELD
                             </span>
                           ) : (
-                            <span style={{ fontSize: '0.72rem', padding: '3px 10px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontWeight: 600 }}>
+                            <span style={{ fontSize: '0.72rem', padding: '3px 10px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontWeight: 600 }}>
                               <i className="fa-solid fa-circle-check" style={{ marginRight: '4px' }}></i> ACTIVE PAY
                             </span>
                           )}
@@ -2529,7 +2529,7 @@ export default function PayRunWizardSteps({
                     <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Select Employee</label>
                     <select disabled={isLocked} required value={overrideEmp} onChange={e => setOverrideEmp(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-primary)' }}>
                       <option value="">Select Employee...</option>
-                      <option value="ALL" style={{ fontWeight: 700, color: 'var(--accent-primary, #4f46e5)' }}>
+                      <option value="ALL" style={{ fontWeight: 700, color: 'var(--accent-primary, #2563EB)' }}>
                         ★ All Employees (Company-Wide Bulk Override)
                       </option>
                       <optgroup label="Individual Employees">
@@ -2597,7 +2597,7 @@ export default function PayRunWizardSteps({
                           <tr key={item.id} style={{ borderBottom: '1px solid var(--border-glass)', fontSize: '0.85rem' }}>
                             <td style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-primary)' }}>{item.employeeName}</td>
                             <td style={{ padding: '12px 14px' }}>
-                              <span style={{ background: 'rgba(79, 70, 229, 0.15)', color: 'var(--accent-primary)', padding: '3px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
+                              <span style={{ background: 'rgba(37, 99, 235, 0.15)', color: 'var(--accent-primary)', padding: '3px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
                                 {item.overrideType}
                               </span>
                             </td>
@@ -2659,7 +2659,7 @@ export default function PayRunWizardSteps({
                       <button
                         onClick={handleBulkResolveAllComplianceWarnings}
                         style={{
-                          background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
+                          background: '#2563EB',
                           color: '#fff',
                           border: 'none',
                           padding: '4px 10px',
@@ -2826,7 +2826,7 @@ export default function PayRunWizardSteps({
                   ) : (
                     <button
                       className="btn btn-primary"
-                      style={{ padding: '14px 40px', fontSize: '1rem', background: 'var(--accent-primary)', fontWeight: 600, boxShadow: '0 4px 14px rgba(79, 70, 229, 0.4)' }}
+                      style={{ padding: '14px 40px', fontSize: '1rem', background: 'var(--accent-primary)', fontWeight: 600, boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)' }}
                       onClick={() => {
                         setStep8Stage('PREVIEW');
                         triggerExcelDownload();
@@ -2842,7 +2842,7 @@ export default function PayRunWizardSteps({
               {/* STAGE 2: ALL-FIELDS PREVIEW TABLE & SUBMIT REGISTER BUTTON */}
               {step8Stage === 'PREVIEW' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(16, 185, 129, 0.08)', padding: '16px 20px', borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(16, 185, 129, 0.08)', padding: '16px 20px', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
                     <div>
                       <h4 style={{ margin: 0, color: '#10b981', fontSize: '0.95rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <i className="fa-solid fa-circle-check"></i>
@@ -2930,7 +2930,7 @@ export default function PayRunWizardSteps({
                     <i className="fa-solid fa-shield-halved"></i>
                   </div>
                   <h3 style={{ margin: '0 0 10px 0', fontSize: '1.25rem' }}>Payroll Register Submitted & Ready for Lock</h3>
-                  <div style={{ background: 'rgba(245, 158, 11, 0.08)', padding: '14px 20px', borderRadius: '10px', border: '1px solid rgba(245, 158, 11, 0.25)', maxWidth: '520px', margin: '0 auto 24px auto', fontSize: '0.82rem', color: '#f59e0b', textAlign: 'left', lineHeight: '1.5' }}>
+                  <div style={{ background: 'rgba(245, 158, 11, 0.08)', padding: '14px 20px', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)', maxWidth: '520px', margin: '0 auto 24px auto', fontSize: '0.82rem', color: '#f59e0b', textAlign: 'left', lineHeight: '1.5' }}>
                     <strong>⚠️ Warning:</strong> Locking payroll is permanent. All employee salary registers will be frozen, PDF payslips generated, and all future chances of editing across this wizard will be set to <strong>NULL</strong> (disabled).
                   </div>
 
@@ -3146,13 +3146,13 @@ export default function PayRunWizardSteps({
         {/* STEP 7: DEDUCTIONS BREAKDOWN & EDITABLE OVERRIDE MODAL */}
         {deductionModalEmp && (
           <div className="payroll-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000, padding: '20px' }}>
-            <div className="payroll-modal-content" style={{ background: '#1e293b', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.15)', padding: '24px', width: '100%', maxWidth: '650px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.7)', color: '#ffffff' }}>
+            <div className="payroll-modal-content" style={{ background: '#1e293b', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.15)', padding: '24px', width: '100%', maxWidth: '650px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.7)', color: '#ffffff' }}>
               
               {/* Header */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '14px' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-calculator" style={{ color: '#818cf8' }}></i>
+                    <i className="fa-solid fa-calculator" style={{ color: '#60A5FA' }}></i>
                     Statutory Deductions Breakdown
                   </h3>
                   <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '4px' }}>
@@ -3177,7 +3177,7 @@ export default function PayRunWizardSteps({
                 <div style={{ maxHeight: '370px', overflowY: 'auto', paddingRight: '6px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   
                   {/* 1. EPF */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <strong style={{ fontSize: '0.86rem', color: '#f8fafc', display: 'block' }}>Provident Fund (PF / EPF)</strong>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '2px' }}>
@@ -3203,7 +3203,7 @@ export default function PayRunWizardSteps({
                   </div>
 
                   {/* 2. VPF */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <strong style={{ fontSize: '0.86rem', color: '#f8fafc', display: 'block' }}>Voluntary Provident Fund (VPF)</strong>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '2px' }}>
@@ -3227,7 +3227,7 @@ export default function PayRunWizardSteps({
                   </div>
 
                   {/* 3. ESIC */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <strong style={{ fontSize: '0.86rem', color: '#f8fafc', display: 'block' }}>Employee State Insurance (ESIC)</strong>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '2px' }}>
@@ -3253,7 +3253,7 @@ export default function PayRunWizardSteps({
                   </div>
 
                   {/* 4. PT */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <strong style={{ fontSize: '0.86rem', color: '#f8fafc', display: 'block' }}>Professional Tax (PT)</strong>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '2px' }}>
@@ -3279,7 +3279,7 @@ export default function PayRunWizardSteps({
                   </div>
 
                   {/* 5. LWF */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <strong style={{ fontSize: '0.86rem', color: '#f8fafc', display: 'block' }}>Labour Welfare Fund (LWF)</strong>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '2px' }}>
@@ -3303,7 +3303,7 @@ export default function PayRunWizardSteps({
                   </div>
 
                   {/* 6. TDS */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <strong style={{ fontSize: '0.86rem', color: '#f8fafc', display: 'block' }}>Tax Deducted at Source (TDS / Income Tax)</strong>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '2px' }}>
@@ -3325,7 +3325,7 @@ export default function PayRunWizardSteps({
                   </div>
 
                   {/* 7. Other */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.04)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <strong style={{ fontSize: '0.86rem', color: '#f8fafc', display: 'block' }}>Other Deductions / Loss of Pay (LOP)</strong>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '2px' }}>
@@ -3368,7 +3368,7 @@ export default function PayRunWizardSteps({
                   const netVal = Math.max(0, grossVal - totalDedsVal);
 
                   return (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', background: 'rgba(15, 23, 42, 0.85)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(99, 102, 241, 0.3)', marginTop: '16px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', background: 'rgba(15, 23, 42, 0.85)', padding: '14px', borderRadius: '8px', border: '1px solid rgba(37, 99, 235, 0.3)', marginTop: '16px' }}>
                       <div style={{ textAlign: 'center' }}>
                         <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, letterSpacing: '0.5px' }}>GROSS PAY</div>
                         <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', marginTop: '2px' }}>₹{grossVal.toLocaleString()}</div>
@@ -3398,7 +3398,7 @@ export default function PayRunWizardSteps({
                   <button 
                     type="submit" 
                     className="btn btn-primary" 
-                    style={{ padding: '8px 22px', fontSize: '0.85rem', fontWeight: 600, background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)', border: 'none', color: '#ffffff', cursor: 'pointer', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.4)' }}
+                    style={{ padding: '8px 22px', fontSize: '0.85rem', fontWeight: 600, background: '#2563EB', border: 'none', color: '#ffffff', cursor: 'pointer', boxShadow: '0 4px 12px rgba(37, 99, 235, 0.4)' }}
                   >
                     <i className="fa-solid fa-bolt" style={{ marginRight: '6px' }}></i> Save & Apply Override
                   </button>
@@ -3412,7 +3412,7 @@ export default function PayRunWizardSteps({
         {/* STEP 7: CONFIRMATION POPUP MODAL BEFORE APPLYING OVERRIDE */}
         {showOverrideConfirm && deductionModalEmp && (
           <div className="payroll-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 11000, padding: '20px' }}>
-            <div className="payroll-modal-content" style={{ background: '#1e293b', borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.5)', padding: '24px', width: '100%', maxWidth: '480px', boxShadow: '0 25px 50px rgba(0,0,0,0.7)', color: '#ffffff', textAlign: 'center' }}>
+            <div className="payroll-modal-content" style={{ background: '#1e293b', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.5)', padding: '24px', width: '100%', maxWidth: '480px', boxShadow: '0 25px 50px rgba(0,0,0,0.7)', color: '#ffffff', textAlign: 'center' }}>
               
               <div style={{ fontSize: '2.8rem', color: '#f59e0b', marginBottom: '12px' }}>
                 <i className="fa-solid fa-triangle-exclamation"></i>
@@ -3426,7 +3426,7 @@ export default function PayRunWizardSteps({
                 Are you sure you want to override the statutory deductions for <strong style={{ color: '#ffffff' }}>{deductionModalEmp.name}</strong> ({deductionModalEmp.empCode || deductionModalEmp.id})?
               </p>
 
-              <div style={{ background: '#0f172a', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', fontSize: '0.82rem', textAlign: 'left', marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ background: '#0f172a', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', fontSize: '0.82rem', textAlign: 'left', marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
                   <span>Provident Fund (PF):</span>
                   <strong style={{ color: '#ffffff' }}>₹{Number(editDeds.epf || 0).toLocaleString()}</strong>

@@ -55,9 +55,9 @@ export default function LoadingSpinner({ message = 'Loading data...', minHeight 
         >
           <defs>
             <linearGradient id="hydroSpinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#4f46e5" />
-              <stop offset="50%" stopColor="#3b82f6" />
-              <stop offset="100%" stopColor="#06b6d4" />
+              <stop offset="0%" stopColor="#2563EB" />
+              <stop offset="50%" stopColor="#3B82F6" />
+              <stop offset="100%" stopColor="#0284C7" />
             </linearGradient>
           </defs>
           {/* Subtle background track */}
@@ -66,7 +66,7 @@ export default function LoadingSpinner({ message = 'Loading data...', minHeight 
             cy="25"
             r="20"
             fill="none"
-            stroke="rgba(99, 102, 241, 0.15)"
+            stroke="rgba(37, 99, 235, 0.14)"
             strokeWidth="4"
           />
           {/* Animated gradient ring */}

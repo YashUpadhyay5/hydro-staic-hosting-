@@ -462,7 +462,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
       <div className="card glass pt-title-bar" style={{ padding: '20px 24px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ background: 'linear-gradient(135deg, #4f46e5, #3b82f6)', color: '#fff', width: '40px', height: '40px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>
+            <div style={{ background: '#2563EB', color: '#fff', width: '40px', height: '40px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>
               <i className="fa-solid fa-landmark"></i>
             </div>
             <div>
@@ -493,7 +493,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
       {/* Metrics Cards Grid */}
       <div className="pt-metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
         <div className="card glass" style={{ padding: '18px 20px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.15)', color: '#4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.15)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem' }}>
             <i className="fa-solid fa-map"></i>
           </div>
           <div>
@@ -597,7 +597,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
                 <tr key={st.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', transition: 'background 0.2s' }}>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ padding: '4px 8px', borderRadius: '6px', background: 'rgba(79, 70, 229, 0.15)', color: '#4f46e5', fontWeight: '800', fontSize: '0.75rem' }}>
+                      <span style={{ padding: '4px 8px', borderRadius: '6px', background: 'rgba(37, 99, 235, 0.15)', color: '#2563EB', fontWeight: '800', fontSize: '0.75rem' }}>
                         {st.stateCode}
                       </span>
                       <div>
@@ -638,7 +638,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
                       onClick={() => handleToggleState(st)}
                       style={{
                         padding: '4px 10px',
-                        borderRadius: '20px',
+                        borderRadius: '9999px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         border: 'none',
@@ -716,10 +716,10 @@ export default function ProfessionalTaxTab({ adminUser }) {
       {/* ========================================================================= */}
       {showStateModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
-          <div className="card glass" style={{ width: '100%', maxWidth: '650px', maxHeight: '90vh', overflowY: 'auto', padding: '28px', borderRadius: '16px' }}>
+          <div className="card glass" style={{ width: '100%', maxWidth: '650px', maxHeight: '90vh', overflowY: 'auto', padding: '28px', borderRadius: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px' }}>
               <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
-                <i className="fa-solid fa-landmark" style={{ marginRight: '8px', color: '#4f46e5' }}></i>
+                <i className="fa-solid fa-landmark" style={{ marginRight: '8px', color: '#2563EB' }}></i>
                 {editingState ? `Edit State: ${editingState.stateName}` : 'Add New State Tax Configuration'}
               </h3>
               <button onClick={() => setShowStateModal(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '1.2rem' }}>
@@ -846,7 +846,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
                   id="stateEnabledToggle"
                   checked={stateForm.isEnabled}
                   onChange={e => setStateForm({ ...stateForm, isEnabled: e.target.checked })}
-                  style={{ width: '18px', height: '18px', accentColor: '#4f46e5', cursor: 'pointer' }}
+                  style={{ width: '18px', height: '18px', accentColor: '#2563EB', cursor: 'pointer' }}
                 />
                 <label htmlFor="stateEnabledToggle" style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-primary)', cursor: 'pointer' }}>
                   Enable this state for payroll calculation
@@ -867,13 +867,13 @@ export default function ProfessionalTaxTab({ adminUser }) {
       {/* ========================================================================= */}
       {showSlabBuilder && selectedStateForSlabs && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '16px' }}>
-          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '1150px', maxHeight: '92vh', overflowY: 'auto', padding: '28px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '1150px', maxHeight: '92vh', overflowY: 'auto', padding: '28px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
             
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-glass)', paddingBottom: '16px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ padding: '4px 10px', borderRadius: '6px', background: '#4f46e5', color: '#fff', fontWeight: '800', fontSize: '0.85rem' }}>
+                  <span style={{ padding: '4px 10px', borderRadius: '6px', background: '#2563EB', color: '#fff', fontWeight: '800', fontSize: '0.85rem' }}>
                     {selectedStateForSlabs.stateCode}
                   </span>
                   <h3 style={{ margin: 0, fontSize: '1.3rem', color: 'var(--text-primary)', fontWeight: '800' }}>
@@ -896,7 +896,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
             </div>
 
             {/* Effective Dates & Status Bar */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', background: 'rgba(255,255,255,0.03)', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-glass)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', background: 'rgba(255,255,255,0.03)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px', fontWeight: '600' }}>Effective From Date</label>
                 <input
@@ -1142,7 +1142,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
       {/* ========================================================================= */}
       {showTestModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
-          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '850px', maxHeight: '90vh', overflowY: 'auto', padding: '28px', borderRadius: '16px' }}>
+          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '850px', maxHeight: '90vh', overflowY: 'auto', padding: '28px', borderRadius: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1278,7 +1278,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
 
                   <div style={{ background: 'rgba(255,255,255,0.02)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>MATCHED SLAB</div>
-                    <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#4f46e5', marginTop: '4px' }}>{testResult.ruleName || testResult.reason || 'No rule matched'}</div>
+                    <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#2563EB', marginTop: '4px' }}>{testResult.ruleName || testResult.reason || 'No rule matched'}</div>
                   </div>
                 </div>
 
@@ -1299,11 +1299,11 @@ export default function ProfessionalTaxTab({ adminUser }) {
       {/* ========================================================================= */}
       {showHistoryModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
-          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '800px', maxHeight: '85vh', overflowY: 'auto', padding: '28px', borderRadius: '16px' }}>
+          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '800px', maxHeight: '85vh', overflowY: 'auto', padding: '28px', borderRadius: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-clock-rotate-left" style={{ color: '#4f46e5' }}></i>
+                  <i className="fa-solid fa-clock-rotate-left" style={{ color: '#2563EB' }}></i>
                   Audit Trail: {historyStateName}
                 </h3>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -1359,7 +1359,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
       {/* ========================================================================= */}
       {showDuplicateModal && duplicateSourceState && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
-          <div className="card glass" style={{ width: '100%', maxWidth: '500px', padding: '24px', borderRadius: '16px' }}>
+          <div className="card glass" style={{ width: '100%', maxWidth: '500px', padding: '24px', borderRadius: '12px' }}>
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               <i className="fa-solid fa-copy" style={{ marginRight: '8px', color: '#3b82f6' }}></i>
               Duplicate State: {duplicateSourceState.stateName}
@@ -1407,7 +1407,7 @@ export default function ProfessionalTaxTab({ adminUser }) {
       {/* ========================================================================= */}
       {showImportModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
-          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '750px', maxHeight: '90vh', overflowY: 'auto', padding: '28px', borderRadius: '16px' }}>
+          <div className="card glass custom-scrollbar" style={{ width: '100%', maxWidth: '750px', maxHeight: '90vh', overflowY: 'auto', padding: '28px', borderRadius: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px' }}>
               <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
                 <i className="fa-solid fa-file-import" style={{ marginRight: '8px', color: '#10b981' }}></i>
