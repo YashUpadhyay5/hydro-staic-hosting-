@@ -575,7 +575,7 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
         setLoadingHighlights(true);
         const dateToQuery = overrideDate !== undefined ? overrideDate : notifDate;
         try {
-            const params = { limit: 500 };
+            const params = { limit: 500, scope: 'core-hrms' };
             if (dateToQuery) {
                 params.date = dateToQuery;
             }
@@ -587,8 +587,8 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                 history = res;
             }
 
-            // Exclude chat push notifications from organization announcements
-            const nonChatHistory = history.filter(item => {
+            // Exclude operational FCM alerts, chat push, geofence, and activity messages from Core HRMS highlights
+            const nonOperationsHistory = history.filter(item => {
                 let payloadType = '';
                 if (item.payload) {
                     if (typeof item.payload === 'string') {
@@ -600,11 +600,15 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                         payloadType = (item.payload.type || '').toUpperCase();
                     }
                 }
-                const cat = (payloadType || item.target || item.type || '').toUpperCase();
-                return cat !== 'CHAT' && cat !== 'CHAT_MESSAGE' && payloadType !== 'CHAT';
+                const itemType = String(item.type || '').toUpperCase();
+                const cat = (payloadType || item.target || itemType || '').toUpperCase();
+                if (itemType === 'DAY_ACTIVITY') return false;
+                if (['CHAT', 'CHAT_MESSAGE', 'CLOCK_IN_REMINDER', 'CLOCK_OUT_REMINDER'].includes(cat)) return false;
+                if (cat.startsWith('OUTSIDE_GEOFENCE') || cat.startsWith('ACTIVITY_') || cat.startsWith('EXPENSE_') || cat.startsWith('GEOFENCE_')) return false;
+                return true;
             });
 
-            const formatted = nonChatHistory.map(item => {
+            const formatted = nonOperationsHistory.map(item => {
                 let payloadObj = {};
                 if (item.payload) {
                     if (typeof item.payload === 'string') {
@@ -660,48 +664,10 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                 };
             });
 
-            if (formatted.length === 0) {
-                setAnnouncements([
-                    {
-                        id: 'def-1',
-                        type: 'ANNOUNCEMENT',
-                        category: 'FCM SYSTEM',
-                        title: 'Direct FCM Notifications Online',
-                        body: 'All clock-in and document push reminders are now live via Firebase Cloud Messaging.',
-                        time: 'Just Now'
-                    },
-                    {
-                        id: 'def-2',
-                        type: 'ANNOUNCEMENT',
-                        category: 'GENERAL',
-                        title: 'Monthly Expense Submissions',
-                        body: 'Please submit outstanding expense receipts before the payroll cycle generation.',
-                        time: '2 hrs ago'
-                    }
-                ]);
-            } else {
-                setAnnouncements(formatted.sort((a, b) => b.createdAt - a.createdAt));
-            }
+            setAnnouncements(formatted.sort((a, b) => b.createdAt - a.createdAt));
         } catch (err) {
             console.error('Failed to fetch announcements:', err);
-            setAnnouncements([
-                {
-                    id: 'fallback-1',
-                    type: 'ANNOUNCEMENT',
-                    category: 'FCM SYSTEM',
-                    title: 'Direct FCM Notifications Online',
-                    body: 'All clock-in and document push reminders are now live via Firebase Cloud Messaging.',
-                    time: 'Just Now'
-                },
-                {
-                    id: 'fallback-2',
-                    type: 'ANNOUNCEMENT',
-                    category: 'GENERAL',
-                    title: 'Monthly Expense Submissions',
-                    body: 'Please submit outstanding expense receipts before the payroll cycle generation.',
-                    time: '2 hrs ago'
-                }
-            ]);
+            setAnnouncements([]);
         } finally {
             setLoadingHighlights(false);
         }

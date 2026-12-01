@@ -42,6 +42,31 @@ const formatDateShort = (dateStr) => {
     });
 };
 
+const formatRelativeTime = (ts) => {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return '—';
+    const diffMins = Math.floor((Date.now() - d.getTime()) / 60000);
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    const diffHrs = Math.floor(diffMins / 60);
+    if (diffHrs < 24) return `${diffHrs}h ago`;
+    return formatDateShort(ts);
+};
+
+const getAlertStyle = (cat) => {
+    if (cat.startsWith('OUTSIDE_GEOFENCE') || cat.startsWith('GEOFENCE_')) {
+        return { color: '#D97706', bg: 'rgba(217, 119, 6, 0.08)', border: 'rgba(217, 119, 6, 0.24)', pillBg: 'rgba(217, 119, 6, 0.14)', icon: 'fa-triangle-exclamation' };
+    }
+    if (cat === 'CHAT' || cat === 'CHAT_MESSAGE') {
+        return { color: '#2563EB', bg: 'rgba(37, 99, 235, 0.06)', border: 'rgba(37, 99, 235, 0.22)', pillBg: 'rgba(37, 99, 235, 0.12)', icon: 'fa-comments' };
+    }
+    if (cat.startsWith('ACTIVITY_') || cat === 'DAY_ACTIVITY') {
+        return { color: '#0284C7', bg: 'rgba(2, 132, 199, 0.06)', border: 'rgba(2, 132, 199, 0.22)', pillBg: 'rgba(2, 132, 199, 0.12)', icon: 'fa-route' };
+    }
+    return { color: '#7C3AED', bg: 'rgba(124, 58, 237, 0.06)', border: 'rgba(124, 58, 237, 0.22)', pillBg: 'rgba(124, 58, 237, 0.12)', icon: 'fa-bell' };
+};
+
 const isAttendanceActive = (att) => {
     if (!att || !att.checkIn || att.checkIn === 'null' || att.checkIn === 'undefined') return false;
     const out = att.checkOut;
@@ -95,11 +120,40 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
     const [expenses, setExpenses] = useState(() =>
         Array.isArray(cachedExpenses) ? cachedExpenses : (cachedExpenses?.data || [])
     );
+    const [fcmAlerts, setFcmAlerts] = useState([]);
+    const [alertFilter, setAlertFilter] = useState('ALL');
+    const [alertDateMode, setAlertDateMode] = useState('TODAY');
+    const [visibleAlertCount, setVisibleAlertCount] = useState(50);
+    const [loadingAlerts, setLoadingAlerts] = useState(false);
     const [loading, setLoading] = useState(() => !(cachedFootprints || cachedGeofences || cachedExpenses));
-    const [refreshing, setRefreshing] = useState(false);
 
-    const loadOperationsOverview = useCallback(async (isManual = false) => {
-        if (isManual) setRefreshing(true);
+    const resolvedAlertDate = useMemo(() => {
+        if (alertDateMode === 'ALL') return '';
+        if (alertDateMode === 'YESTERDAY') {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            return getAuthoritativeISTDate(d);
+        }
+        return todayDate;
+    }, [alertDateMode, todayDate]);
+
+    const loadFcmAlerts = useCallback(async (dateOverride) => {
+        setLoadingAlerts(true);
+        try {
+            const targetDate = dateOverride !== undefined ? dateOverride : resolvedAlertDate;
+            const params = { scope: 'operations', limit: 200 };
+            if (targetDate) params.date = targetDate;
+            const res = await api.getNotificationHistory(params);
+            const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+            setFcmAlerts(list);
+        } catch (err) {
+            console.error('Failed to load operations FCM alerts:', err);
+        } finally {
+            setLoadingAlerts(false);
+        }
+    }, [resolvedAlertDate]);
+
+    const loadOperationsOverview = useCallback(async () => {
         try {
             const [fpRes, attRes, gfRes, sitesRes, expRes] = await Promise.allSettled([
                 api.getLatestAllFootprints(),
@@ -135,13 +189,72 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
             console.error('Failed to load operations overview:', err);
         } finally {
             setLoading(false);
-            setRefreshing(false);
         }
     }, [todayDate]);
 
     useEffect(() => {
-        loadOperationsOverview(false);
+        loadOperationsOverview();
     }, [loadOperationsOverview]);
+
+    useEffect(() => {
+        setVisibleAlertCount(50);
+        loadFcmAlerts(resolvedAlertDate);
+    }, [loadFcmAlerts, resolvedAlertDate]);
+
+    useEffect(() => {
+        setVisibleAlertCount(50);
+    }, [alertFilter]);
+
+    const formattedAlerts = useMemo(() => {
+        return (fcmAlerts || []).map((item) => {
+            let payloadObj = {};
+            if (item.payload) {
+                if (typeof item.payload === 'string') {
+                    try { payloadObj = JSON.parse(item.payload); } catch {}
+                } else if (typeof item.payload === 'object') {
+                    payloadObj = item.payload;
+                }
+            }
+            const cat = String(payloadObj.type || item.type || 'FCM').toUpperCase();
+            let recipientLabel = item.recipientName || '';
+            if (!recipientLabel && payloadObj.employeeName) {
+                recipientLabel = `${payloadObj.employeeName}${payloadObj.empCode ? ` (${payloadObj.empCode})` : ''}`;
+            } else if (!recipientLabel && payloadObj.senderName) {
+                recipientLabel = `${payloadObj.senderName}${payloadObj.senderId ? ` (${payloadObj.senderId})` : ''}`;
+            }
+            const nearestGf = item.breachDetails?.nearestGeofence || payloadObj.nearestGeofence;
+            const distM = item.breachDetails?.distanceMeters || payloadObj.distanceMeters;
+            const breach = nearestGf
+                ? `${nearestGf}${distM ? ` (~${(distM / 1000).toFixed(1)} km outside)` : ''}`
+                : '';
+
+            return {
+                id: item.id,
+                category: cat,
+                title: item.title || 'Operations Notification',
+                body: item.body || item.message || '',
+                recipient: recipientLabel,
+                breach,
+                createdAt: item.createdAt,
+                timeLabel: `${formatRelativeTime(item.createdAt)} (${formatTimeIST(item.createdAt)})`,
+                style: getAlertStyle(cat)
+            };
+        });
+    }, [fcmAlerts]);
+
+    const filteredAlerts = useMemo(() => {
+        if (alertFilter === 'ALL') return formattedAlerts;
+        if (alertFilter === 'GEOFENCE') {
+            return formattedAlerts.filter((a) => a.category.startsWith('OUTSIDE_GEOFENCE') || a.category.startsWith('GEOFENCE_'));
+        }
+        if (alertFilter === 'CHAT') {
+            return formattedAlerts.filter((a) => a.category === 'CHAT' || a.category === 'CHAT_MESSAGE');
+        }
+        if (alertFilter === 'ACTIVITY') {
+            return formattedAlerts.filter((a) => a.category.startsWith('ACTIVITY_') || a.category === 'DAY_ACTIVITY' || a.category.startsWith('CLOCK_'));
+        }
+        return formattedAlerts;
+    }, [alertFilter, formattedAlerts]);
 
     const employeeLookup = useMemo(() => buildEmployeeLookup(employees), [employees]);
 
@@ -289,7 +402,7 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
         <div
             id="operations-dashboard-view"
             className="view active"
-            style={{ display: 'flex', flexDirection: 'column', gap: '16px', animation: 'fadeIn 0.35s ease-out' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
         >
             {/* Header Bar */}
             <div
@@ -309,33 +422,11 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                         Field workforce visibility, site geofences, and expense verification summary
                     </p>
                 </div>
-                <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={() => loadOperationsOverview(true)}
-                    disabled={refreshing}
-                    style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '7px',
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        fontSize: '13px',
-                        fontWeight: '600',
-                        border: '1px solid var(--border-glass)',
-                        background: 'var(--bg-glass)',
-                        color: 'var(--text-primary)',
-                        cursor: refreshing ? 'wait' : 'pointer'
-                    }}
-                >
-                    <i className={`fa-solid fa-rotate ${refreshing ? 'fa-spin' : ''}`} style={{ color: 'var(--primary-color)' }}></i>
-                    {refreshing ? 'Refreshing...' : 'Refresh'}
-                </button>
             </div>
 
             {/* KPI Cards Grid */}
             <div
-                className="stats-grid"
+                className="stats-grid operations-kpi-sticky"
                 style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
@@ -393,6 +484,216 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                         </div>
                     </div>
                 ))}
+            </div>
+
+            {/* Operations FCM Alerts & Messages Feed */}
+            <div
+                style={{
+                    background: 'var(--bg-glass)',
+                    border: '1px solid var(--border-glass)',
+                    borderRadius: '12px',
+                    padding: '18px 20px',
+                    boxShadow: 'var(--shadow-sm)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '14px',
+                    height: 'calc(100vh - 185px)',
+                    minHeight: '460px',
+                    backdropFilter: 'none',
+                    WebkitBackdropFilter: 'none',
+                    contain: 'layout style'
+                }}
+            >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <h3 style={{ margin: 0, fontSize: '15.5px', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-bell" style={{ color: 'var(--primary-color)' }}></i>
+                        Operations FCM Alerts & Messages
+                        <span
+                            style={{
+                                fontSize: '11.5px',
+                                fontWeight: '700',
+                                padding: '2px 8px',
+                                borderRadius: '9999px',
+                                background: 'rgba(37, 99, 235, 0.12)',
+                                color: 'var(--primary-color)'
+                            }}
+                        >
+                            {filteredAlerts.length}
+                        </span>
+                    </h3>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                            {[
+                                { key: 'ALL', label: 'All' },
+                                { key: 'GEOFENCE', label: 'Geofence' },
+                                { key: 'ACTIVITY', label: 'Field & Push' },
+                                { key: 'CHAT', label: 'Chat' }
+                            ].map((tab) => {
+                                const active = alertFilter === tab.key;
+                                return (
+                                    <button
+                                        key={tab.key}
+                                        type="button"
+                                        onClick={() => setAlertFilter(tab.key)}
+                                        style={{
+                                            padding: '5px 10px',
+                                            borderRadius: '6px',
+                                            fontSize: '12px',
+                                            fontWeight: '600',
+                                            cursor: 'pointer',
+                                            border: `1px solid ${active ? 'var(--primary-color)' : 'var(--border-glass)'}`,
+                                            background: active ? 'var(--primary-color)' : 'var(--input-bg)',
+                                            color: active ? '#ffffff' : 'var(--text-secondary)'
+                                        }}
+                                    >
+                                        {tab.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                            {[
+                                { key: 'TODAY', label: 'Today' },
+                                { key: 'YESTERDAY', label: 'Yesterday' },
+                                { key: 'ALL', label: 'All Dates' }
+                            ].map((dTab) => {
+                                const active = alertDateMode === dTab.key;
+                                return (
+                                    <button
+                                        key={dTab.key}
+                                        type="button"
+                                        onClick={() => setAlertDateMode(dTab.key)}
+                                        style={{
+                                            padding: '5px 10px',
+                                            borderRadius: '6px',
+                                            fontSize: '12px',
+                                            fontWeight: '600',
+                                            cursor: 'pointer',
+                                            border: `1px solid ${active ? 'var(--primary-color)' : 'var(--border-glass)'}`,
+                                            background: active ? 'rgba(37, 99, 235, 0.12)' : 'transparent',
+                                            color: active ? 'var(--primary-color)' : 'var(--text-muted)'
+                                        }}
+                                    >
+                                        {dTab.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+
+                {loadingAlerts ? (
+                    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <LoadingSpinner size={28} message="Loading operations FCM feed..." minHeight="120px" />
+                    </div>
+                ) : filteredAlerts.length === 0 ? (
+                    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px', borderRadius: '8px', background: 'var(--input-bg)', border: '1px dashed var(--border-glass)' }}>
+                        No operations FCM alerts or chat notifications found for this filter.
+                    </div>
+                ) : (
+                    <div
+                        className="custom-scrollbar"
+                        style={{
+                            flex: 1,
+                            minHeight: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '8px',
+                            overflowY: 'auto',
+                            paddingRight: '4px',
+                            WebkitOverflowScrolling: 'touch',
+                            willChange: 'scroll-position'
+                        }}
+                    >
+                        {filteredAlerts.slice(0, visibleAlertCount).map((alert) => (
+                            <div
+                                key={alert.id}
+                                style={{
+                                    padding: '12px 14px',
+                                    borderRadius: '8px',
+                                    background: alert.style.bg,
+                                    border: `1px solid ${alert.style.border}`,
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'flex-start',
+                                    gap: '12px',
+                                    contain: 'content'
+                                }}
+                            >
+                                <div style={{ minWidth: 0, flex: 1 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                                        <span
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: '5px',
+                                                fontSize: '11px',
+                                                fontWeight: '700',
+                                                color: alert.style.color
+                                            }}
+                                        >
+                                            <i className={`fa-solid ${alert.style.icon}`}></i>
+                                            {alert.category}
+                                        </span>
+                                        {alert.recipient && (
+                                            <span
+                                                style={{
+                                                    fontSize: '11px',
+                                                    fontWeight: '600',
+                                                    padding: '2px 8px',
+                                                    borderRadius: '9999px',
+                                                    background: alert.style.pillBg,
+                                                    color: alert.style.color
+                                                }}
+                                            >
+                                                <i className="fa-solid fa-user" style={{ marginRight: '4px', fontSize: '10px' }}></i>
+                                                {alert.recipient}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {alert.breach && (
+                                        <div style={{ fontSize: '12px', fontWeight: '600', color: alert.style.color, marginBottom: '3px' }}>
+                                            <i className="fa-solid fa-location-dot" style={{ marginRight: '5px' }}></i>
+                                            Breached Boundary: {alert.breach}
+                                        </div>
+                                    )}
+                                    <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '2px' }}>
+                                        {alert.title}
+                                    </div>
+                                    {alert.body && (
+                                        <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                                            {alert.body}
+                                        </div>
+                                    )}
+                                </div>
+                                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                                    {alert.timeLabel}
+                                </div>
+                            </div>
+                        ))}
+                        {filteredAlerts.length > visibleAlertCount && (
+                            <button
+                                type="button"
+                                onClick={() => setVisibleAlertCount((prev) => prev + 50)}
+                                style={{
+                                    alignSelf: 'center',
+                                    marginTop: '4px',
+                                    padding: '7px 16px',
+                                    borderRadius: '8px',
+                                    border: '1px solid var(--border-glass)',
+                                    background: 'var(--input-bg)',
+                                    color: 'var(--primary-color)',
+                                    fontSize: '12.5px',
+                                    fontWeight: '600',
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                Load more ({filteredAlerts.length - visibleAlertCount} remaining)
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* Operational Feeds: Live Field Pings + Pending Expenses */}

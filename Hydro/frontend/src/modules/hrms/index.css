@@ -3481,3 +3481,14 @@ body.dark-theme .punch-modal-app-punch {
     border: 1px solid rgba(56, 189, 248, 0.28) !important;
     color: #38BDF8 !important;
 }
+
+@media (min-width: 769px) {
+    .operations-kpi-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg-primary);
+        padding: 4px 0 8px;
+        margin-bottom: -4px;
+    }
+}

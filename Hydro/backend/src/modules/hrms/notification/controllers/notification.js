@@ -91,7 +91,7 @@ exports.scheduleNotification = async (req, res) => {
 
 exports.getHistory = async (req, res) => {
   try {
-    const { page = 1, limit = 20, date, startDate, endDate, type, target } = req.query;
+    const { page = 1, limit = 20, date, startDate, endDate, type, target, scope } = req.query;
     const parsedLimit = limit === 'all' ? 1000 : Math.min(1000, Math.max(1, parseInt(limit) || 20));
     const offset = (Math.max(1, parseInt(page) || 1) - 1) * parsedLimit;
     
@@ -125,6 +125,47 @@ exports.getHistory = async (req, res) => {
     }
     if (target) {
       whereClause.target = target;
+    }
+
+    const normalizedScope = String(scope || '').trim().toLowerCase();
+    if (normalizedScope === 'operations') {
+      whereClause[Op.or] = [
+        { type: 'DAY_ACTIVITY' },
+        { payload: { [Op.iLike]: '%OUTSIDE_GEOFENCE%' } },
+        { payload: { [Op.iLike]: '%ACTIVITY_%' } },
+        { payload: { [Op.iLike]: '%CLOCK_IN_REMINDER%' } },
+        { payload: { [Op.iLike]: '%CLOCK_OUT_REMINDER%' } },
+        { payload: { [Op.iLike]: '%"type":"CHAT"%' } },
+        { payload: { [Op.iLike]: '%"type": "CHAT"%' } },
+        { payload: { [Op.iLike]: '%"type":"CHAT_MESSAGE"%' } },
+        { payload: { [Op.iLike]: '%"type": "CHAT_MESSAGE"%' } },
+        { payload: { [Op.iLike]: '%EXPENSE_%' } },
+        { payload: { [Op.iLike]: '%GEOFENCE_%' } }
+      ];
+    } else if (normalizedScope === 'core-hrms') {
+      whereClause[Op.and] = [
+        ...(whereClause[Op.and] || []),
+        { type: { [Op.ne]: 'DAY_ACTIVITY' } },
+        {
+          [Op.or]: [
+            { payload: null },
+            {
+              [Op.and]: [
+                { payload: { [Op.notILike]: '%OUTSIDE_GEOFENCE%' } },
+                { payload: { [Op.notILike]: '%ACTIVITY_%' } },
+                { payload: { [Op.notILike]: '%CLOCK_IN_REMINDER%' } },
+                { payload: { [Op.notILike]: '%CLOCK_OUT_REMINDER%' } },
+                { payload: { [Op.notILike]: '%"type":"CHAT"%' } },
+                { payload: { [Op.notILike]: '%"type": "CHAT"%' } },
+                { payload: { [Op.notILike]: '%"type":"CHAT_MESSAGE"%' } },
+                { payload: { [Op.notILike]: '%"type": "CHAT_MESSAGE"%' } },
+                { payload: { [Op.notILike]: '%EXPENSE_%' } },
+                { payload: { [Op.notILike]: '%GEOFENCE_%' } }
+              ]
+            }
+          ]
+        }
+      ];
     }
     
     const notifications = await Notification.findAndCountAll({
