@@ -1,3 +1,4 @@
+
 const bcrypt = require('bcryptjs');
 
 const SALT_ROUNDS = 10;
@@ -40,3 +41,8 @@ module.exports = {
   validatePasswordStrength,
   SALT_ROUNDS
 };
+
+
+
+
+
