@@ -904,9 +904,6 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                                 style={{
                                     padding: '8px 16px',
                                     borderRadius: '8px',
-                                    background: 'var(--accent-primary, #2563EB)',
-                                    color: '#ffffff',
-                                    border: 'none',
                                     fontSize: '13px',
                                     fontWeight: '600',
                                     cursor: 'pointer',
@@ -921,34 +918,49 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                     </div>
 
                     {/* Filter Tabs / Pills */}
-                    <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px', overflowX: 'auto' }}>
-                        {[
-                            { key: 'ALL', label: '🌟 All Highlights' },
-                            { key: 'ANNOUNCEMENTS', label: `📢 Announcements (${announcements.length})` },
-                            { key: 'BIRTHDAYS', label: `🎂 Birthdays (${birthdays.length})` },
-                            { key: 'HOLIDAYS', label: `🌴 Holidays (${holidays.length})` }
-                        ].map((tab) => {
-                            const isActive = activeTab === tab.key;
-                            return (
-                                <button
-                                    key={tab.key}
-                                    onClick={() => setActiveTab(tab.key)}
-                                    style={{
-                                        padding: '7px 14px',
-                                        borderRadius: '9999px',
-                                        border: '1px solid ' + (isActive ? 'var(--accent-primary, #2563EB)' : 'var(--border-glass)'),
-                                        fontSize: '12px',
-                                        fontWeight: '600',
-                                        cursor: 'pointer',
-                                        background: isActive ? 'var(--accent-primary, #2563EB)' : 'var(--bg-glass)',
-                                        color: isActive ? '#ffffff' : 'var(--text-secondary)',
-                                        transition: 'all 0.15s ease'
-                                    }}
-                                >
-                                    {tab.label}
-                                </button>
-                            );
-                        })}
+                    <div style={{ display: 'flex', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px', overflowX: 'auto' }}>
+                        <div
+                            style={{
+                                display: 'inline-flex',
+                                gap: '4px',
+                                padding: '4px',
+                                borderRadius: '9999px',
+                                background: 'var(--glass-btn-bg)',
+                                border: '1px solid var(--border-subtle)',
+                                boxShadow: 'var(--glass-highlight)'
+                            }}
+                        >
+                            {[
+                                { key: 'ALL', label: '🌟 All Highlights' },
+                                { key: 'ANNOUNCEMENTS', label: `📢 Announcements (${announcements.length})` },
+                                { key: 'BIRTHDAYS', label: `🎂 Birthdays (${birthdays.length})` },
+                                { key: 'HOLIDAYS', label: `🌴 Holidays (${holidays.length})` }
+                            ].map((tab) => {
+                                const isActive = activeTab === tab.key;
+                                return (
+                                    <button
+                                        key={tab.key}
+                                        type="button"
+                                        className={isActive ? 'glass-btn-primary' : ''}
+                                        onClick={() => setActiveTab(tab.key)}
+                                        style={{
+                                            padding: '6px 14px',
+                                            borderRadius: '9999px',
+                                            fontSize: '12px',
+                                            fontWeight: '600',
+                                            cursor: 'pointer',
+                                            border: isActive ? undefined : '1px solid transparent',
+                                            background: isActive ? undefined : 'transparent',
+                                            color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                                            outline: 'none',
+                                            whiteSpace: 'nowrap'
+                                        }}
+                                    >
+                                        {tab.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
                     {/* Date Selector Filter Bar for Full-Day Notifications */}
@@ -959,9 +971,12 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                         flexWrap: 'wrap',
                         gap: '10px',
                         padding: '8px 14px',
-                        borderRadius: '8px',
-                        background: 'var(--input-bg)',
-                        border: '1px solid var(--border-glass)',
+                        borderRadius: '10px',
+                        background: 'var(--glass-btn-bg)',
+                        backdropFilter: 'var(--glass-btn-blur)',
+                        WebkitBackdropFilter: 'var(--glass-btn-blur)',
+                        border: '1px solid var(--border-subtle)',
+                        boxShadow: 'var(--glass-highlight)',
                         fontSize: '12px'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -972,17 +987,16 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                             {/* Quick Filter: Today (Full Day) */}
                             <button
                                 type="button"
+                                className={notifDate === getTodayDateStr() ? 'glass-btn-primary' : 'glass-btn'}
                                 onClick={() => setNotifDate(getTodayDateStr())}
                                 style={{
-                                    padding: '4px 12px',
+                                    padding: '5px 12px',
                                     borderRadius: '8px',
-                                    border: '1px solid ' + (notifDate === getTodayDateStr() ? 'var(--accent-primary, #2563EB)' : 'var(--border-glass)'),
-                                    background: notifDate === getTodayDateStr() ? 'var(--accent-primary, #2563EB)' : 'transparent',
                                     color: notifDate === getTodayDateStr() ? '#ffffff' : 'var(--text-primary)',
                                     fontWeight: 600,
                                     fontSize: '11.5px',
                                     cursor: 'pointer',
-                                    transition: 'all 0.15s ease'
+                                    outline: 'none'
                                 }}
                             >
                                 Today (Full Day)
@@ -991,17 +1005,16 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                             {/* Quick Filter: Yesterday */}
                             <button
                                 type="button"
+                                className={notifDate === getYesterdayDateStr() ? 'glass-btn-primary' : 'glass-btn'}
                                 onClick={() => setNotifDate(getYesterdayDateStr())}
                                 style={{
-                                    padding: '4px 12px',
+                                    padding: '5px 12px',
                                     borderRadius: '8px',
-                                    border: '1px solid ' + (notifDate === getYesterdayDateStr() ? 'var(--accent-primary, #2563EB)' : 'var(--border-glass)'),
-                                    background: notifDate === getYesterdayDateStr() ? 'var(--accent-primary, #2563EB)' : 'transparent',
                                     color: notifDate === getYesterdayDateStr() ? '#ffffff' : 'var(--text-primary)',
                                     fontWeight: 600,
                                     fontSize: '11.5px',
                                     cursor: 'pointer',
-                                    transition: 'all 0.15s ease'
+                                    outline: 'none'
                                 }}
                             >
                                 Yesterday

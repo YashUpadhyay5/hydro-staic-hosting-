@@ -230,6 +230,7 @@ export default function Dashboard() {
                 }}
             >
                 <button
+                    className="glass-btn"
                     onClick={() => setShowPrivacyModal(true)}
                     onMouseEnter={() => setIsPrivacyHovered(true)}
                     onMouseLeave={() => setIsPrivacyHovered(false)}
@@ -363,6 +364,7 @@ export default function Dashboard() {
                                 </div>
                             </div>
                             <button 
+                                className="glass-btn"
                                 onClick={() => setShowPrivacyModal(false)}
                                 style={{
                                     width: '34px',
@@ -482,13 +484,12 @@ export default function Dashboard() {
                             }}
                         >
                             <button
+                                className="glass-btn-primary"
                                 onClick={() => setShowPrivacyModal(false)}
                                 style={{
                                     padding: '10px 24px',
-                                    borderRadius: '12px',
-                                    background: '#2563eb',
+                                    borderRadius: '10px',
                                     color: '#ffffff',
-                                    border: 'none',
                                     fontSize: '13.5px',
                                     fontWeight: 700,
                                     cursor: 'pointer',

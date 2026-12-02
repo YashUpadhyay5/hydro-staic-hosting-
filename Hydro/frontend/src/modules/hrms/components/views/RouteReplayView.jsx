@@ -914,15 +914,16 @@ export default function RouteReplayView({ employees }) {
                     {/* Dual Mode Routing Selector Buttons */}
                     <div className="route-control-item route-engine-item" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                         <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>Routing Engine</label>
-                        <div style={{ display: 'flex', background: 'var(--input-bg)', padding: '4px', borderRadius: '8px', gap: '4px', height: '42px', boxSizing: 'border-box', alignItems: 'center', border: '1px solid var(--border-glass)' }}>
+                        <div style={{ display: 'flex', background: 'var(--glass-btn-bg, var(--input-bg))', backdropFilter: 'var(--glass-btn-blur)', WebkitBackdropFilter: 'var(--glass-btn-blur)', padding: '4px', borderRadius: '8px', gap: '4px', height: '42px', boxSizing: 'border-box', alignItems: 'center', border: '1px solid var(--glass-border, var(--border-glass))', boxShadow: 'var(--glass-highlight)' }}>
                             <button
                                 type="button"
-                                className="route-engine-btn"
+                                className={`route-engine-btn ${routeMode === 'osrm' ? 'glass-btn-primary' : ''}`}
                                 onClick={() => { setRouteMode('osrm'); handleLoadRoute('osrm'); }}
                                 style={{
-                                    background: routeMode === 'osrm' ? '#2563eb' : 'transparent',
-                                    color: routeMode === 'osrm' ? 'white' : 'var(--text-muted)',
-                                    border: 'none', padding: '0 14px', height: '34px', borderRadius: '6px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', boxSizing: 'border-box'
+                                    background: routeMode === 'osrm' ? undefined : 'transparent',
+                                    color: routeMode === 'osrm' ? '#ffffff' : 'var(--text-muted)',
+                                    border: routeMode === 'osrm' ? undefined : '1px solid transparent',
+                                    padding: '0 14px', height: '34px', borderRadius: '6px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', boxSizing: 'border-box'
                                 }}
                             >
                                 🛣️ OSRM Road
@@ -933,9 +934,13 @@ export default function RouteReplayView({ employees }) {
                                 className="route-engine-btn"
                                 onClick={() => { setRouteMode('fast'); handleLoadRoute('fast'); }}
                                 style={{
-                                    background: routeMode === 'fast' ? '#10b981' : 'transparent',
-                                    color: routeMode === 'fast' ? 'white' : 'var(--text-muted)',
-                                    border: 'none', padding: '0 14px', height: '34px', borderRadius: '6px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', boxSizing: 'border-box'
+                                    background: routeMode === 'fast'
+                                        ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%), rgba(16, 185, 129, 0.84)'
+                                        : 'transparent',
+                                    color: routeMode === 'fast' ? '#ffffff' : 'var(--text-muted)',
+                                    border: routeMode === 'fast' ? '1px solid rgba(255, 255, 255, 0.42)' : '1px solid transparent',
+                                    boxShadow: routeMode === 'fast' ? 'inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 4px 12px rgba(16, 185, 129, 0.28)' : 'none',
+                                    padding: '0 14px', height: '34px', borderRadius: '6px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center', boxSizing: 'border-box'
                                 }}
                             >
                                 ⚡ Direct Fast
@@ -947,10 +952,11 @@ export default function RouteReplayView({ employees }) {
                         <span className="desktop-spacer" style={{ fontSize: '12px', fontWeight: 700, color: 'transparent', userSelect: 'none' }}>&nbsp;</span>
                         <button
                             type="button"
+                            className="btn btn-primary"
                             onClick={() => handleLoadRoute(routeMode)}
                             disabled={loading}
                             style={{
-                                background: '#2563eb', color: 'white', border: 'none', padding: '0 24px', height: '42px', borderRadius: '8px', fontWeight: 700, fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 4px rgba(37,99,235,0.2)', justifyContent: 'center', boxSizing: 'border-box'
+                                padding: '0 24px', height: '42px', borderRadius: '8px', fontWeight: 700, fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center', boxSizing: 'border-box'
                             }}
                         >
                             {loading ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-arrows-rotate"></i>}

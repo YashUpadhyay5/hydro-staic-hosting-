@@ -4699,12 +4699,16 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                                 type="button"
                                 className="btn attendance-action-btn"
                                 style={{
-                                    background: isClockingOutAman ? '#991b1b' : '#dc2626',
+                                    background: isClockingOutAman
+                                        ? 'rgba(153, 27, 27, 0.85)'
+                                        : 'linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 48%), rgba(220, 38, 38, 0.82)',
                                     color: '#ffffff',
-                                    border: '1px solid #b91c1c',
+                                    border: '1px solid rgba(255, 255, 255, 0.38)',
                                     borderRadius: '8px',
                                     fontWeight: 600,
-                                    boxShadow: '0 2px 6px rgba(220, 38, 38, 0.3)',
+                                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(220, 38, 38, 0.26)',
+                                    backdropFilter: 'blur(12px) saturate(160%)',
+                                    WebkitBackdropFilter: 'blur(12px) saturate(160%)',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '6px',
@@ -5454,6 +5458,7 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <button 
                             type="button"
+                            className="glass-btn"
                             aria-label="Previous page"
                             title="Previous page"
                             onClick={() => {
@@ -5462,22 +5467,20 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                             }}
                             disabled={safePage <= 1}
                             style={{
-                                border: '1px solid var(--border-glass)',
-                                background: 'var(--input-bg)',
                                 color: 'var(--text-primary)',
                                 borderRadius: '8px',
                                 padding: '6px 12px',
                                 minWidth: '36px',
                                 cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
                                 opacity: safePage <= 1 ? 0.45 : 1,
-                                fontWeight: 700,
-                                transition: 'all 0.15s ease'
+                                fontWeight: 700
                             }}
                         >
                             &lt;
                         </button>
                         <button 
                             type="button"
+                            className="glass-btn"
                             aria-label="Next page"
                             title="Next page"
                             onClick={() => {
@@ -5486,16 +5489,13 @@ export default function AttendanceView({ employees = [], activeEmployees, onSele
                             }}
                             disabled={safePage >= totalPages}
                             style={{
-                                border: '1px solid var(--border-glass)',
-                                background: 'var(--input-bg)',
                                 color: 'var(--text-primary)',
                                 borderRadius: '8px',
                                 padding: '6px 12px',
                                 minWidth: '36px',
                                 cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
                                 opacity: safePage >= totalPages ? 0.45 : 1,
-                                fontWeight: 700,
-                                transition: 'all 0.15s ease'
+                                fontWeight: 700
                             }}
                         >
                             &gt;

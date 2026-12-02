@@ -460,12 +460,11 @@ export default function Layout() {
         <div style={{ padding: "12px 14px", borderTop: "1px solid var(--border-color)", marginTop: "auto" }}>
           <button
             type="button"
+            className="glass-btn"
             onClick={toggleTheme}
             style={{
               width: "100%",
               height: "40px",
-              background: "var(--bg-card-highlight, #f8fafc)",
-              border: "1px solid var(--border-color, #e2e8f0)",
               color: "var(--text-primary)",
               borderRadius: "8px",
               cursor: "pointer",

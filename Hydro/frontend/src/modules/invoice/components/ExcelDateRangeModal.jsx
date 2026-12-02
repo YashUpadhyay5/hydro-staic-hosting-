@@ -188,12 +188,11 @@ export default function ExcelDateRangeModal({ isOpen, onClose, showToast }) {
                 <button
                   key={p.id}
                   type="button"
+                  className="glass-btn"
                   onClick={() => handlePreset(p.id)}
                   style={{
                     padding: "8px 4px",
                     borderRadius: "8px",
-                    border: "1px solid var(--border-color, #334155)",
-                    background: "rgba(255, 255, 255, 0.03)",
                     color: "var(--text-primary, #f8fafc)",
                     fontSize: "12px",
                     fontWeight: "600",
@@ -304,12 +303,11 @@ export default function ExcelDateRangeModal({ isOpen, onClose, showToast }) {
         >
           <button
             type="button"
+            className="glass-btn"
             onClick={onClose}
             style={{
               padding: "9px 18px",
               borderRadius: "8px",
-              border: "1px solid var(--border-color, #334155)",
-              background: "transparent",
               color: "var(--text-secondary, #94a3b8)",
               fontSize: "13px",
               fontWeight: "600",
@@ -320,13 +318,12 @@ export default function ExcelDateRangeModal({ isOpen, onClose, showToast }) {
           </button>
           <button
             type="button"
+            className="btn-excel-report"
             onClick={handleDownload}
             disabled={isExporting}
             style={{
               padding: "9px 20px",
               borderRadius: "8px",
-              border: "none",
-              background: "#10b981",
               color: "#fff",
               fontSize: "13px",
               fontWeight: "700",

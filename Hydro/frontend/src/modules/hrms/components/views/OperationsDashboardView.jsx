@@ -489,16 +489,15 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
             {/* Operations FCM Alerts & Messages Feed */}
             <div
                 style={{
-                    background: 'var(--bg-glass)',
-                    border: '1px solid var(--border-glass)',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-subtle)',
                     borderRadius: '12px',
                     padding: '18px 20px',
                     boxShadow: 'var(--shadow-sm)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '14px',
-                    height: 'calc(100vh - 185px)',
-                    minHeight: '460px',
+                    maxHeight: 'calc(100vh - 185px)',
                     backdropFilter: 'none',
                     WebkitBackdropFilter: 'none',
                     contain: 'layout style'
@@ -523,7 +522,17 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                     </h3>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <div style={{ display: 'flex', gap: '4px' }}>
+                        <div
+                            style={{
+                                display: 'flex',
+                                gap: '4px',
+                                padding: '3px',
+                                borderRadius: '8px',
+                                background: 'var(--glass-btn-bg)',
+                                border: '1px solid var(--border-subtle)',
+                                boxShadow: 'var(--glass-highlight)'
+                            }}
+                        >
                             {[
                                 { key: 'ALL', label: 'All' },
                                 { key: 'GEOFENCE', label: 'Geofence' },
@@ -535,15 +544,16 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                                     <button
                                         key={tab.key}
                                         type="button"
+                                        className={active ? 'glass-btn-primary' : ''}
                                         onClick={() => setAlertFilter(tab.key)}
                                         style={{
-                                            padding: '5px 10px',
+                                            padding: '5px 11px',
                                             borderRadius: '6px',
                                             fontSize: '12px',
                                             fontWeight: '600',
                                             cursor: 'pointer',
-                                            border: `1px solid ${active ? 'var(--primary-color)' : 'var(--border-glass)'}`,
-                                            background: active ? 'var(--primary-color)' : 'var(--input-bg)',
+                                            border: active ? undefined : '1px solid transparent',
+                                            background: active ? undefined : 'transparent',
                                             color: active ? '#ffffff' : 'var(--text-secondary)'
                                         }}
                                     >
@@ -552,7 +562,17 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                                 );
                             })}
                         </div>
-                        <div style={{ display: 'flex', gap: '4px' }}>
+                        <div
+                            style={{
+                                display: 'flex',
+                                gap: '4px',
+                                padding: '3px',
+                                borderRadius: '8px',
+                                background: 'var(--glass-btn-bg)',
+                                border: '1px solid var(--border-subtle)',
+                                boxShadow: 'var(--glass-highlight)'
+                            }}
+                        >
                             {[
                                 { key: 'TODAY', label: 'Today' },
                                 { key: 'YESTERDAY', label: 'Yesterday' },
@@ -563,16 +583,17 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                                     <button
                                         key={dTab.key}
                                         type="button"
+                                        className={active ? 'glass-btn-primary' : ''}
                                         onClick={() => setAlertDateMode(dTab.key)}
                                         style={{
-                                            padding: '5px 10px',
+                                            padding: '5px 11px',
                                             borderRadius: '6px',
                                             fontSize: '12px',
                                             fontWeight: '600',
                                             cursor: 'pointer',
-                                            border: `1px solid ${active ? 'var(--primary-color)' : 'var(--border-glass)'}`,
-                                            background: active ? 'rgba(37, 99, 235, 0.12)' : 'transparent',
-                                            color: active ? 'var(--primary-color)' : 'var(--text-muted)'
+                                            border: active ? undefined : '1px solid transparent',
+                                            background: active ? undefined : 'transparent',
+                                            color: active ? '#ffffff' : 'var(--text-secondary)'
                                         }}
                                     >
                                         {dTab.label}
@@ -584,18 +605,18 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                 </div>
 
                 {loadingAlerts ? (
-                    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <LoadingSpinner size={28} message="Loading operations FCM feed..." minHeight="120px" />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <LoadingSpinner size={28} message="Loading operations FCM feed..." minHeight="100px" />
                     </div>
                 ) : filteredAlerts.length === 0 ? (
-                    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px', borderRadius: '8px', background: 'var(--input-bg)', border: '1px dashed var(--border-glass)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px', borderRadius: '8px', background: 'var(--input-bg)', border: '1px dashed var(--border-glass)' }}>
                         No operations FCM alerts or chat notifications found for this filter.
                     </div>
                 ) : (
                     <div
                         className="custom-scrollbar"
                         style={{
-                            flex: 1,
+                            flex: '0 1 auto',
                             minHeight: 0,
                             display: 'flex',
                             flexDirection: 'column',
@@ -675,14 +696,13 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                         {filteredAlerts.length > visibleAlertCount && (
                             <button
                                 type="button"
+                                className="glass-btn"
                                 onClick={() => setVisibleAlertCount((prev) => prev + 50)}
                                 style={{
                                     alignSelf: 'center',
                                     marginTop: '4px',
                                     padding: '7px 16px',
                                     borderRadius: '8px',
-                                    border: '1px solid var(--border-glass)',
-                                    background: 'var(--input-bg)',
                                     color: 'var(--primary-color)',
                                     fontSize: '12.5px',
                                     fontWeight: '600',
@@ -725,10 +745,9 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                         </h3>
                         <button
                             type="button"
+                            className="glass-btn"
                             onClick={() => go('live-tracking-view')}
                             style={{
-                                background: 'transparent',
-                                border: '1px solid var(--border-glass)',
                                 color: 'var(--primary-color)',
                                 borderRadius: '6px',
                                 padding: '5px 10px',
@@ -834,10 +853,9 @@ export function OperationsDashboardView({ employees = [], onViewChange }) {
                         </h3>
                         <button
                             type="button"
+                            className="glass-btn"
                             onClick={() => go('expenses-view')}
                             style={{
-                                background: 'transparent',
-                                border: '1px solid var(--border-glass)',
                                 color: 'var(--primary-color)',
                                 borderRadius: '6px',
                                 padding: '5px 10px',

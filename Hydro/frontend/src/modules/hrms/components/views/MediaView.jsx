@@ -467,12 +467,12 @@ export default function MediaView({ employees = [] }) {
             {activeTab === 'photos' && (
                 <>
                     {/* Filters Toolbar */}
-                    <div className="glass" style={{ padding: '20px', display: 'flex', flexWrap: 'wrap', gap: '15px', alignItems: 'flex-end', justifyContent: 'space-between', flexShrink: 0 }}>
-                        <div style={{ display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div className="glass" style={{ padding: '16px 20px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end', justifyContent: 'space-between', flexShrink: 0 }}>
+                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap', width: '100%' }}>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap', flex: '1 1 auto' }}>
                                 {/* Searchable Site Filter Dropdown */}
-                                <div ref={siteDropdownRef} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '240px', maxWidth: '320px' }}>
-                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>Filter by Site</span>
+                                <div ref={siteDropdownRef} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '220px', flex: '1 1 240px', maxWidth: '320px' }}>
+                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Filter by Site</span>
                                     <div
                                         onClick={() => {
                                             setIsSiteDropdownOpen(prev => {
@@ -484,10 +484,10 @@ export default function MediaView({ employees = [] }) {
                                             });
                                         }}
                                         style={{
-                                            padding: '8px 12px',
-                                            borderRadius: '6px',
-                                            border: isSiteDropdownOpen ? '1px solid #3b82f6' : '1px solid var(--border-glass)',
-                                            fontSize: '0.9rem',
+                                            padding: '0 12px',
+                                            borderRadius: '8px',
+                                            border: isSiteDropdownOpen ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+                                            fontSize: '0.88rem',
                                             background: 'var(--input-bg)',
                                             color: 'var(--text-primary)',
                                             cursor: 'pointer',
@@ -496,9 +496,9 @@ export default function MediaView({ employees = [] }) {
                                             justifyContent: 'space-between',
                                             gap: '8px',
                                             userSelect: 'none',
-                                            boxShadow: isSiteDropdownOpen ? '0 0 0 2px rgba(59, 130, 246, 0.2)' : 'none',
+                                            boxShadow: isSiteDropdownOpen ? '0 0 0 3px rgba(37, 99, 235, 0.14)' : 'none',
                                             transition: 'all 0.15s ease',
-                                            minHeight: '38px',
+                                            height: '38px',
                                             boxSizing: 'border-box'
                                         }}
                                         title="Click to search and select a site"
@@ -721,55 +721,47 @@ export default function MediaView({ employees = [] }) {
                                         </div>
                                     )}
                                 </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>From Date</span>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>From Date</span>
                                     <input 
                                         type="date" 
                                         value={fromDate} 
                                         onChange={(e) => setFromDate(e.target.value)}
                                         style={{
-                                            padding: '8px 12px',
-                                            borderRadius: '6px',
-                                            border: '1px solid var(--border-glass)',
-                                            fontSize: '0.9rem',
+                                            padding: '0 12px',
+                                            height: '38px',
+                                            borderRadius: '8px',
+                                            border: '1px solid var(--border-subtle)',
+                                            fontSize: '0.88rem',
                                             outline: 'none',
                                             background: 'var(--input-bg)',
                                             color: 'var(--text-primary)',
-                                            colorScheme: 'dark'
+                                            boxSizing: 'border-box'
                                         }}
                                     />
                                 </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>To Date</span>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>To Date</span>
                                     <input 
                                         type="date" 
                                         value={toDate} 
                                         onChange={(e) => setToDate(e.target.value)}
                                         style={{
-                                            padding: '8px 12px',
-                                            borderRadius: '6px',
-                                            border: '1px solid var(--border-glass)',
-                                            fontSize: '0.9rem',
+                                            padding: '0 12px',
+                                            height: '38px',
+                                            borderRadius: '8px',
+                                            border: '1px solid var(--border-subtle)',
+                                            fontSize: '0.88rem',
                                             outline: 'none',
                                             background: 'var(--input-bg)',
                                             color: 'var(--text-primary)',
-                                            colorScheme: 'dark'
+                                            boxSizing: 'border-box'
                                         }}
                                     />
                                 </div>
-                                {(fromDate || toDate || selectedClusterId) && (
-                                    <button 
-                                        className="btn"
-                                        onClick={() => { setFromDate(''); setToDate(''); setSelectedClusterId(''); setSiteSearchQuery(''); setIsSiteDropdownOpen(false); }}
-                                        style={{ alignSelf: 'flex-end', background: '#ef4444', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', height: '36px' }}
-                                    >
-                                        Clear Filters
-                                    </button>
-                                )}
-                            </div>
 
-                            <div className="form-group" style={{ margin: 0, minWidth: '240px' }}>
-                                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>Employee Search</span>
+                            <div className="form-group" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 260px', minWidth: '240px' }}>
+                                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Employee Search</span>
                                 <input 
                                     type="text" 
                                     placeholder="Search by Employee Name or ID..." 
@@ -777,16 +769,29 @@ export default function MediaView({ employees = [] }) {
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     style={{
                                         width: '100%',
-                                        padding: '8px 12px',
-                                        borderRadius: '6px',
-                                        border: '1px solid var(--border-glass)',
+                                        height: '38px',
+                                        padding: '0 12px',
+                                        borderRadius: '8px',
+                                        border: '1px solid var(--border-subtle)',
                                         background: 'var(--input-bg)',
                                         color: 'var(--text-primary)',
-                                        fontSize: '0.9rem',
+                                        fontSize: '0.88rem',
                                         outline: 'none',
-                                        marginTop: '2px'
+                                        boxSizing: 'border-box'
                                     }}
                                 />
+                            </div>
+
+                            {(fromDate || toDate || selectedClusterId || searchQuery) && (
+                                <button 
+                                    type="button"
+                                    className="btn btn-danger"
+                                    onClick={() => { setFromDate(''); setToDate(''); setSelectedClusterId(''); setSearchQuery(''); setSiteSearchQuery(''); setIsSiteDropdownOpen(false); }}
+                                    style={{ height: '38px', padding: '0 14px', borderRadius: '8px', cursor: 'pointer', flexShrink: 0 }}
+                                >
+                                    <i className="fa-solid fa-xmark"></i> Clear Filters
+                                </button>
+                            )}
                             </div>
                         </div>
                     </div>

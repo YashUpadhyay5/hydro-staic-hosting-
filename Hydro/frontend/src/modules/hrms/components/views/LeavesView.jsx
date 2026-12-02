@@ -173,72 +173,50 @@ export default function LeavesView({ employees = [], activeEmployees, onOpenBala
             <div className="glass" style={{ padding: '16px 20px', display: 'flex', flexWrap: 'wrap', gap: '15px', alignItems: 'flex-end', justifyContent: 'space-between', flexShrink: 0 }}>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
                     <button 
-                        className={`btn ${filter === 'all' ? 'btn-primary' : ''}`} 
+                        type="button"
+                        className={`btn ${filter === 'all' ? 'btn-primary' : 'btn-outline'}`} 
                         onClick={() => setFilter('all')}
-                        style={{ height: '38px', padding: '0 16px', borderRadius: '6px', fontSize: '0.875rem', background: filter !== 'all' ? 'var(--input-bg, #f3f4f6)' : undefined, color: filter !== 'all' ? 'var(--text-primary, #374151)' : undefined }}
+                        style={{ height: '38px', padding: '0 16px', borderRadius: '8px', fontSize: '0.875rem' }}
                     >
                         All Requests
                     </button>
                     <button 
-                        className={`btn ${filter === 'pending' ? 'btn-primary' : ''}`} 
+                        type="button"
+                        className={`btn ${filter === 'pending' ? 'btn-primary' : 'btn-outline'}`} 
                         onClick={() => setFilter('pending')}
-                        style={{ 
-                            height: '38px',
-                            padding: '0 16px',
-                            borderRadius: '6px',
-                            fontSize: '0.875rem',
-                            background: filter === 'pending' ? undefined : 'var(--input-bg, #f3f4f6)', 
-                            color: filter === 'pending' ? undefined : 'var(--text-primary, #374151)',
-                            border: filter === 'pending' ? undefined : '1px solid var(--border-glass, #d1d5db)'
-                        }}
+                        style={{ height: '38px', padding: '0 16px', borderRadius: '8px', fontSize: '0.875rem' }}
                     >
                         Pending
                     </button>
                     <button 
-                        className={`btn ${filter === 'approved' ? 'btn-primary' : ''}`} 
+                        type="button"
+                        className={`btn ${filter === 'approved' ? 'btn-success' : 'btn-outline'}`} 
                         onClick={() => setFilter('approved')}
-                        style={{ 
-                            height: '38px',
-                            padding: '0 16px',
-                            borderRadius: '6px',
-                            fontSize: '0.875rem',
-                            background: filter === 'approved' ? '#10b981' : 'var(--input-bg, #f3f4f6)', 
-                            color: filter === 'approved' ? 'white' : 'var(--text-primary, #374151)',
-                            border: filter === 'approved' ? undefined : '1px solid var(--border-glass, #d1d5db)'
-                        }}
+                        style={{ height: '38px', padding: '0 16px', borderRadius: '8px', fontSize: '0.875rem' }}
                     >
                         Approved
                     </button>
                     <button 
-                        className={`btn ${filter === 'rejected' ? 'btn-primary' : ''}`} 
+                        type="button"
+                        className={`btn ${filter === 'rejected' ? 'btn-danger' : 'btn-outline'}`} 
                         onClick={() => setFilter('rejected')}
-                        style={{ 
-                            height: '38px',
-                            padding: '0 16px',
-                            borderRadius: '6px',
-                            fontSize: '0.875rem',
-                            background: filter === 'rejected' ? '#ef4444' : 'var(--input-bg, #f3f4f6)', 
-                            color: filter === 'rejected' ? 'white' : 'var(--text-primary, #374151)',
-                            border: filter === 'rejected' ? undefined : '1px solid var(--border-glass, #d1d5db)'
-                        }}
+                        style={{ height: '38px', padding: '0 16px', borderRadius: '8px', fontSize: '0.875rem' }}
                     >
                         Rejected
                     </button>
                     {onOpenBalances && (
                         <button
-                            className="btn"
+                            type="button"
+                            className="btn btn-outline"
                             onClick={onOpenBalances}
                             style={{
                                 height: '38px',
                                 padding: '0 16px',
-                                borderRadius: '6px',
+                                borderRadius: '8px',
                                 fontSize: '0.875rem',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '8px',
-                                background: 'var(--input-bg, #f3f4f6)',
-                                color: 'var(--text-primary, #374151)',
-                                border: '1px solid var(--border-glass, #d1d5db)'
+                                gap: '8px'
                             }}
                         >
                             <i className="fa-solid fa-scale-balanced"></i>
@@ -247,6 +225,7 @@ export default function LeavesView({ employees = [], activeEmployees, onOpenBala
                     )}
                     {!isTrackingManager && (
                         <button
+                            type="button"
                             className="btn btn-primary"
                             onClick={() => setShowAdjustModal(true)}
                             style={{
@@ -256,13 +235,7 @@ export default function LeavesView({ employees = [], activeEmployees, onOpenBala
                                 fontSize: '0.875rem',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '8px',
-                                background: 'var(--accent-primary, #2563EB)',
-                                color: '#ffffff',
-                                border: 'none',
-                                cursor: 'pointer',
-                                fontWeight: 600,
-                                boxShadow: '0 1px 4px rgba(37, 99, 235, 0.22)'
+                                gap: '8px'
                             }}
                         >
                             <i className="fa-solid fa-plus-circle"></i>

@@ -2,16 +2,16 @@
 
 :root {
   /* --- COLOR SYSTEM (DEEP BLUE & CRISP LIGHT) --- */
-  --bg-primary: #F6F8FB;
+  --bg-primary: #EEF3F9;
   --bg-secondary: #ffffff;
   --bg-tertiary: #f1f5f9;
-  --bg-dark: #F6F8FB;
-  --bg-glass: #ffffff;
+  --bg-dark: #EEF3F9;
+  --bg-glass: rgba(255, 255, 255, 0.58);
   --bg-card: #ffffff;
-  --panel-bg: #ffffff;
+  --panel-bg: rgba(255, 255, 255, 0.66);
   --card-bg: #ffffff;
-  --border-subtle: #e2e8f0;
-  --border-glass: #e2e8f0;
+  --border-subtle: rgba(203, 213, 225, 0.72);
+  --border-glass: rgba(255, 255, 255, 0.78);
   --border-accent: rgba(37, 99, 235, 0.25);
   
   /* Brand */
@@ -56,6 +56,16 @@
   --radius-input: 8px;
   --radius-card: 12px;
   --radius-modal: 12px;
+
+  /* --- GLASSMORPHISM TOKENS (LIGHT) --- */
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.78);
+  --glass-btn-bg: rgba(255, 255, 255, 0.48);
+  --glass-btn-hover: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --glass-blur: blur(16px) saturate(165%);
+  --glass-btn-blur: blur(14px) saturate(165%);
 }
 
 /* --- PRODUCTION LEVEL CUSTOM SCROLLBAR --- */
@@ -101,16 +111,16 @@ body.dark-theme .custom-scrollbar {
 }
 
 body.dark-theme {
-  --bg-primary: #0B1220;
+  --bg-primary: #070C18;
   --bg-secondary: #111827;
   --bg-tertiary: #172033;
-  --bg-dark: #0B1220;
-  --bg-glass: #111827;
+  --bg-dark: #070C18;
+  --bg-glass: rgba(17, 24, 39, 0.56);
   --bg-card: #111827;
-  --panel-bg: #111827;
+  --panel-bg: rgba(17, 24, 39, 0.68);
   --card-bg: #111827;
-  --border-subtle: #263244;
-  --border-glass: #263244;
+  --border-subtle: rgba(148, 163, 184, 0.18);
+  --border-glass: rgba(255, 255, 255, 0.14);
   --border-accent: rgba(96, 165, 250, 0.3);
   
   /* Brand */
@@ -143,6 +153,16 @@ body.dark-theme {
   --bg-input: #0F172A;
   --input-border: #263244;
   --icon-bg: #172033;
+
+  /* --- GLASSMORPHISM TOKENS (DARK) --- */
+  --glass-bg: rgba(17, 24, 39, 0.56);
+  --glass-bg-elevated: rgba(17, 24, 39, 0.78);
+  --glass-btn-bg: rgba(30, 41, 59, 0.48);
+  --glass-btn-hover: rgba(51, 65, 85, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 10px rgba(0, 0, 0, 0.28);
+  --glass-blur: blur(16px) saturate(165%);
+  --glass-btn-blur: blur(14px) saturate(165%);
 }
 
 * {
@@ -156,6 +176,11 @@ body {
   font-size: 14px;
   line-height: 1.5;
   background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(at 8% 12%, rgba(37, 99, 235, 0.13) 0px, transparent 48%),
+    radial-gradient(at 88% 18%, rgba(14, 165, 233, 0.11) 0px, transparent 45%),
+    radial-gradient(at 52% 92%, rgba(99, 102, 241, 0.09) 0px, transparent 50%);
+  background-attachment: fixed;
   color: var(--text-primary);
   min-height: 100vh;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -165,14 +190,22 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body.dark-theme {
+  background-image:
+    radial-gradient(at 8% 12%, rgba(59, 130, 246, 0.16) 0px, transparent 48%),
+    radial-gradient(at 88% 18%, rgba(14, 165, 233, 0.12) 0px, transparent 45%),
+    radial-gradient(at 52% 92%, rgba(99, 102, 241, 0.10) 0px, transparent 50%);
+}
+
 /* Glassmorphism/Card base styling */
 .glass {
-  background: var(--panel-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-subtle);
+  background: var(--glass-bg, var(--panel-bg));
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border, var(--border-subtle));
+  box-shadow: var(--glass-highlight), var(--card-shadow);
   border-radius: 12px;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* --- DECORATIVE BLUR BLOBS --- */
@@ -563,10 +596,12 @@ body.dark-theme .banner-small-tag {
   flex-direction: column;
   justify-content: space-between;
   align-items: stretch;
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--glass-highlight), var(--card-shadow);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  background: var(--bg-glass);
-  border: 1px solid var(--border-glass);
+  background: var(--glass-bg, var(--bg-glass));
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border, var(--border-glass));
   border-radius: 12px;
   cursor: pointer;
   position: relative;
@@ -574,9 +609,9 @@ body.dark-theme .banner-small-tag {
 }
 
 body.dark-theme .module-card {
-  background: var(--bg-glass);
-  border-color: var(--border-glass);
-  box-shadow: var(--card-shadow);
+  background: var(--glass-bg, var(--bg-glass));
+  border-color: var(--glass-border, var(--border-glass));
+  box-shadow: var(--glass-highlight), var(--card-shadow);
 }
 
 .card-top-accent {
@@ -681,16 +716,69 @@ body.dark-theme .module-status-badge {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: none;
-  background: var(--primary-color);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, rgba(37, 99, 235, 0.80), rgba(29, 78, 216, 0.86));
+  backdrop-filter: var(--glass-btn-blur);
+  -webkit-backdrop-filter: var(--glass-btn-blur);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 4px 14px rgba(37, 99, 235, 0.28);
   margin-top: auto;
 }
 
 .module-card-btn:hover {
-  background: var(--primary-hover);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, rgba(29, 78, 216, 0.90), rgba(30, 64, 175, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 8px 20px rgba(37, 99, 235, 0.36);
+}
+
+/* Shared Glassmorphic Button & Pill Utilities (Global across Hub, Auth, HRMS, Invoice) */
+.glass-btn {
+  background: var(--glass-btn-bg) !important;
+  backdrop-filter: var(--glass-btn-blur);
+  -webkit-backdrop-filter: var(--glass-btn-blur);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-highlight) !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-btn:hover:not(:disabled) {
+  background: var(--glass-btn-hover) !important;
+  transform: translateY(-1px);
+}
+.glass-btn-primary {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, rgba(37, 99, 235, 0.80), rgba(29, 78, 216, 0.86)) !important;
+  backdrop-filter: var(--glass-btn-blur);
+  -webkit-backdrop-filter: var(--glass-btn-blur);
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+}
+.glass-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, rgba(29, 78, 216, 0.90), rgba(30, 64, 175, 0.92)) !important;
+  transform: translateY(-1px);
+}
+.glass-pill {
+  background: rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-highlight);
+  transition: all 0.16s ease;
+}
+body.dark-theme .glass-pill {
+  background: rgba(30, 41, 59, 0.45) !important;
+}
+.glass-pill:hover:not(:disabled) {
+  background: var(--glass-btn-hover) !important;
+}
+.glass-pill.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 50%), rgba(37, 99, 235, 0.18) !important;
+  border-color: rgba(37, 99, 235, 0.42) !important;
+  color: var(--primary-color) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px rgba(37, 99, 235, 0.14) !important;
+}
+body.dark-theme .glass-pill.active {
+  background: rgba(96, 165, 250, 0.22) !important;
+  border-color: rgba(96, 165, 250, 0.48) !important;
+  color: #93C5FD !important;
 }
 
 .btn-arrow-icon {

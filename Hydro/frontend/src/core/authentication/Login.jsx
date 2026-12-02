@@ -263,12 +263,11 @@ export default function Login() {
                     <button
                         type="submit"
                         disabled={loading}
+                        className="glass-btn-primary"
                         style={{
                             width: '100%',
                             padding: '12px',
                             borderRadius: '8px',
-                            border: 'none',
-                            background: '#2563eb',
                             color: '#ffffff',
                             fontSize: '14px',
                             fontWeight: '600',

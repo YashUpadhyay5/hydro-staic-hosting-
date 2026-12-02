@@ -395,11 +395,11 @@ export default function SettingsView() {
 
       </div>
 
-      {/* SYMMETRICAL EQUAL-WIDTH 3-COLUMN DESKTOP GRID LAYOUT (1fr 1fr 1fr) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px', alignItems: 'stretch' }}>
+      {/* 2-COLUMN RESPONSIVE GRID FOR ENGINE CARDS */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(440px, 1fr))', gap: '20px', alignItems: 'stretch' }}>
         
         {/* LEFT COLUMN: SHIFT ENGINE & ATTENDANCE POLICY */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -420,32 +420,26 @@ export default function SettingsView() {
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
+                  className={punchInStart === '08:30' ? 'glass-btn glass-btn-primary' : 'glass-btn'}
                   onClick={() => applyPreset('08:30', '10:00', '18:00')}
                   style={{
                     padding: '8px 14px',
                     borderRadius: '9999px',
-                    border: punchInStart === '08:30' ? '1px solid #2563EB' : '1px solid var(--border-glass)',
-                    background: punchInStart === '08:30' ? '#2563EB' : 'var(--input-bg)',
-                    color: punchInStart === '08:30' ? '#FFFFFF' : 'var(--text-secondary)',
                     fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer'
+                    fontWeight: 600
                   }}
                 >
                   Day Shift (08:30 AM)
                 </button>
                 <button
                   type="button"
+                  className={punchInStart === '22:00' ? 'glass-btn glass-btn-primary' : 'glass-btn'}
                   onClick={() => applyPreset('22:00', '23:30', '06:00')}
                   style={{
                     padding: '8px 14px',
                     borderRadius: '9999px',
-                    border: punchInStart === '22:00' ? '1px solid #2563EB' : '1px solid var(--border-glass)',
-                    background: punchInStart === '22:00' ? '#2563EB' : 'var(--input-bg)',
-                    color: punchInStart === '22:00' ? '#FFFFFF' : 'var(--text-secondary)',
                     fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer'
+                    fontWeight: 600
                   }}
                 >
                   Night Shift (10:00 PM)
@@ -456,7 +450,7 @@ export default function SettingsView() {
             <form onSubmit={handleSaveAttendance} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               
               {/* Field 1: Punch-In Start & End */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', alignItems: 'end' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
                     Shift Start
@@ -465,7 +459,7 @@ export default function SettingsView() {
                     type="time"
                     value={punchInStart}
                     onChange={(e) => markDirty(setPunchInStart, e.target.value)}
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
@@ -476,13 +470,13 @@ export default function SettingsView() {
                     type="time"
                     value={punchOutTime}
                     onChange={(e) => markDirty(setPunchOutTime, e.target.value)}
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
               {/* Grace Period & Overtime Threshold */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', alignItems: 'end' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
                     Grace Time (Minutes)
@@ -492,7 +486,7 @@ export default function SettingsView() {
                     min="0"
                     value={graceMinutes}
                     onChange={(e) => markDirty(setGraceMinutes, parseInt(e.target.value, 10) || 0)}
-                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
@@ -504,13 +498,13 @@ export default function SettingsView() {
                     min="60"
                     value={overtimeThresholdMinutes}
                     onChange={(e) => markDirty(setOvertimeThresholdMinutes, parseInt(e.target.value, 10) || 480)}
-                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
               {/* Half Day & Full Day Minutes */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', alignItems: 'end' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
                     Half Day (Mins)
@@ -520,7 +514,7 @@ export default function SettingsView() {
                     min="60"
                     value={halfDayMinutes}
                     onChange={(e) => markDirty(setHalfDayMinutes, parseInt(e.target.value, 10) || 240)}
-                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
@@ -532,13 +526,13 @@ export default function SettingsView() {
                     min="120"
                     value={fullDayMinutes}
                     onChange={(e) => markDirty(setFullDayMinutes, parseInt(e.target.value, 10) || 480)}
-                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
               {/* Cross-Day Shift Toggle */}
-              <div style={{ padding: '12px 14px', background: 'var(--input-bg)', borderRadius: '8px', border: '1px solid var(--border-glass)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ padding: '12px 14px', background: 'var(--input-bg)', borderRadius: '8px', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>Allow Cross-Day / Night Shifts</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Supports shifts crossing midnight (e.g. 10 PM to 6 AM)</div>
@@ -554,13 +548,12 @@ export default function SettingsView() {
               {/* Save Button */}
               <button
                 type="submit"
+                className="glass-btn glass-btn-primary"
                 disabled={savingAttendance || loading}
                 style={{
+                  width: '100%',
                   height: '46px',
                   borderRadius: '12px',
-                  background: '#2563EB',
-                  color: '#FFFFFF',
-                  border: 'none',
                   fontSize: '14px',
                   fontWeight: 700,
                   cursor: savingAttendance ? 'not-allowed' : 'pointer',
@@ -568,7 +561,6 @@ export default function SettingsView() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                   marginTop: '6px'
                 }}
               >
@@ -581,7 +573,7 @@ export default function SettingsView() {
         </div>
 
         {/* CENTER COLUMN: GPS & RATIO SETTINGS */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -615,9 +607,9 @@ export default function SettingsView() {
                         onClick={() => markDirty(setLocationProvider, p.val)}
                         style={{
                           padding: '10px 12px',
-                          borderRadius: '8px',
-                          border: isSelected ? '2px solid #2563EB' : '1px solid var(--border-glass)',
-                          background: isSelected ? 'rgba(37, 99, 235, 0.15)' : 'var(--input-bg)',
+                          borderRadius: '10px',
+                          border: isSelected ? '1.5px solid #2563EB' : '1px solid var(--border-subtle)',
+                          background: isSelected ? 'rgba(37, 99, 235, 0.12)' : 'var(--input-bg)',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -635,7 +627,7 @@ export default function SettingsView() {
                           width: '16px',
                           height: '16px',
                           borderRadius: '50%',
-                          border: isSelected ? '5px solid #2563EB' : '2px solid var(--border-glass)',
+                          border: isSelected ? '5px solid #2563EB' : '2px solid var(--border-subtle)',
                           background: isSelected ? '#FFFFFF' : 'transparent',
                           flexShrink: 0
                         }}></div>
@@ -647,7 +639,7 @@ export default function SettingsView() {
 
               {/* Custom Ping Ratio Sequence (Visible when GPS + Cellular is selected) */}
               {locationProvider === 'GPS + Cellular' && (
-                <div style={{ padding: '14px', background: 'var(--input-bg)', borderRadius: '12px', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ padding: '14px', background: 'var(--input-bg)', borderRadius: '12px', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>Custom Ping Ratio Sequence</h4>
                     <span style={{ fontSize: '11px', fontWeight: 700, background: 'rgba(37, 99, 235, 0.25)', color: 'var(--sv-blue)', padding: '2px 8px', borderRadius: '8px' }}>Active</span>
@@ -663,7 +655,7 @@ export default function SettingsView() {
                         min="1"
                         value={gpsRatioCount}
                         onChange={(e) => markDirty(setGpsRatioCount, Math.max(1, parseInt(e.target.value, 10) || 1))}
-                        style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--bg-dark)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 700, boxSizing: 'border-box' }}
+                        style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--bg-dark)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 700, boxSizing: 'border-box' }}
                       />
                     </div>
                     <div>
@@ -675,7 +667,7 @@ export default function SettingsView() {
                         min="1"
                         value={cellularRatioCount}
                         onChange={(e) => markDirty(setCellularRatioCount, Math.max(1, parseInt(e.target.value, 10) || 1))}
-                        style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--bg-dark)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 700, boxSizing: 'border-box' }}
+                        style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--bg-dark)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 700, boxSizing: 'border-box' }}
                       />
                     </div>
                   </div>
@@ -692,7 +684,7 @@ export default function SettingsView() {
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
                   Location Update Interval
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px', background: 'var(--input-bg)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px', background: 'var(--input-bg)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                   {[
                     { val: '10 Seconds', label: '10s', badge: 'Ultra' },
                     { val: '30 Seconds', label: '30s', badge: 'Realtime' },
@@ -719,12 +711,12 @@ export default function SettingsView() {
                         }}
                         style={{
                           padding: '6px 2px',
-                          borderRadius: '6px',
-                          border: 'none',
-                          background: isPresetSelected ? 'var(--bg-glass)' : 'transparent',
-                          boxShadow: isPresetSelected ? 'inset 0 0 0 2px #2563EB' : 'none',
+                          borderRadius: '7px',
+                          border: isPresetSelected ? '1px solid rgba(37, 99, 235, 0.45)' : '1px solid transparent',
+                          background: isPresetSelected ? 'rgba(37, 99, 235, 0.14)' : 'transparent',
                           cursor: 'pointer',
-                          textAlign: 'center'
+                          textAlign: 'center',
+                          transition: 'all 0.2s ease'
                         }}
                       >
                         <div style={{ fontSize: '12px', fontWeight: 700, color: isPresetSelected ? 'var(--sv-blue)' : 'var(--text-secondary)' }}>
@@ -740,7 +732,7 @@ export default function SettingsView() {
 
                 {/* Interactive Custom Input Box (Renders when Custom Mode is Active) */}
                 {isCustomMode && (
-                  <div style={{ marginTop: '12px', padding: '12px', background: 'var(--input-bg)', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ marginTop: '12px', padding: '12px', background: 'var(--input-bg)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
                         Enter Custom Interval (Seconds)
@@ -773,7 +765,7 @@ export default function SettingsView() {
                           height: '38px',
                           padding: '0 12px',
                           borderRadius: '8px',
-                          border: '1px solid var(--border-glass)',
+                          border: '1px solid var(--border-subtle)',
                           background: 'var(--bg-dark)',
                           color: 'var(--text-primary)',
                           fontSize: '14px',
@@ -794,13 +786,17 @@ export default function SettingsView() {
               {/* Save Button */}
               <button
                 type="submit"
+                className="glass-btn"
                 disabled={savingLocation || loading}
                 style={{
+                  width: '100%',
                   height: '46px',
                   borderRadius: '12px',
-                  background: '#10B981',
+                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.92))',
                   color: '#FFFFFF',
-                  border: 'none',
+                  border: '1px solid rgba(255, 255, 255, 0.35)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
                   fontSize: '14px',
                   fontWeight: 700,
                   cursor: savingLocation ? 'not-allowed' : 'pointer',
@@ -808,7 +804,7 @@ export default function SettingsView() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                  boxShadow: '0 4px 14px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
                   marginTop: '6px'
                 }}
               >
@@ -821,7 +817,7 @@ export default function SettingsView() {
         </div>
 
         {/* RIGHT COLUMN: LEGAL COMPLIANCE */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -848,7 +844,7 @@ export default function SettingsView() {
                     height: '42px',
                     padding: '0 14px 0 38px',
                     borderRadius: '8px',
-                    border: '1px solid var(--border-glass)',
+                    border: '1px solid var(--border-subtle)',
                     fontSize: '13px',
                     background: 'var(--input-bg)',
                     color: 'var(--text-primary)',
@@ -859,7 +855,7 @@ export default function SettingsView() {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', background: 'var(--input-bg)', padding: '3px', borderRadius: '8px', border: '1px solid var(--border-glass)', gap: '2px' }}>
+                <div style={{ display: 'flex', background: 'var(--input-bg)', padding: '3px', borderRadius: '8px', border: '1px solid var(--border-subtle)', gap: '2px' }}>
                   <button
                     type="button"
                     onClick={() => setActiveFilter('ALL')}
@@ -878,8 +874,9 @@ export default function SettingsView() {
 
                 <button
                   type="button"
+                  className="glass-btn"
                   onClick={fetchAcknowledgments}
-                  style={{ padding: '6px 12px', borderRadius: '8px', background: 'var(--input-bg)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', fontWeight: 600, fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                  style={{ padding: '6px 12px', borderRadius: '8px', fontWeight: 600, fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <i className={loadingAck ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-arrows-rotate'}></i>
                   <span>Sync</span>
@@ -888,7 +885,7 @@ export default function SettingsView() {
             </div>
 
             {/* Audit Log Content Container */}
-            <div className="custom-scrollbar" style={{ maxHeight: '380px', overflowY: 'auto', borderRadius: '12px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)' }}>
+            <div className="custom-scrollbar" style={{ maxHeight: '380px', overflowY: 'auto', borderRadius: '12px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)' }}>
               {loadingAck ? (
                 <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
                   <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '22px', color: 'var(--sv-purple)', marginBottom: '8px', display: 'block' }}></i>
@@ -906,8 +903,9 @@ export default function SettingsView() {
                   </p>
                   <button
                     type="button"
+                    className="glass-btn"
                     onClick={fetchAcknowledgments}
-                    style={{ marginTop: '16px', padding: '8px 16px', borderRadius: '8px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+                    style={{ marginTop: '16px', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600 }}
                   >
                     Refresh Records
                   </button>
@@ -915,7 +913,7 @@ export default function SettingsView() {
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   {filteredAcknowledgments.map((item) => (
-                    <div key={item.id} style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <div key={item.id} style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-primary)' }}>{item.employee_name}</span>
                         <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: 'var(--sv-green)', padding: '2px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: 700 }}>
@@ -936,7 +934,7 @@ export default function SettingsView() {
         </div>
 
         {/* FOURTH COLUMN: EMAIL & SMTP DELIVERY ENGINE */}
-        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '12px', padding: '28px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="glass" style={{ background: 'var(--bg-glass)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-glass)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
           <div>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border-glass)' }}>
@@ -959,7 +957,7 @@ export default function SettingsView() {
                   placeholder="e.g. hrms.notifications@gmail.com"
                   value={smtpUser}
                   onChange={(e) => markDirty(setSmtpUser, e.target.value)}
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                 />
               </div>
 
@@ -981,11 +979,11 @@ export default function SettingsView() {
                   placeholder="16-character Google App Password"
                   value={smtpPass}
                   onChange={(e) => markDirty(setSmtpPass, e.target.value)}
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', alignItems: 'end' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
                     Display Name
@@ -995,7 +993,7 @@ export default function SettingsView() {
                     placeholder="Hydro HRMS"
                     value={smtpFromName}
                     onChange={(e) => markDirty(setSmtpFromName, e.target.value)}
-                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600, boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
@@ -1006,20 +1004,19 @@ export default function SettingsView() {
                     type="number"
                     value={smtpPort}
                     onChange={(e) => markDirty(setSmtpPort, parseInt(e.target.value, 10) || 465)}
-                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600, boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600, boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
+                className="glass-btn glass-btn-primary"
                 disabled={savingSmtp || loading}
                 style={{
+                  width: '100%',
                   height: '46px',
                   borderRadius: '12px',
-                  background: '#ea580c',
-                  color: '#FFFFFF',
-                  border: 'none',
                   fontSize: '14px',
                   fontWeight: 700,
                   cursor: savingSmtp ? 'not-allowed' : 'pointer',
@@ -1027,7 +1024,6 @@ export default function SettingsView() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                   marginTop: '4px'
                 }}
               >
@@ -1037,7 +1033,7 @@ export default function SettingsView() {
             </form>
 
             {/* Test Email Section */}
-            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px dashed var(--border-glass)' }}>
+            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px dashed var(--border-subtle)' }}>
               <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span>🧪 Send Test Verification Email</span>
               </div>
@@ -1047,19 +1043,17 @@ export default function SettingsView() {
                   placeholder="Recipient test email"
                   value={testEmailRecipient}
                   onChange={(e) => setTestEmailRecipient(e.target.value)}
-                  style={{ flex: 1, height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '13px', boxSizing: 'border-box' }}
+                  style={{ flex: 1, height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--input-bg)', color: 'var(--text-primary)', fontSize: '13px', boxSizing: 'border-box' }}
                 />
                 <button
                   type="button"
+                  className="glass-btn glass-btn-primary"
                   onClick={handleSendTestEmail}
                   disabled={sendingTestEmail || !testEmailRecipient}
                   style={{
                     padding: '0 14px',
                     height: '38px',
                     borderRadius: '8px',
-                    background: '#2563eb',
-                    color: '#ffffff',
-                    border: 'none',
                     fontSize: '12px',
                     fontWeight: 600,
                     cursor: (sendingTestEmail || !testEmailRecipient) ? 'not-allowed' : 'pointer',
@@ -1106,15 +1100,17 @@ export default function SettingsView() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <button
               type="button"
+              className="glass-btn"
               onClick={fetchSettings}
-              style={{ background: 'transparent', border: '1px solid var(--border-glass)', color: 'var(--text-muted)', padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+              style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600 }}
             >
               Discard
             </button>
             <button
               type="button"
+              className="glass-btn glass-btn-primary"
               onClick={handleSaveAttendance}
-              style={{ background: '#2563EB', border: 'none', color: '#FFFFFF', padding: '8px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 8px rgba(37,99,235,0.4)' }}
+              style={{ padding: '8px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: 700 }}
             >
               Save & Increment Version
             </button>
