@@ -77,11 +77,13 @@ body.dark-theme {
     --glass-btn-blur: blur(14px) saturate(165%);
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
+@layer base {
+  * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+  }
 }
 
 body {
@@ -108,7 +110,7 @@ body.dark-theme {
 }
 
 /* Utilities */
-.hidden { display: none !important; }
+.hidden:not(.workflow-root, .workflow-root *) { display: none !important; }
 .glass {
     background: var(--glass-bg, var(--bg-glass));
     backdrop-filter: var(--glass-blur);
@@ -120,11 +122,13 @@ body.dark-theme {
 }
 
 /* Industry-Standard Enterprise SaaS Typography (14px base) */
-h1, h2, h3 { font-weight: 600; color: var(--text-primary); }
-h1 { font-size: 1.25rem; line-height: 1.3; }
-h2 { font-size: 1.0625rem; line-height: 1.35; }
-h3 { font-size: 0.9375rem; line-height: 1.4; }
-p { font-size: 0.8125rem; line-height: 1.5; color: var(--text-secondary); }
+@layer base {
+  h1, h2, h3 { font-weight: 600; color: var(--text-primary); }
+  h1 { font-size: 1.25rem; line-height: 1.3; }
+  h2 { font-size: 1.0625rem; line-height: 1.35; }
+  h3 { font-size: 0.9375rem; line-height: 1.4; }
+  p { font-size: 0.8125rem; line-height: 1.5; color: var(--text-secondary); }
+}
 
 /* Buttons */
 .btn {

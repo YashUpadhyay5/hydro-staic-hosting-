@@ -1,0 +1,652 @@
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+@layer base {
+  .workflow-root,
+  .workflow-root *,
+  .workflow-root ::after,
+  .workflow-root ::before,
+  .workflow-root ::backdrop,
+  .workflow-root ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  .workflow-root {
+    font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    background: transparent;
+    color: var(--text-primary, #0f172a);
+    min-height: 100vh;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .workflow-root h1,
+  .workflow-root h2,
+  .workflow-root h3,
+  .workflow-root h4,
+  .workflow-root h5,
+  .workflow-root h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .workflow-root a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  .workflow-root ol,
+  .workflow-root ul,
+  .workflow-root menu {
+    list-style: none;
+  }
+
+  .workflow-root table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  .workflow-root hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  .workflow-root button,
+  .workflow-root input,
+  .workflow-root select,
+  .workflow-root optgroup,
+  .workflow-root textarea,
+  .workflow-root ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+
+  .workflow-root button,
+  .workflow-root input:where([type='button'], [type='reset'], [type='submit']),
+  .workflow-root ::file-selector-button {
+    appearance: button;
+  }
+
+  .workflow-root textarea {
+    resize: vertical;
+  }
+
+  .workflow-root ::placeholder {
+    opacity: 1;
+    color: color-mix(in oklab, currentcolor 50%, transparent);
+  }
+
+  .workflow-root [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   HYDRO THEME & GLASSMORPHISM HARMONIZATION FOR WORKFLOW MODULE
+   ============================================================================ */
+
+/* Frosted glass sidebar matching Core HRMS / Operations / Organization */
+.wf-sidebar {
+  width: 230px;
+  margin: 8px 0 8px 8px;
+  display: none;
+  flex-direction: column;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.58));
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.82));
+  border-radius: 12px;
+  box-shadow: var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 2px 8px rgba(15, 23, 42, 0.06)), 0 8px 32px rgba(15, 23, 42, 0.08);
+  position: sticky;
+  top: 8px;
+  height: calc(100vh - 16px);
+  overflow: visible;
+  z-index: 50;
+  flex-shrink: 0;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+@media (min-width: 769px) {
+  .wf-sidebar {
+    display: flex;
+  }
+}
+
+.wf-sidebar.collapsed {
+  width: 60px;
+}
+
+.wf-sidebar.collapsed:hover,
+.wf-sidebar.collapsed.hover-expanded {
+  width: 250px;
+  z-index: 90;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+.wf-collapse-btn {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--glass-bg-elevated, rgba(255, 255, 255, 0.88));
+  backdrop-filter: var(--glass-btn-blur, blur(14px));
+  -webkit-backdrop-filter: var(--glass-btn-blur, blur(14px));
+  border: 1px solid var(--glass-border, #e2e8f0);
+  color: var(--text-secondary, #475569);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--glass-highlight), 0 4px 12px rgba(15, 23, 42, 0.14);
+  z-index: 100;
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.wf-collapse-btn:hover {
+  transform: translateY(-50%) scale(1.1);
+  color: var(--accent-primary, #2563eb);
+  border-color: rgba(37, 99, 235, 0.4);
+}
+
+body.dark-theme .wf-collapse-btn {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-theme .wf-collapse-btn:hover {
+  color: #60a5fa;
+  border-color: #3b82f6;
+}
+
+.wf-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--text-secondary, #475569);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  outline: none;
+  white-space: nowrap;
+}
+
+.wf-nav-item:hover {
+  background: var(--glass-btn-bg, rgba(255, 255, 255, 0.56));
+  backdrop-filter: var(--glass-btn-blur, blur(14px) saturate(165%));
+  -webkit-backdrop-filter: var(--glass-btn-blur, blur(14px) saturate(165%));
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.8));
+  box-shadow: var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.06));
+  color: var(--text-primary, #0f172a);
+}
+
+.wf-nav-item:hover .wf-nav-icon {
+  color: var(--accent-primary, #2563eb);
+}
+
+.wf-nav-item.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%), rgba(37, 99, 235, 0.85);
+  backdrop-filter: var(--glass-btn-blur, blur(14px) saturate(165%));
+  -webkit-backdrop-filter: var(--glass-btn-blur, blur(14px) saturate(165%));
+  color: #ffffff;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 4px 14px rgba(37, 99, 235, 0.26);
+}
+
+.wf-nav-item.active .wf-nav-icon {
+  color: #ffffff;
+}
+
+.wf-nav-item.active:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 48%), rgba(29, 78, 216, 0.9);
+  color: #ffffff;
+}
+
+body.dark-theme .wf-nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+body.dark-theme .wf-nav-item.active {
+  background: rgba(96, 165, 250, 0.14);
+  color: #60a5fa;
+  border: 1.5px solid rgba(96, 165, 250, 0.3);
+  box-shadow: none;
+}
+
+body.dark-theme .wf-nav-item.active .wf-nav-icon {
+  color: #60a5fa;
+}
+
+/* Mobile-only top header bar (matches HRMS .top-header desktop hide rule) */
+.wf-top-header {
+  margin: 8px 12px 0 12px;
+  border-radius: 12px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.58));
+  backdrop-filter: var(--glass-blur, blur(16px) saturate(165%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(16px) saturate(165%));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.82));
+  box-shadow: var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 2px 8px rgba(15, 23, 42, 0.06));
+}
+
+@media (min-width: 769px) {
+  .wf-top-header {
+    display: none !important;
+  }
+}
+
+/* Main workspace canvas matches Core HRMS / Operations full-screen flow */
+.wf-main-canvas {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  flex: 1 1 0%;
+  padding: 12px;
+}
+
+@media (min-width: 769px) {
+  .wf-main-canvas {
+    padding: 12px 18px 16px 14px;
+  }
+}
+
+/* Page headers & KPI cards matching OperationsDashboardView */
+.wf-page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary, #0f172a);
+  letter-spacing: -0.2px;
+  line-height: 1.25;
+}
+
+.wf-page-subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted, #64748b);
+  line-height: 1.4;
+}
+
+.wf-kpi-card {
+  width: 100%;
+  min-height: 78px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border-radius: 12px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.58));
+  backdrop-filter: var(--glass-blur, blur(16px) saturate(165%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(16px) saturate(165%));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.82));
+  box-shadow: var(--glass-highlight), var(--card-shadow, 0 1px 4px rgba(15, 23, 42, 0.04));
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.wf-kpi-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(37, 99, 235, 0.32);
+  box-shadow: var(--glass-highlight), var(--card-shadow-hover, 0 4px 16px rgba(37, 99, 235, 0.1));
+}
+
+.wf-kpi-card.is-active {
+  border-color: var(--accent-primary, #2563eb);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18), var(--card-shadow-hover, 0 4px 16px rgba(37, 99, 235, 0.12));
+}
+
+.wf-kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wf-kpi-label {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  color: var(--text-muted, #64748b);
+}
+
+.wf-kpi-value {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+  color: var(--text-primary, #0f172a);
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-kpi-subtext {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--text-secondary, #475569);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Segmented frosted pill tracks matching Operations filter tabs */
+.wf-pill-track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--glass-btn-bg, rgba(255, 255, 255, 0.48));
+  backdrop-filter: var(--glass-btn-blur, blur(14px) saturate(165%));
+  -webkit-backdrop-filter: var(--glass-btn-blur, blur(14px) saturate(165%));
+  border: 1px solid var(--border-subtle, rgba(203, 213, 225, 0.72));
+  box-shadow: var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.9));
+}
+
+.wf-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #475569);
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.wf-pill-btn:hover {
+  color: var(--text-primary, #0f172a);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.wf-pill-btn.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, rgba(37, 99, 235, 0.88), rgba(29, 78, 216, 0.94));
+  border-color: rgba(255, 255, 255, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 3px 10px rgba(37, 99, 235, 0.25);
+  color: #ffffff;
+}
+
+body.dark-theme .wf-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+}
+
+.wf-pill-count {
+  margin-left: 3px;
+  border-radius: 9999px;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--text-secondary, #475569);
+}
+
+.wf-pill-count.active {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* Harmonize all Workflow white cards/panels/modals with Hydro's frosted glass look */
+.workflow-root :where(section, header, aside, div.rounded-xl, div.rounded-2xl).bg-white:not(.wf-chat-bubble):not(.wf-solid-surface) {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.62));
+  backdrop-filter: var(--glass-blur, blur(16px) saturate(165%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(16px) saturate(165%));
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.82));
+  box-shadow: var(--glass-highlight), var(--card-shadow, 0 1px 4px rgba(15, 23, 42, 0.04));
+}
+
+/* Table divider & header dark-mode support */
+body.dark-theme .workflow-root .divide-slate-200 > :not(:last-child),
+body.dark-theme .workflow-root .divide-slate-100 > :not(:last-child) {
+  border-color: var(--border-subtle, rgba(148, 163, 184, 0.18));
+}
+
+body.dark-theme .workflow-root tbody.bg-white,
+body.dark-theme .workflow-root thead.bg-slate-50 {
+  background-color: transparent;
+}
+
+body.dark-theme .workflow-root .wf-kpi-card {
+  background: var(--bg-glass);
+  border-color: var(--border-glass);
+}
+
+body.dark-theme .workflow-root .wf-kpi-card.is-active {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22);
+}
+
+@layer components {
+  .wf-chat-stream-bg {
+    background-color: rgba(248, 250, 252, 0.72);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  body.dark-theme .workflow-root .wf-chat-stream-bg {
+    background-color: rgba(15, 23, 42, 0.45);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .wf-chat-bubble {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .wf-chat-bubble-own {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.94), rgba(29, 78, 216, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
+    color: #ffffff;
+  }
+
+  body.dark-theme .workflow-root .wf-chat-bubble-own {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(29, 78, 216, 0.92));
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.45);
+    color: #ffffff;
+  }
+
+  body.dark-theme .workflow-root .wf-chat-bubble.bg-white {
+    background-color: rgba(30, 41, 59, 0.92);
+    border-color: rgba(71, 85, 105, 0.7);
+  }
+
+  .wf-chat-system-pill {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(226, 232, 240, 0.95);
+    color: #475569;
+  }
+
+  .wf-chat-req-own {
+    background: rgba(239, 246, 255, 0.94);
+    border-color: rgba(147, 197, 253, 0.85);
+  }
+
+  .wf-chat-req-other {
+    background: rgba(255, 251, 235, 0.94);
+    border-color: rgba(252, 211, 77, 0.85);
+  }
+
+  body.dark-theme .workflow-root .wf-chat-system-pill {
+    background: rgba(30, 41, 59, 0.84);
+    border-color: rgba(51, 65, 85, 0.9);
+    color: var(--text-secondary, #cbd5e1);
+  }
+
+  body.dark-theme .workflow-root .wf-chat-req-own {
+    background: rgba(30, 58, 138, 0.32);
+    border-color: rgba(96, 165, 250, 0.4);
+  }
+
+  body.dark-theme .workflow-root .wf-chat-req-other {
+    background: rgba(120, 53, 15, 0.28);
+    border-color: rgba(251, 191, 36, 0.36);
+  }
+}
+
+/* Prevent external module stylesheets (e.g. HrmsModule global `p` color) from overriding own blue chat bubble text */
+.workflow-root .wf-chat-bubble-own,
+.workflow-root .wf-chat-bubble-own p:not(.text-blue-100):not([class*="text-rose-"]):not([class*="text-emerald-"]):not([class*="text-amber-"]) {
+  color: #ffffff;
+}
+
+body.dark-theme .workflow-root .bg-emerald-50\/70,
+body.dark-theme .workflow-root .bg-amber-50\/70,
+body.dark-theme .workflow-root .bg-amber-50\/75,
+body.dark-theme .workflow-root .bg-amber-50\/85,
+body.dark-theme .workflow-root .bg-amber-50\/90,
+body.dark-theme .workflow-root .bg-amber-50\/50,
+body.dark-theme .workflow-root .bg-blue-50\/55,
+body.dark-theme .workflow-root .bg-blue-50\/60,
+body.dark-theme .workflow-root .bg-blue-50\/85,
+body.dark-theme .workflow-root .bg-rose-50\/75 {
+  background-color: rgba(30, 41, 59, 0.72);
+}
+
+body.dark-theme .workflow-root .bg-white\/90,
+body.dark-theme .workflow-root .bg-white\/95,
+body.dark-theme .workflow-root .bg-white\/85,
+body.dark-theme .workflow-root .bg-white\/80,
+body.dark-theme .workflow-root .bg-white\/70 {
+  background-color: rgba(15, 23, 42, 0.84);
+}
+
+/* Harmonize form controls across Light and Dark themes */
+.workflow-root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.workflow-root select,
+.workflow-root textarea {
+  background-color: var(--input-bg, #f8fafc);
+  border-color: var(--border-subtle, rgba(203, 213, 225, 0.72));
+  color: var(--text-primary, #0f172a);
+}
+
+.workflow-root input:focus,
+.workflow-root select:focus,
+.workflow-root textarea:focus {
+  border-color: var(--primary-color, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* Map Workflow primary buttons (slate-800 / slate-900 / indigo-600) to Hydro brand blue glass */
+.workflow-root :where(button, a).bg-slate-800,
+.workflow-root :where(button, a).bg-slate-900,
+.workflow-root :where(button, a).bg-indigo-600 {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, rgba(37, 99, 235, 0.86), rgba(29, 78, 216, 0.92));
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 4px 14px rgba(37, 99, 235, 0.25);
+  backdrop-filter: var(--glass-btn-blur, blur(14px));
+  -webkit-backdrop-filter: var(--glass-btn-blur, blur(14px));
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.workflow-root :where(button, a).bg-slate-800:hover,
+.workflow-root :where(button, a).bg-slate-900:hover,
+.workflow-root :where(button, a).bg-indigo-600:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, rgba(29, 78, 216, 0.94), rgba(30, 64, 175, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 6px 18px rgba(37, 99, 235, 0.34);
+}
+
+/* Secondary white outline buttons get frosted glass */
+.workflow-root button.bg-white,
+.workflow-root a.bg-white {
+  background: var(--glass-btn-bg, rgba(255, 255, 255, 0.56));
+  backdrop-filter: var(--glass-btn-blur, blur(14px));
+  -webkit-backdrop-filter: var(--glass-btn-blur, blur(14px));
+  border-color: var(--border-subtle, rgba(203, 213, 225, 0.72));
+  color: var(--text-primary, #0f172a);
+}
+
+.workflow-root button.bg-white:hover,
+.workflow-root a.bg-white:hover {
+  background: var(--glass-btn-hover, rgba(255, 255, 255, 0.85));
+}
+
+/* Harmonize borders across light and dark modes */
+.workflow-root .border-slate-200,
+.workflow-root .border-slate-200\/90,
+.workflow-root .border-slate-300,
+.workflow-root .border-slate-100 {
+  border-color: var(--border-subtle, rgba(203, 213, 225, 0.72));
+}
+
+.workflow-root .text-indigo-600,
+.workflow-root .text-indigo-700 {
+  color: var(--accent-primary, #2563eb);
+}
+
+/* Full Dark Mode Harmony when Hydro dark theme is toggled */
+body.dark-theme .workflow-root {
+  color: var(--text-primary, #f8fafc);
+}
+
+body.dark-theme .workflow-root .bg-slate-50,
+body.dark-theme .workflow-root .bg-slate-50\/70,
+body.dark-theme .workflow-root .bg-slate-50\/40,
+body.dark-theme .workflow-root .bg-slate-100,
+body.dark-theme .workflow-root .bg-slate-100\/75 {
+  background-color: var(--bg-tertiary, #172033);
+}
+
+body.dark-theme .workflow-root .text-slate-900,
+body.dark-theme .workflow-root .text-slate-800 {
+  color: var(--text-primary, #f8fafc);
+}
+
+body.dark-theme .workflow-root .text-slate-700,
+body.dark-theme .workflow-root .text-slate-600 {
+  color: var(--text-secondary, #cbd5e1);
+}
+
+body.dark-theme .workflow-root .text-slate-500,
+body.dark-theme .workflow-root .text-slate-400 {
+  color: var(--text-muted, #94a3b8);
+}
+
+body.dark-theme .workflow-root .hover\:bg-slate-50:hover,
+body.dark-theme .workflow-root .hover\:bg-slate-100:hover {
+  background-color: var(--hover-bg, #1e293b);
+}

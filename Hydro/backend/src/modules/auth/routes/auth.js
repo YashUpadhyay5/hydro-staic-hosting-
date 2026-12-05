@@ -3,7 +3,7 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const Employee = require('../../../shared/models/Employee');
 const { calculateEarnedLeaves } = require('../../../core/utils/leaveCalculator');
-const { comparePassword, hashPassword, validatePasswordStrength } = require('../services/authService');
+const { comparePassword, hashPassword, validatePasswordStrength, findEmployeeForLogin } = require('../services/authService');
 const { loginRateLimiter } = require('../../../core/middleware/rateLimiter');
 const verifyToken = require('../../../core/middleware/verifyToken');
 const crypto = require('crypto');
@@ -21,53 +21,30 @@ function maskEmail(email) {
 // POST /api/auth/login (With Rate Limiter & bcrypt validation)
 router.post('/login', loginRateLimiter, async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required.' });
+    const rawIdentifier = String(req.body.email ?? req.body.identifier ?? '').trim();
+    const { password } = req.body;
+    if (!rawIdentifier || !password) {
+      return res.status(400).json({ error: 'Email or phone number and password are required.' });
     }
 
-    const cleanEmail = String(email).trim().toLowerCase();
-    const user = await Employee.findOne({ where: { email: cleanEmail } });
+    const user = await findEmployeeForLogin(Employee, rawIdentifier, Op);
 
     if (!user) {
       if (req.recordFailedAttempt) req.recordFailedAttempt();
-      return res.status(401).json({ error: 'Invalid email or password.' });
+      return res.status(401).json({ error: 'Invalid credentials or password.' });
     }
 
     const isMatch = await comparePassword(password, user.password);
     if (!isMatch) {
       if (req.recordFailedAttempt) req.recordFailedAttempt();
-      return res.status(401).json({ error: 'Invalid email or password.' });
+      return res.status(401).json({ error: 'Invalid credentials or password.' });
     }
 
     if (user.status === 'PAST') {
       return res.status(403).json({ error: 'Your account has been deactivated. Access denied.' });
     }
 
-    // Automatically detect if request originates from Mobile App (Expo, React Native, OkHttp, CFNetwork, Android, iOS)
-    const userAgent = String(req.headers['user-agent'] || '').toLowerCase();
-    const clientHeader = String(req.headers['x-client-type'] || req.headers['x-platform'] || '').toLowerCase();
-
-    const isMobileAppRequest = 
-      clientHeader === 'mobile' ||
-      userAgent.includes('expo') ||
-      userAgent.includes('reactnative') ||
-      userAgent.includes('okhttp') ||
-      userAgent.includes('cfnetwork') ||
-      userAgent.includes('dart') ||
-      userAgent.includes('android') ||
-      userAgent.includes('iphone') ||
-      userAgent.includes('mobile') ||
-      req.body.isMobileAppRequest === true ||
-      req.body.clientType === 'mobile';
-
-    // Block Mobile App Only (EMPLOYEE) accounts ONLY from web dashboard login
-    const userRole = String(user.role || '').toUpperCase();
-    if (userRole === 'EMPLOYEE' && !isMobileAppRequest) {
-      return res.status(403).json({ 
-        error: 'Mobile app accounts (EMPLOYEE) are not permitted to log in to the web management dashboard. Please use the Hydro Mobile Application.' 
-      });
-    }
+    // Mobile/field EMPLOYEE accounts are permitted on web login as well (Workflow-only module access is enforced in the platform).
 
     // Reset rate limiter on successful authentication
     if (req.clearFailedAttempts) req.clearFailedAttempts();

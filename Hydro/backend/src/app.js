@@ -316,6 +316,9 @@ const registerRoutes = (prefix) => {
     });
 };
 
+const chatController = require('./modules/chat/controllers/chatController');
+app.post('/api/internal/chat-dispatch', chatController.dispatchInternalMessages);
+
 registerRoutes('/api');
 registerRoutes('/api/v1');
 

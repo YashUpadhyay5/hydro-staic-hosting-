@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { modulesConfig } from '../src/core/config/modules.js';
+import { getAllowedModulesForRole, modulesConfig } from '../src/core/config/modules.js';
 import {
   HRMS_MODULES,
   filterSidebarItemForRole,
@@ -13,7 +13,7 @@ import {
   getTitleForView,
 } from '../src/modules/hrms/moduleScopes.js';
 
-test('Platform Hub exposes compact entries for Core HRMS, Operations, Organization, and Invoice Extractor', () => {
+test('Platform Hub exposes compact entries for Core HRMS, Operations, Organization, Invoice Extractor, and Workflow', () => {
   assert.deepEqual(
     modulesConfig.map(m => ({ id: m.id, name: m.name, path: m.path })),
     [
@@ -21,6 +21,7 @@ test('Platform Hub exposes compact entries for Core HRMS, Operations, Organizati
       { id: 'operations', name: 'Operations', path: '/operations' },
       { id: 'organization', name: 'Organization', path: '/organization' },
       { id: 'invoice', name: 'Invoice Extractor', path: '/invoice' },
+      { id: 'workflow', name: 'Workflow', path: '/workflow' },
     ]
   );
 
@@ -113,4 +114,14 @@ test('role restrictions still hide payroll, documents, and settings for restrict
   assert.equal(filterSidebarItemForRole({ id: 'expenses-view' }, trackingMgr), true);
   assert.equal(filterSidebarItemForRole({ id: 'settings-view' }, trackingMgr), false);
   assert.equal(filterSidebarItemForRole({ id: 'media-view' }, trackingMgr), true);
+});
+
+test('mobile/field EMPLOYEE users only receive access to the workflow module', () => {
+  const empModules = getAllowedModulesForRole('EMPLOYEE').map((m) => m.id);
+  const empLowerModules = getAllowedModulesForRole('employee').map((m) => m.id);
+  const adminModules = getAllowedModulesForRole('ADMIN').map((m) => m.id);
+
+  assert.deepEqual(empModules, ['workflow']);
+  assert.deepEqual(empLowerModules, ['workflow']);
+  assert.deepEqual(adminModules, ['core-hrms', 'operations', 'organization', 'invoice', 'workflow']);
 });

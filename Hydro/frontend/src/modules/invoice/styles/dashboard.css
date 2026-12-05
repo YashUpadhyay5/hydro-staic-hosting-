@@ -1037,7 +1037,7 @@ body.invoice-body {
    MULTI-PAGE SHELL LAYOUT
    ========================================== */
 
-body {
+body:has(.app-shell) {
   overflow: hidden;
 }
 

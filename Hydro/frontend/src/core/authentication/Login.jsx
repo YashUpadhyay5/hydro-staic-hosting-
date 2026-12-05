@@ -15,6 +15,8 @@ export default function Login() {
     React.useEffect(() => {
         localStorage.removeItem('adminUser');
         localStorage.removeItem('adminToken');
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
     }, []);
 
     const handleSubmit = async (e) => {
@@ -105,10 +107,10 @@ export default function Login() {
 
                 {/* Login Form */}
                 <form onSubmit={handleSubmit} autoComplete="off">
-                    {/* Email Input */}
+                    {/* Email or Mobile Number Input */}
                     <div style={{ marginBottom: '18px' }}>
                         <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#334155', marginBottom: '7px' }}>
-                            Email Address
+                            Email or Mobile Number
                         </label>
                         <div style={{ position: 'relative' }}>
                             <span style={{
@@ -123,8 +125,9 @@ export default function Login() {
                                 <i className="fa-regular fa-envelope"></i>
                             </span>
                             <input 
-                                type="email" 
-                                placeholder="name@company.com" 
+                                type="text" 
+                                inputMode="email"
+                                placeholder="name@company.com or mobile number" 
                                 required
                                 autoComplete="username"
                                 value={email}

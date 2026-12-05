@@ -1,4 +1,16 @@
-const HRMS_ROLES = ["ADMIN", "HR", "MANAGER", "EMPLOYEE", "TRACKING_MANAGER", "FIELD_INVOICE_MANAGER"];
+const MANAGEMENT_ROLES = ["ADMIN", "HR", "MANAGER", "TRACKING_MANAGER", "FIELD_INVOICE_MANAGER"];
+const WORKFLOW_ROLES = [...MANAGEMENT_ROLES, "EMPLOYEE"];
+
+export function getAllowedModulesForRole(role) {
+  const normalizedRole = String(role || "").trim().toUpperCase();
+  if (!normalizedRole) return [];
+  if (normalizedRole === "ADMIN" || normalizedRole === "SUPER_ADMIN") {
+    return modulesConfig;
+  }
+  return modulesConfig.filter((mod) =>
+    mod.roles.some((allowed) => allowed.toUpperCase() === normalizedRole)
+  );
+}
 
 export const modulesConfig = [
   {
@@ -11,7 +23,7 @@ export const modulesConfig = [
     shadow: "0 2px 8px rgba(37, 99, 235, 0.2)",
     accent: "#2563EB",
     path: "/core-hrms",
-    roles: HRMS_ROLES
+    roles: MANAGEMENT_ROLES
   },
   {
     id: "operations",
@@ -23,7 +35,7 @@ export const modulesConfig = [
     shadow: "0 2px 8px rgba(2, 132, 199, 0.2)",
     accent: "#0284C7",
     path: "/operations",
-    roles: HRMS_ROLES
+    roles: MANAGEMENT_ROLES
   },
   {
     id: "organization",
@@ -35,7 +47,7 @@ export const modulesConfig = [
     shadow: "0 2px 8px rgba(124, 58, 237, 0.2)",
     accent: "#7C3AED",
     path: "/organization",
-    roles: HRMS_ROLES
+    roles: MANAGEMENT_ROLES
   },
   {
     id: "invoice",
@@ -48,5 +60,17 @@ export const modulesConfig = [
     accent: "#0D9488",
     path: "/invoice",
     roles: ["ADMIN", "FINANCE", "FIELD_INVOICE_MANAGER"]
+  },
+  {
+    id: "workflow",
+    name: "Workflow",
+    badge: "WORKFLOW",
+    description: "Tasks, milestones, requirements, document comparison & team chat.",
+    faIcon: "fa-diagram-project",
+    gradient: "#4F46E5",
+    shadow: "0 2px 8px rgba(79, 70, 229, 0.22)",
+    accent: "#4F46E5",
+    path: "/workflow",
+    roles: WORKFLOW_ROLES
   }
 ];

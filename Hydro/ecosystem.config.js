@@ -48,6 +48,18 @@ module.exports = {
       interpreter: 'none',
       autorestart: true,
       max_restarts: 10
+    },
+    {
+      name: 'hydro-workflow-backend',
+      script: 'src/server.js',
+      cwd: 'D:/hydro-copy/Hydro/workflow-backend',
+      instances: 1,
+      exec_mode: 'fork',
+      max_memory_restart: '1G',
+      env: {
+        NODE_ENV: 'production',
+        BACKEND_PORT: 4000
+      }
     }
   ]
 };

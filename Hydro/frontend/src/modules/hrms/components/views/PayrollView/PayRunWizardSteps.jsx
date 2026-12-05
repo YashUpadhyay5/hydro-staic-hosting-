@@ -2547,7 +2547,7 @@ export default function PayRunWizardSteps({
                       <option value="TDS">TDS Tax Override</option>
                       <option value="EPF">EPF Override</option>
                       <option value="ESI">ESI Override</option>
-                      <option value="LWP">LWP Override</option>
+                      <option value="LWP">LWF Override</option>
                       <option value="PT">PT Override</option>
                       <option value="OTHER">Other</option>
                     </select>

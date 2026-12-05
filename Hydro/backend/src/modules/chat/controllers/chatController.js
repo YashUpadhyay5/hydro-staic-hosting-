@@ -1,5 +1,7 @@
 const { Op } = require('sequelize');
 const { Employee, Chat, ChatMember, Message, Attachment, ReadReceipt, PinnedChat, ArchivedChat } = require('../../../shared/models');
+const NotificationService = require('../../hrms/notification/services/NotificationService');
+const { getIO } = require('../../../sockets/socketGateway');
 const path = require('path');
 const fs = require('fs');
 
@@ -341,6 +343,137 @@ exports.toggleArchiveChat = async (req, res) => {
       return res.json({ success: true, isArchived: true });
     }
   } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+// 10. Internal Dispatch Bridge (called by workflow-backend when dashboard sends messages)
+exports.dispatchInternalMessages = async (req, res) => {
+  try {
+    const expectedSecret = process.env.INTERNAL_API_SECRET || process.env.JWT_SECRET || 'super_secret_hrms_token_key_2026';
+    const providedSecret = req.headers['x-internal-key'];
+    if (!providedSecret || String(providedSecret) !== String(expectedSecret)) {
+      return res.status(403).json({ success: false, error: 'Forbidden: invalid internal key' });
+    }
+
+    const dispatches = Array.isArray(req.body?.dispatches) ? req.body.dispatches : [];
+    if (dispatches.length === 0) {
+      return res.json({ success: true, dispatched: 0, results: [] });
+    }
+
+    const io = getIO() || req.app?.get('io');
+    const results = [];
+
+    for (const item of dispatches) {
+      if (!item?.chatId || !item?.messageId || !item?.recipientId || !item?.senderId) continue;
+
+      try {
+        const recipientLookup = String(item.recipientId).trim();
+        const targetEmp = await Employee.findOne({
+          where: {
+            [Op.or]: [
+              { id: recipientLookup },
+              { empCode: recipientLookup },
+            ],
+          },
+          attributes: ['id', 'empCode', 'name'],
+        });
+
+        const resolvedRecipientId = targetEmp ? String(targetEmp.id) : recipientLookup;
+        const roomIds = Array.from(new Set([
+          recipientLookup,
+          resolvedRecipientId,
+          targetEmp?.empCode ? String(targetEmp.empCode) : null,
+        ].filter(Boolean)));
+
+        const createdIso = item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString();
+        const savedAttachments = Array.isArray(item.attachments) ? item.attachments : [];
+        const fullMsg = {
+          id: String(item.messageId),
+          chatId: String(item.chatId),
+          senderId: String(item.senderId),
+          content: item.content || '',
+          type: item.type || 'TEXT',
+          parentMessageId: item.parentMessageId || null,
+          status: 'SENT',
+          attachments: savedAttachments,
+          createdAt: createdIso,
+          updatedAt: createdIso,
+        };
+
+        if (io && roomIds.length > 0) {
+          let receiveBroadcast = io.to(`chat:${item.chatId}`);
+          for (const rId of roomIds) {
+            receiveBroadcast = receiveBroadcast.to(`user:${rId}`);
+          }
+          receiveBroadcast.emit('receive_message', fullMsg);
+
+          for (const rId of roomIds) {
+            io.to(`user:${rId}`).emit('new_message_notification', {
+              chatId: String(item.chatId),
+              message: fullMsg,
+            });
+          }
+        }
+
+        const firstAtt = savedAttachments[0];
+        let notifBody = String(item.notifBody || item.content || '').trim();
+        if (!notifBody) {
+          if (fullMsg.type === 'IMAGE' || firstAtt?.fileType === 'IMAGE') {
+            notifBody = '📷 Photo';
+          } else if (firstAtt) {
+            notifBody = `📄 ${firstAtt.fileName || 'File'}`;
+          } else {
+            notifBody = 'Sent a message';
+          }
+        }
+
+        const pushTitle = String(item.pushTitle || item.senderName || 'Team Member');
+        const chatPayload = {
+          type: 'CHAT',
+          click_action: 'FLUTTER_NOTIFICATION_CLICK',
+          chatId: String(item.chatId),
+          senderId: String(item.senderId),
+          senderName: pushTitle,
+          message: String(notifBody),
+          channelType: String(item.channelType || 'direct'),
+          ...(item.channelName ? { channelName: String(item.channelName) } : {}),
+          timestamp: createdIso,
+        };
+
+        const notifRes = await NotificationService.sendToEmployee(
+          resolvedRecipientId,
+          pushTitle,
+          notifBody,
+          chatPayload,
+          String(item.senderId)
+        );
+
+        results.push({
+          recipientId: resolvedRecipientId,
+          chatId: String(item.chatId),
+          messageId: String(item.messageId),
+          success: Boolean(notifRes?.success),
+          notificationId: notifRes?.notificationId || null,
+        });
+      } catch (itemErr) {
+        console.warn('[Chat Internal Dispatch Item Error]', item?.recipientId, itemErr?.message);
+        results.push({
+          recipientId: String(item.recipientId),
+          chatId: String(item.chatId),
+          success: false,
+          error: itemErr?.message || 'Dispatch failed',
+        });
+      }
+    }
+
+    return res.json({
+      success: true,
+      dispatched: results.length,
+      results,
+    });
+  } catch (error) {
+    console.error('Error in dispatchInternalMessages:', error);
     return res.status(500).json({ success: false, error: error.message });
   }
 };

@@ -4964,31 +4964,32 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
             {!viewingEmployee && !showAddForm && (
             <>
             {/* Unified Enterprise Single-Row Toolbar (Keka & Zoho People Benchmark) */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', padding: '6px 12px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)', margin: '0 0 10px 0' }}>
+            <div className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', padding: '10px 14px', borderRadius: '12px', boxShadow: 'var(--shadow-sm), var(--glass-highlight)', margin: '0 0 14px 0' }}>
                 {/* Left: Status Filter Pills */}
-                <div style={{ display: 'flex', background: 'var(--input-bg)', padding: '3px', borderRadius: '8px', gap: '3px', border: '1px solid var(--border-glass)' }}>
+                <div style={{ display: 'inline-flex', background: 'var(--glass-btn-bg)', padding: '4px', borderRadius: '9999px', gap: '4px', border: '1px solid var(--border-subtle)', boxShadow: 'var(--glass-highlight)' }}>
                     <button
                         type="button"
+                        className={activeStatusTab === 'ACTIVE' ? 'glass-btn-primary' : ''}
                         onClick={() => setActiveStatusTab('ACTIVE')}
                         style={{
-                            padding: '4px 12px',
-                            height: '30px',
-                            border: activeStatusTab === 'ACTIVE' ? '1px solid var(--border-glass)' : 'none',
-                            borderRadius: '6px',
-                            background: activeStatusTab === 'ACTIVE' ? 'var(--bg-glass)' : 'transparent',
-                            color: activeStatusTab === 'ACTIVE' ? 'var(--accent-primary)' : 'var(--text-muted)',
-                            fontWeight: activeStatusTab === 'ACTIVE' ? 700 : 500,
-                            fontSize: '0.78rem',
+                            padding: '0 14px',
+                            height: '32px',
+                            border: activeStatusTab === 'ACTIVE' ? undefined : '1px solid transparent',
+                            borderRadius: '9999px',
+                            background: activeStatusTab === 'ACTIVE' ? undefined : 'transparent',
+                            color: activeStatusTab === 'ACTIVE' ? '#ffffff' : 'var(--text-secondary)',
+                            fontWeight: 600,
+                            fontSize: '0.8rem',
                             cursor: 'pointer',
-                            boxShadow: activeStatusTab === 'ACTIVE' ? 'var(--shadow-sm)' : 'none',
                             transition: 'all 0.15s ease',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '6px'
+                            gap: '7px'
                         }}
                     >
-                        <span>🟢 Active</span>
-                        <span style={{ fontSize: '0.7rem', background: activeStatusTab === 'ACTIVE' ? 'var(--accent-light)' : 'rgba(255,255,255,0.06)', color: activeStatusTab === 'ACTIVE' ? 'var(--accent-primary)' : 'var(--text-muted)', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 }}>
+                        <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 0 2px rgba(34, 197, 94, 0.25)' }}></span>
+                        <span>Active</span>
+                        <span style={{ fontSize: '0.72rem', background: activeStatusTab === 'ACTIVE' ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.16)', color: activeStatusTab === 'ACTIVE' ? '#ffffff' : 'var(--text-secondary)', padding: '1px 7px', borderRadius: '9999px', fontWeight: 700 }}>
                             {employees.filter(e => (e.status || 'ACTIVE') === 'ACTIVE').length}
                         </span>
                     </button>
@@ -4996,33 +4997,33 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         type="button"
                         onClick={() => setActiveStatusTab('PAST')}
                         style={{
-                            padding: '4px 12px',
-                            height: '30px',
-                            border: activeStatusTab === 'PAST' ? '1px solid var(--border-glass)' : 'none',
-                            borderRadius: '6px',
-                            background: activeStatusTab === 'PAST' ? 'var(--bg-glass)' : 'transparent',
-                            color: activeStatusTab === 'PAST' ? '#f87171' : 'var(--text-muted)',
-                            fontWeight: activeStatusTab === 'PAST' ? 700 : 500,
-                            fontSize: '0.78rem',
+                            padding: '0 14px',
+                            height: '32px',
+                            border: activeStatusTab === 'PAST' ? '1px solid rgba(239, 68, 68, 0.35)' : '1px solid transparent',
+                            borderRadius: '9999px',
+                            background: activeStatusTab === 'PAST' ? 'rgba(239, 68, 68, 0.14)' : 'transparent',
+                            color: activeStatusTab === 'PAST' ? '#dc2626' : 'var(--text-secondary)',
+                            fontWeight: 600,
+                            fontSize: '0.8rem',
                             cursor: 'pointer',
-                            boxShadow: activeStatusTab === 'PAST' ? 'var(--shadow-sm)' : 'none',
                             transition: 'all 0.15s ease',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '6px'
+                            gap: '7px'
                         }}
                     >
-                        <span>⚫ Past / Inactive</span>
-                        <span style={{ fontSize: '0.7rem', background: activeStatusTab === 'PAST' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255,255,255,0.06)', color: activeStatusTab === 'PAST' ? '#f87171' : 'var(--text-muted)', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 }}>
+                        <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: activeStatusTab === 'PAST' ? '#ef4444' : '#64748b' }}></span>
+                        <span>Past / Inactive</span>
+                        <span style={{ fontSize: '0.72rem', background: activeStatusTab === 'PAST' ? 'rgba(239, 68, 68, 0.16)' : 'rgba(148,163,184,0.16)', color: activeStatusTab === 'PAST' ? '#dc2626' : 'var(--text-secondary)', padding: '1px 7px', borderRadius: '9999px', fontWeight: 700 }}>
                             {employees.filter(e => e.status === 'PAST').length}
                         </span>
                     </button>
                 </div>
 
                 {/* Right: Search + Role Filter */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, justifyContent: 'flex-end' }}>
-                    <div style={{ position: 'relative', flex: '1 1 180px', minWidth: '150px' }}>
-                        <i className="fa fa-search" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: '0.75rem' }}></i>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 280px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                    <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: '340px', minWidth: '180px' }}>
+                        <i className="fa fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: '0.78rem' }}></i>
                         <input 
                             type="text"
                             placeholder="Search name, email, ID..."
@@ -5030,14 +5031,15 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                             onChange={(e) => setSearchTerm(e.target.value)}
                             style={{
                                 width: '100%',
-                                height: '32px',
-                                padding: '4px 10px 4px 28px',
-                                borderRadius: '6px',
-                                border: '1px solid var(--border-glass)',
-                                fontSize: '0.78rem',
+                                height: '36px',
+                                padding: '0 12px 0 34px',
+                                borderRadius: '10px',
+                                border: '1px solid var(--border-subtle)',
+                                fontSize: '0.8rem',
                                 outline: 'none',
                                 backgroundColor: 'var(--input-bg)',
-                                color: 'var(--text-primary)'
+                                color: 'var(--text-primary)',
+                                boxSizing: 'border-box'
                             }}
                         />
                     </div>
@@ -5046,14 +5048,18 @@ export default function EmployeesView({ employees, onSelectEmployee, refreshEmpl
                         value={filterDesignation}
                         onChange={(e) => setFilterDesignation(e.target.value)}
                         style={{
-                            height: '32px',
-                            padding: '4px 10px',
-                            borderRadius: '6px',
-                            border: '1px solid var(--border-glass)',
-                            fontSize: '0.78rem',
+                            height: '36px',
+                            minWidth: '140px',
+                            padding: '0 12px',
+                            borderRadius: '10px',
+                            border: '1px solid var(--border-subtle)',
+                            fontSize: '0.8rem',
+                            fontWeight: 500,
                             outline: 'none',
                             backgroundColor: 'var(--input-bg)',
-                            color: 'var(--text-primary)'
+                            color: 'var(--text-primary)',
+                            cursor: 'pointer',
+                            boxSizing: 'border-box'
                         }}
                     >
                         <option value="ALL">All Roles</option>

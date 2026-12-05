@@ -24,10 +24,17 @@ const TARGET_API = 'http://127.0.0.1:8000';
 // Dynamic compression (Brotli/Gzip) only for responses that have no pre-built file
 app.use(compression({
     threshold: 512,
-    level: 6
+    level: 6,
+    filter: (req, res) => {
+        const rawUrl = req.url || '';
+        if (rawUrl.startsWith('/socket.io') || rawUrl.startsWith('/workflow-socket.io')) {
+            return false;
+        }
+        return compression.filter(req, res);
+    }
 }));
 
-// 2. High-Performance Keep-Alive Agent for API proxying (eliminates TCP handshake delay)
+// 2. High-Performance Keep-Alive Agent for HTTP API proxying (eliminates TCP handshake delay)
 const keepAliveAgent = new http.Agent({
     keepAlive: true,
     maxSockets: 100,
@@ -38,14 +45,66 @@ const keepAliveAgent = new http.Agent({
 const apiProxy = createProxyMiddleware({
     target: TARGET_API,
     changeOrigin: true,
-    ws: true,
+    ws: false,
     agent: keepAliveAgent,
     timeout: 120000,
     proxyTimeout: 120000,
-    onError: (err, req, res) => {
-        console.error('[PROD-PROXY ERROR]:', err.message);
-        if (res && !res.headersSent && typeof res.status === 'function') {
-            res.status(502).json({ error: 'Backend API unavailable', details: err.message });
+    on: {
+        error: (err, req, res) => {
+            console.error('[PROD-PROXY ERROR]:', err.message);
+            if (res && !res.headersSent && typeof res.status === 'function') {
+                res.status(502).json({ error: 'Backend API unavailable', details: err.message });
+            }
+        }
+    }
+});
+
+const workflowApiProxy = createProxyMiddleware({
+    target: 'http://127.0.0.1:4000',
+    changeOrigin: true,
+    ws: false,
+    agent: keepAliveAgent,
+    pathRewrite: { '^/api/workflow': '/api', '^/workflow-socket\\.io': '/socket.io' },
+    timeout: 120000,
+    proxyTimeout: 120000,
+    on: {
+        error: (err, req, res) => {
+            console.error('[WORKFLOW-PROXY ERROR]:', err.message);
+            if (res && !res.headersSent && typeof res.status === 'function') {
+                res.status(502).json({ error: 'Workflow API unavailable', details: err.message });
+            }
+        }
+    }
+});
+
+// Dedicated WebSocket proxies without HTTP keepAliveAgent to prevent dual-upgrade and socket timeout listener leaks
+const apiWsProxy = createProxyMiddleware({
+    target: TARGET_API,
+    changeOrigin: true,
+    ws: false,
+    pathFilter: '/socket.io',
+    timeout: 0,
+    proxyTimeout: 0,
+    on: {
+        error: (err, req, socket) => {
+            console.error('[PROD-WS-PROXY ERROR]:', err.message);
+            if (socket && !socket.destroyed) socket.destroy();
+        }
+    }
+});
+
+const workflowWsProxy = createProxyMiddleware({
+    target: 'http://127.0.0.1:4000',
+    changeOrigin: true,
+    ws: false,
+    pathFilter: '/workflow-socket.io',
+    pathRewrite: { '^/workflow-socket\\.io': '/socket.io' },
+    timeout: 0,
+    proxyTimeout: 0,
+    on: {
+        error: (err, req, socket) => {
+            console.error('[WORKFLOW-WS-PROXY ERROR]:', err.message);
+            if (socket && !socket.destroyed) socket.destroy();
         }
     }
 });
@@ -68,6 +127,9 @@ const API_PREFIXES = [
 
 app.use((req, res, next) => {
     const rawUrl = req.url || '';
+    if (rawUrl.startsWith('/api/workflow') || rawUrl.startsWith('/workflow-socket.io')) {
+        return workflowApiProxy(req, res, next);
+    }
     if (API_PREFIXES.some(prefix => rawUrl.startsWith(prefix))) {
         return apiProxy(req, res, next);
     }
@@ -177,21 +239,33 @@ app.get('*', (req, res) => {
     return res.sendFile(indexPath);
 });
 
+function attachUpgradeHandler(server) {
+    server.on('upgrade', (req, socket, head) => {
+        const rawUrl = req.url || '';
+        if (rawUrl.startsWith('/workflow-socket.io')) {
+            return workflowWsProxy.upgrade(req, socket, head);
+        }
+        if (rawUrl.startsWith('/socket.io')) {
+            return apiWsProxy.upgrade(req, socket, head);
+        }
+        if (socket && !socket.destroyed) {
+            socket.destroy();
+        }
+    });
+}
+
 // 6. Listen on Port 5173 (Production Grade; ports 80 & 443 are served by Caddy reverse proxy)
 const PORT_PRIMARY = process.env.PORT || 5173;
 const primaryServer = app.listen(PORT_PRIMARY, '0.0.0.0', () => {
     console.log(`[PROD-SERVER] Ultra-fast production frontend online at http://0.0.0.0:${PORT_PRIMARY}`);
 });
-primaryServer.on('upgrade', (req, socket, head) => {
-    if (req.url && req.url.startsWith('/socket.io')) {
-        apiProxy.upgrade(req, socket, head);
-    }
-});
+attachUpgradeHandler(primaryServer);
 
 // Optional Port 80 listener only when Caddy is disabled
 if (process.env.ENABLE_PORT_80 === 'true') {
     try {
         const serverPort80 = http.createServer(app);
+        attachUpgradeHandler(serverPort80);
         serverPort80.listen(80, '0.0.0.0', () => {
             console.log(`[PROD-SERVER] Also listening on standard HTTP port 80 (http://0.0.0.0:80)`);
         });

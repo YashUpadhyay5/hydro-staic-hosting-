@@ -60,7 +60,8 @@ class NotificationService {
               notification: {
                 title,
                 body,
-                channelId: 'hrms_geofence_alerts',
+                sound: 'default',
+                channelId: 'default',
                 priority: 'max',
                 defaultSound: true,
                 defaultVibrateTimings: true,
@@ -188,7 +189,9 @@ class NotificationService {
           io.to(`user:${lookupId}`).emit('notification', notifData);
           io.to(`user:${lookupId}`).emit('new_notification', notifData);
         }
-        io.emit('GEOFENCE_ALERT', notifData);
+        if (!shouldSkipChatSync(payload)) {
+          io.emit('GEOFENCE_ALERT', notifData);
+        }
       }
     } catch (sockErr) {}
 

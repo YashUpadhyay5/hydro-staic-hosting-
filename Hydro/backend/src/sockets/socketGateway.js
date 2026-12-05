@@ -4,6 +4,11 @@ const { Employee, Message, Chat, ChatMember, Attachment, ReadReceipt } = require
 const NotificationService = require('../modules/hrms/notification/services/NotificationService');
 const JWT_SECRET = process.env.JWT_SECRET || 'hrms_jwt_secret_key_2026_super_secure';
 const activeConnections = new Map(); // employeeId -> Set of socketIds
+let ioInstance = null;
+
+function getIO() {
+  return ioInstance;
+}
 
 function initSocketGateway(httpServer) {
   const io = new Server(httpServer, {
@@ -15,6 +20,7 @@ function initSocketGateway(httpServer) {
     pingInterval: 25000,
     pingTimeout: 60000,
   });
+  ioInstance = io;
 
   // JWT Middleware for Socket Authentication
   io.use(async (socket, next) => {
@@ -249,4 +255,4 @@ function initSocketGateway(httpServer) {
   return io;
 }
 
-module.exports = { initSocketGateway };
+module.exports = { initSocketGateway, getIO };

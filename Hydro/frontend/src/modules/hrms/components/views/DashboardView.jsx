@@ -775,20 +775,22 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
             key: 'workforce',
             label: 'Total Workforce',
             value: workforceCount > 0 ? workforceCount : ((totalEmployees && totalEmployees > 0) ? totalEmployees : '--'),
+            subtitle: 'Active staff directory',
             icon: 'fa-users',
             accent: '#2563EB',
-            iconBg: 'rgba(37, 99, 235, 0.10)',
-            iconBorder: 'rgba(37, 99, 235, 0.22)',
+            iconBg: 'rgba(37, 99, 235, 0.12)',
+            iconBorder: 'rgba(37, 99, 235, 0.24)',
             onClick: () => onViewChange('employees-view')
         },
         {
             key: 'present',
             label: 'Present Today',
             value: todayCount,
+            subtitle: `${(workforceCount || totalEmployees) > 0 ? Math.round((todayCount / (workforceCount || totalEmployees)) * 100) : 0}% attendance rate`,
             icon: 'fa-clock',
             accent: '#16A34A',
-            iconBg: 'rgba(22, 163, 74, 0.10)',
-            iconBorder: 'rgba(22, 163, 74, 0.22)',
+            iconBg: 'rgba(22, 163, 74, 0.12)',
+            iconBorder: 'rgba(22, 163, 74, 0.24)',
             title: 'Click to view all employees present today',
             onClick: () => {
                 setShowPresentModal(true);
@@ -799,20 +801,22 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
             key: 'leaves',
             label: 'Pending Leaves',
             value: pendingLeavesCount,
+            subtitle: pendingLeavesCount > 0 ? 'Awaiting approval' : 'All caught up',
             icon: 'fa-file-signature',
             accent: '#D97706',
-            iconBg: 'rgba(217, 119, 6, 0.10)',
-            iconBorder: 'rgba(217, 119, 6, 0.22)',
+            iconBg: 'rgba(217, 119, 6, 0.12)',
+            iconBorder: 'rgba(217, 119, 6, 0.24)',
             onClick: () => onViewChange('leaves-view')
         },
         {
             key: 'holidays',
             label: 'Holidays',
             value: holidays.length,
+            subtitle: 'Scheduled this year',
             icon: 'fa-calendar-days',
             accent: '#7C3AED',
-            iconBg: 'rgba(124, 58, 237, 0.10)',
-            iconBorder: 'rgba(124, 58, 237, 0.22)',
+            iconBg: 'rgba(124, 58, 237, 0.12)',
+            iconBorder: 'rgba(124, 58, 237, 0.24)',
             title: 'Click to view & manage Location Holiday Calendars',
             onClick: () => setShowHolidayModal(true)
         },
@@ -820,22 +824,23 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
             key: 'regularization',
             label: 'Regularization',
             value: regularizationCount,
+            subtitle: regularizationCount > 0 ? 'Shifts need review' : 'All shifts 1.0',
             icon: 'fa-sliders',
             accent: '#0284C7',
-            iconBg: 'rgba(2, 132, 199, 0.10)',
-            iconBorder: 'rgba(2, 132, 199, 0.22)',
+            iconBg: 'rgba(2, 132, 199, 0.12)',
+            iconBorder: 'rgba(2, 132, 199, 0.24)',
             title: 'Click to view & edit non-1.0 registered attendance records',
             onClick: () => onViewChange('regularization-view')
         }
     ];
 
     return (
-        <div id="dashboard-view" className="view active" style={{ display: 'flex', flexDirection: 'column', gap: '16px', animation: 'fadeIn 0.5s ease-out' }}>
+        <div id="dashboard-view" className="view active" style={{ display: 'flex', flexDirection: 'column', gap: '18px', paddingTop: '14px', animation: 'fadeIn 0.5s ease-out' }}>
             
             {/* Stats Section */}
             <div>
             {/* Stats Overview Grid */}
-            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(168px, 1fr))', gap: '12px' }}>
+            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '14px' }}>
                 {statCards.map((card) => (
                     <div
                         key={card.key}
@@ -844,43 +849,59 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
                         title={card.title}
                         style={{
                             cursor: 'pointer',
-                            padding: '14px 16px',
-                            minHeight: '72px',
+                            position: 'relative',
+                            overflow: 'hidden',
+                            padding: '16px 18px 14px 18px',
                             display: 'flex',
-                            alignItems: 'center',
-                            gap: '12px',
-                            borderRadius: '12px',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '10px',
+                            borderRadius: '14px',
                             border: '1px solid var(--border-glass)',
                             background: 'var(--bg-glass)',
-                            boxShadow: 'var(--shadow-sm)',
-                            transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                            boxShadow: 'var(--shadow-sm), var(--glass-highlight)',
+                            transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease'
                         }}
                     >
-                        <div
-                            className="stat-icon"
-                            style={{
-                                background: card.iconBg,
-                                border: `1px solid ${card.iconBorder}`,
-                                color: card.accent,
-                                width: '38px',
-                                height: '38px',
-                                borderRadius: '8px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '15px',
-                                flexShrink: 0
-                            }}
-                        >
-                            <i className={`fa-solid ${card.icon}`}></i>
-                        </div>
-                        <div className="stat-details" style={{ minWidth: 0 }}>
-                            <p style={{ color: 'var(--text-muted)', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '3px', lineHeight: 1.2 }}>
+                        <div style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: '3px',
+                            background: card.accent,
+                            opacity: 0.75
+                        }} />
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', margin: 0, lineHeight: 1.2 }}>
                                 {card.label}
                             </p>
-                            <h3 style={{ fontSize: '21px', fontWeight: '700', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.3px', lineHeight: 1.15 }}>
+                            <div
+                                className="stat-icon"
+                                style={{
+                                    background: card.iconBg,
+                                    border: `1px solid ${card.iconBorder}`,
+                                    color: card.accent,
+                                    width: '34px',
+                                    height: '34px',
+                                    borderRadius: '10px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: '14px',
+                                    flexShrink: 0
+                                }}
+                            >
+                                <i className={`fa-solid ${card.icon}`}></i>
+                            </div>
+                        </div>
+                        <div className="stat-details" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
+                            <h3 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.5px', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' }}>
                                 {card.value}
                             </h3>
+                            <span style={{ fontSize: '11.5px', fontWeight: '500', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                                {card.subtitle}
+                            </span>
                         </div>
                     </div>
                 ))}
@@ -891,184 +912,83 @@ export default function DashboardView({ employees: propEmployees = [], totalEmpl
             <div className="dashboard-split-container" style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                 
                 {/* Organization Highlights & Feeds (Announcements, Birthdays, Holidays) */}
-                <div className="glass dashboard-highlights-card" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', borderRadius: '12px', boxShadow: 'var(--shadow-md)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div className="glass dashboard-highlights-card" style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: '14px', background: 'var(--bg-glass)', border: '1px solid var(--border-glass)', borderRadius: '14px', boxShadow: 'var(--shadow-md)' }}>
+                    <div className="highlights-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                         <h3 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <i className="fa-solid fa-bullhorn" style={{ color: 'var(--accent-primary, #2563EB)' }}></i> Organization Highlights
                         </h3>
-                        
-                        {!isTrackingManager && (
-                            <button
-                                onClick={() => setShowModal(true)}
-                                className="btn btn-primary"
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', maxWidth: '100%' }}>
+                            <div
                                 style={{
-                                    padding: '8px 16px',
-                                    borderRadius: '8px',
-                                    fontSize: '13px',
-                                    fontWeight: '600',
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px'
+                                    display: 'inline-flex',
+                                    gap: '4px',
+                                    padding: '4px',
+                                    borderRadius: '9999px',
+                                    background: 'var(--glass-btn-bg)',
+                                    border: '1px solid var(--border-subtle)',
+                                    boxShadow: 'var(--glass-highlight)',
+                                    overflowX: 'auto',
+                                    maxWidth: '100%'
                                 }}
                             >
-                                <i className="fa-solid fa-plus"></i> Post Announcement
-                            </button>
-                        )}
-                    </div>
-
-                    {/* Filter Tabs / Pills */}
-                    <div style={{ display: 'flex', borderBottom: '1px solid var(--border-glass)', paddingBottom: '12px', overflowX: 'auto' }}>
-                        <div
-                            style={{
-                                display: 'inline-flex',
-                                gap: '4px',
-                                padding: '4px',
-                                borderRadius: '9999px',
-                                background: 'var(--glass-btn-bg)',
-                                border: '1px solid var(--border-subtle)',
-                                boxShadow: 'var(--glass-highlight)'
-                            }}
-                        >
-                            {[
-                                { key: 'ALL', label: '🌟 All Highlights' },
-                                { key: 'ANNOUNCEMENTS', label: `📢 Announcements (${announcements.length})` },
-                                { key: 'BIRTHDAYS', label: `🎂 Birthdays (${birthdays.length})` },
-                                { key: 'HOLIDAYS', label: `🌴 Holidays (${holidays.length})` }
-                            ].map((tab) => {
-                                const isActive = activeTab === tab.key;
-                                return (
-                                    <button
-                                        key={tab.key}
-                                        type="button"
-                                        className={isActive ? 'glass-btn-primary' : ''}
-                                        onClick={() => setActiveTab(tab.key)}
-                                        style={{
-                                            padding: '6px 14px',
-                                            borderRadius: '9999px',
-                                            fontSize: '12px',
-                                            fontWeight: '600',
-                                            cursor: 'pointer',
-                                            border: isActive ? undefined : '1px solid transparent',
-                                            background: isActive ? undefined : 'transparent',
-                                            color: isActive ? '#ffffff' : 'var(--text-secondary)',
-                                            outline: 'none',
-                                            whiteSpace: 'nowrap'
-                                        }}
-                                    >
-                                        {tab.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    {/* Date Selector Filter Bar for Full-Day Notifications */}
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        flexWrap: 'wrap',
-                        gap: '10px',
-                        padding: '8px 14px',
-                        borderRadius: '10px',
-                        background: 'var(--glass-btn-bg)',
-                        backdropFilter: 'var(--glass-btn-blur)',
-                        WebkitBackdropFilter: 'var(--glass-btn-blur)',
-                        border: '1px solid var(--border-subtle)',
-                        boxShadow: 'var(--glass-highlight)',
-                        fontSize: '12px'
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            <span style={{ fontWeight: 600, color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <i className="fa-regular fa-calendar-days" style={{ color: 'var(--accent-primary, #2563EB)' }}></i> Filter by Date:
-                            </span>
-                            
-                            {/* Quick Filter: Today (Full Day) */}
-                            <button
-                                type="button"
-                                className={notifDate === getTodayDateStr() ? 'glass-btn-primary' : 'glass-btn'}
-                                onClick={() => setNotifDate(getTodayDateStr())}
-                                style={{
-                                    padding: '5px 12px',
-                                    borderRadius: '8px',
-                                    color: notifDate === getTodayDateStr() ? '#ffffff' : 'var(--text-primary)',
-                                    fontWeight: 600,
-                                    fontSize: '11.5px',
-                                    cursor: 'pointer',
-                                    outline: 'none'
-                                }}
-                            >
-                                Today (Full Day)
-                            </button>
-
-                            {/* Quick Filter: Yesterday */}
-                            <button
-                                type="button"
-                                className={notifDate === getYesterdayDateStr() ? 'glass-btn-primary' : 'glass-btn'}
-                                onClick={() => setNotifDate(getYesterdayDateStr())}
-                                style={{
-                                    padding: '5px 12px',
-                                    borderRadius: '8px',
-                                    color: notifDate === getYesterdayDateStr() ? '#ffffff' : 'var(--text-primary)',
-                                    fontWeight: 600,
-                                    fontSize: '11.5px',
-                                    cursor: 'pointer',
-                                    outline: 'none'
-                                }}
-                            >
-                                Yesterday
-                            </button>
-
-                            {/* Custom Date Input for Any Particular Date */}
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                                <input
-                                    type="date"
-                                    value={notifDate}
-                                    onChange={(e) => {
-                                        if (e.target.value) setNotifDate(e.target.value);
-                                    }}
-                                    max={getTodayDateStr()}
-                                    style={{
-                                        padding: '4px 10px',
-                                        borderRadius: '8px',
-                                        border: '1px solid var(--border-glass)',
-                                        background: 'var(--bg-glass)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '11.5px',
-                                        fontWeight: 600,
-                                        outline: 'none',
-                                        cursor: 'pointer'
-                                    }}
-                                />
+                                {[
+                                    { key: 'ALL', label: '🌟 All Highlights' },
+                                    { key: 'ANNOUNCEMENTS', label: `📢 Announcements (${announcements.length})` },
+                                    { key: 'BIRTHDAYS', label: `🎂 Birthdays (${birthdays.length})` },
+                                    { key: 'HOLIDAYS', label: `🌴 Holidays (${holidays.length})` }
+                                ].map((tab) => {
+                                    const isActive = activeTab === tab.key;
+                                    return (
+                                        <button
+                                            key={tab.key}
+                                            type="button"
+                                            className={isActive ? 'glass-btn-primary' : ''}
+                                            onClick={() => setActiveTab(tab.key)}
+                                            style={{
+                                                padding: '6px 14px',
+                                                borderRadius: '9999px',
+                                                fontSize: '12px',
+                                                fontWeight: '600',
+                                                cursor: 'pointer',
+                                                border: isActive ? undefined : '1px solid transparent',
+                                                background: isActive ? undefined : 'transparent',
+                                                color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                                                outline: 'none',
+                                                whiteSpace: 'nowrap'
+                                            }}
+                                        >
+                                            {tab.label}
+                                        </button>
+                                    );
+                                })}
                             </div>
-                        </div>
 
-                        {/* Day Stream Summary Badge */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{
-                                background: 'rgba(37, 99, 235, 0.10)',
-                                color: 'var(--accent-primary, #2563EB)',
-                                padding: '3px 10px',
-                                borderRadius: '9999px',
-                                fontWeight: 600,
-                                fontSize: '11px',
-                                border: '1px solid rgba(37, 99, 235, 0.22)',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '5px'
-                            }}>
-                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent-primary, #2563EB)' }}></span>
-                                {announcements.length} Notification{announcements.length !== 1 ? 's' : ''}
-                            </span>
-                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
-                                {notifDate === getTodayDateStr() ? 'All Day: 00:00 to 23:59' : `Full Day: ${notifDate}`}
-                            </span>
+                            {!isTrackingManager && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowModal(true)}
+                                    className="glass-btn glass-btn-primary highlights-action-btn"
+                                    style={{
+                                        padding: '8px 16px',
+                                        borderRadius: '10px',
+                                        fontSize: '13px',
+                                        fontWeight: '600',
+                                        cursor: 'pointer',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        whiteSpace: 'nowrap'
+                                    }}
+                                >
+                                    <i className="fa-solid fa-plus"></i> Post Announcement
+                                </button>
+                            )}
                         </div>
                     </div>
-                    
+
                     {/* Feed Cards Scroll Area */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '440px', overflowY: 'auto', paddingRight: '4px' }}>
+                    <div className="highlights-feed-scroll custom-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: 'calc(100vh - 275px)', overflowY: 'auto', paddingRight: '4px' }}>
                         {loadingHighlights ? (
                             <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
                                 <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '20px', marginBottom: '8px' }}></i>

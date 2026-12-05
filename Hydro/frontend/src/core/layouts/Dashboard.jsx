@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { modulesConfig } from '../config/modules';
+import { getAllowedModulesForRole } from '../config/modules';
 
 export default function Dashboard() {
     const [user, setUser] = useState(null);
@@ -44,12 +44,15 @@ export default function Dashboard() {
 
     if (!user) return null;
 
-    // Filter modules based on user role (Admin can access all)
-    const allowedModules = modulesConfig.filter(mod => {
-        const uRole = String(user.role || '').trim().toUpperCase();
-        if (uRole === 'ADMIN' || uRole === 'SUPER_ADMIN') return true;
-        return mod.roles.some(r => r.toUpperCase() === uRole);
-    });
+    // Filter modules based on user role (mobile/field EMPLOYEE accounts get Workflow only)
+    const allowedModules = getAllowedModulesForRole(user.role);
+    const roleLabel =
+        String(user.role || '').trim().toUpperCase() === 'EMPLOYEE'
+            ? 'Workflow Access'
+            : String(user.role || '').trim().toUpperCase() === 'ADMIN' ||
+                String(user.role || '').trim().toUpperCase() === 'SUPER_ADMIN'
+              ? 'Active Admin'
+              : `${user.role} Access`;
 
     return (
         <div className="platform-dashboard-container">
@@ -70,7 +73,7 @@ export default function Dashboard() {
                             <span className="user-badge" style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-primary)' }}>{user.name}</span>
                             <span style={{ fontSize: '10.5px', color: 'var(--success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
                                 <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--success)', display: 'inline-block' }}></span>
-                                Active Admin
+                                {roleLabel}
                             </span>
                         </div>
                     </div>
@@ -110,7 +113,7 @@ export default function Dashboard() {
                                     <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>{user.name}</span>
                                     <span style={{ fontSize: '11px', color: 'var(--success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
                                         <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--success)', display: 'inline-block' }}></span>
-                                        Active Admin
+                                        {roleLabel}
                                     </span>
                                 </div>
                             </div>

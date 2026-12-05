@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import compression from 'compression'
 import fs from 'fs'
 import path from 'path'
@@ -8,6 +9,7 @@ import path from 'path'
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
     {
       name: 'preview-cache-and-compression',
       configurePreviewServer(server) {
@@ -35,6 +37,17 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     proxy: {
+      '/api/workflow': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/workflow/, '/api')
+      },
+      '/workflow-socket.io': {
+        target: 'http://localhost:4000',
+        ws: true,
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/workflow-socket\.io/, '/socket.io')
+      },
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true
@@ -70,6 +83,17 @@ export default defineConfig({
     port: 5173,
     allowedHosts: true,
     proxy: {
+      '/api/workflow': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/workflow/, '/api')
+      },
+      '/workflow-socket.io': {
+        target: 'http://localhost:4000',
+        ws: true,
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/workflow-socket\.io/, '/socket.io')
+      },
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true

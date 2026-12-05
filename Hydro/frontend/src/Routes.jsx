@@ -6,6 +6,7 @@ import Login from './core/authentication/Login';
 import Dashboard from './core/layouts/Dashboard';
 
 const HrmsModule = React.lazy(() => import('./modules/hrms/HrmsModule'));
+const WorkflowModule = React.lazy(() => import('./modules/workflow/WorkflowModule'));
 const InvoiceLayout = React.lazy(() => import('./modules/invoice/components/Layout'));
 const UploadPage = React.lazy(() => import('./modules/invoice/pages/UploadPage'));
 const ValidationPage = React.lazy(() => import('./modules/invoice/pages/ValidationPage'));
@@ -42,8 +43,8 @@ function ProtectedRoute({ children, allowedRoles }) {
         try {
             const user = JSON.parse(userJson);
             const userRole = user.role?.toUpperCase();
-            if (userRole !== 'ADMIN' && !allowedRoles.includes(userRole)) {
-                return <Navigate to="/" replace />;
+            if (userRole !== 'ADMIN' && userRole !== 'SUPER_ADMIN' && !allowedRoles.includes(userRole)) {
+                return <Navigate to={userRole === 'EMPLOYEE' ? '/workflow' : '/'} replace />;
             }
         } catch (e) {
             return <Navigate to="/login" replace />;
@@ -72,18 +73,25 @@ export default function AppRoutes() {
                         </ProtectedRoute>
                     } />
 
-                    {/* Core HRMS, Operations, Organization & Legacy HRMS Module Routes */}
+                    {/* Core HRMS, Operations, Organization & Legacy HRMS Module Routes (Management/Staff only, blocked for EMPLOYEE) */}
                     {['/core-hrms/*', '/operations/*', '/organization/*', '/hrms/*'].map((routePath) => (
                         <Route
                             key={routePath}
                             path={routePath}
                             element={
-                                <ProtectedRoute allowedRoles={['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE', 'TRACKING_MANAGER', 'FIELD_INVOICE_MANAGER']}>
+                                <ProtectedRoute allowedRoles={['ADMIN', 'HR', 'MANAGER', 'TRACKING_MANAGER', 'FIELD_INVOICE_MANAGER']}>
                                     <HrmsModule />
                                 </ProtectedRoute>
                             }
                         />
                     ))}
+
+                    {/* Workflow Module Routes (accessible by Management AND Mobile/Field EMPLOYEE users) */}
+                    <Route path="/workflow/*" element={
+                        <ProtectedRoute allowedRoles={['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE', 'TRACKING_MANAGER', 'FIELD_INVOICE_MANAGER']}>
+                            <WorkflowModule />
+                        </ProtectedRoute>
+                    } />
 
                     {/* Invoice Extractor Module Routes */}
                     <Route path="/invoice" element={
